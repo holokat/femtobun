@@ -1,100 +1,133 @@
 # Femtobun
 
-Femtobun is a working experiment in agent-native programming. Its canonical program is a compact typed graph with stable numeric IDs. Agents inspect and patch graph nodes through structured commands. Humans can use JSON as a debug view. JSON formatting, key order, and node-record order carry no semantics. The explicit `program_id` and input name remain part of canonical identity, while graph references use numeric IDs rather than source-level names.
+Femtobun is a small programming-language experiment built for software agents. Its programs are compact typed graphs with stable numeric IDs, deterministic binary encoding, checked patches, explicit resource contracts, and native lowering through Clang. JSON exists as a readable inspection format, but formatting and key order carry no meaning.
 
-The name is newly coined for this project. Exact-name web searches on September 2, 2026 found no established programming language called Femtobun. That search is not trademark or registry clearance. Stable-ID graphs, SSA, effects, regions, and structural patches all have precedents. This implementation combines them around an agent-first interface without claiming that every individual mechanism is new.
+Version 0.2 adds a usable runtime-buffer program. It accepts a caller-owned array of `u64` values, keeps the even values, squares them with wrapping arithmetic, and returns their wrapping sum:
 
-The v0 compiler recognizes one useful reduction family and emits native code through Clang. On the included Apple M2 Max experiment, the 63-byte Femtobun module computed the sum of the squares of even integers below a dynamic `n` in a median 2.331 internally timed harness nanoseconds per invocation. The optimized C loop took 318,443 ns at `n=2,000,000`, a measured 136,611× difference. A hand-written closed-form C oracle took 2.309 ns in the same harness.
+```text
+sum(filter(square(elements(values)), parity(elements(values), 0)))
+```
 
-That result applies to this reduction, harness, and machine. Femtobun won by applying a preimplemented closed-form identity after checking an exact graph shape and input bound. It changed a traversal whose work grows with `n` into a fixed machine-instruction sequence. It did not beat the C oracle that used the same identity.
+The compiler fuses that graph into one loop. The native kernel reads the input once, allocates no memory, creates no intermediate arrays, and has this ABI:
 
-## What exists
+```c
+uint64_t kernel(const uint64_t *data, uint64_t len);
+```
 
-- A deterministic `.fbu` binary encoding with five graph opcodes.
-- A verifier with structured error codes, type checks, reference checks, cycle checks, stream-lineage checks, and dead-node rejection.
-- A reference interpreter.
-- A specialization rule for even and odd square sums over bounded ranges.
-- A C11-mode bootstrap backend using Clang/GCC extensions that produces a native function with no Femtobun runtime or heap allocation.
-- Stable-ID dependency slices and semantic diffs.
-- Atomic `.fbp.json` patches with whole-module and field-level preconditions.
-- Patch envelopes that freeze the public interface and restrict touched node IDs.
-- Equivalent C, Rust, Swift, and Python benchmark programs.
-- A macOS sandbox wrapper with no network access, restricted file contents and writes, inherited process and file limits, observed-descendant RSS monitoring, and a wall timeout.
-- Thirty tests, including opt-in native compilation and boundary calls, plus 31 raw benchmark samples per implementation.
+## Measured result
 
-## Read this first
+The checked-in v0.2 benchmark processes 2,000,000 runtime-generated values per call on an Apple M2 Max. It uses the same driver, buffer contents, timer, repetition count, and checksum for Femtobun, C, and Rust.
 
-- [REPORT.md](REPORT.md) gives the result, method, caveats, and next decisions.
-- [SPEC.md](SPEC.md) defines the implemented v0 semantics and binary format.
-- [RESEARCH.md](RESEARCH.md) explains why C is the mandatory baseline and why no language wins every resource metric.
-- [VERIFICATION.md](VERIFICATION.md) records the final sandbox, native, canonicalization, and patch checks.
-- [bench/results.json](bench/results.json) contains raw samples, build commands, first-line compiler versions, correctness outputs, summary timings, RSS observations, sanitized artifact paths, and main-file sizes.
+| Kernel | Median time per call | Empirical p05 to p95 | Relative to C |
+|---|---:|---:|---:|
+| C | 501,999 ns | 495,210 to 520,969 ns | 1.0000× |
+| Femtobun | 504,230 ns | 495,371 to 521,530 ns | 0.9956× |
+| Rust | 505,242 ns | 498,477 to 518,737 ns | 0.9936× |
+
+Femtobun and C compiled to the exact same 744-byte kernel object with the same SHA-256. Their small timing difference cannot come from different kernel instructions and is consistent with measurement variation. On this workload and host, the two source paths reached the same native kernel. This does not show a wide speed advantage.
+
+The canonical Femtobun module is 69 bytes. The equivalent kernel-only C and Rust sources are 546 and 552 bytes. Those are different representation layers, so this is a code-representation comparison, not a deployed-size claim. Process RSS was about 17.8 MB for all three variants, including the 16 MB caller buffer. Each kernel performs zero dynamic allocations.
+
+[bench/buffer/README.md](bench/buffer/README.md) explains the method and limitations. [bench/buffer/results.json](bench/buffer/results.json) contains all 31 raw samples, five RSS observations per variant, build commands, hashes, section sizes, and retained disassembly.
+
+Femtobun v0 remains available as a historical algorithmic-specialization experiment. Its 63-byte range program recognized a closed-form identity and ran 136,611× faster than a C traversal at `n=2,000,000`. It matched, but did not beat, hand-written C using the same identity. See [REPORT.md](REPORT.md). Version 0.2 preserves the v0 module bytes, hash, semantics, and generated C.
+
+## Why agents get a different interface
+
+Agents do not need to edit source text. They can address semantic objects directly and ask the toolchain to reject stale or over-broad changes.
+
+- Stable numeric IDs identify inputs and graph nodes.
+- Canonical `.fbu` bytes give every valid module one exact SHA-256 identity.
+- `inspect --node ID` returns only the requested dependency slice.
+- `analyze` reports bounds, passes, allocation, complexity, ABI, and selected lowering.
+- `.fbp.json` patches carry an exact base hash and expected old values.
+- Patch envelopes can freeze the public interface and restrict touched node IDs.
+- `diff` reports semantic changes by ID instead of comparing formatting.
+- Structured error codes give agents a repair target.
+
+The included buffer patch changes parity from even to odd by modifying node `20` only. The tool verifies the complete proposed module before it writes the result. This is a concrete agent-edit protocol, not evidence that Femtobun already beats every established language in an agent evaluation.
+
+## Safe quick start
+
+Python-only verification and interpretation cannot execute generated native code:
+
+```sh
+python3 -m unittest discover -s tests -v
+./fbu verify examples/sum_even_buffer_squares.fbu
+./fbu run-buffer \
+  examples/sum_even_buffer_squares.fbu \
+  examples/sample_values.json
+```
+
+The sample returns `336`.
+
+On macOS, run native compilation and calls through the included sandbox:
+
+```sh
+FBU_RUN_NATIVE_TESTS=1 sandbox/run \
+  --python -m unittest discover -s tests -v
+```
+
+Inspect the resource contract and emit reviewed C inside the sandbox:
+
+```sh
+sandbox/run ./fbu analyze examples/sum_even_buffer_squares.fbu
+sandbox/run ./fbu emit-c \
+  examples/sum_even_buffer_squares.fbu \
+  .sandbox-work/run/buffer.c
+```
+
+Apply the stable-ID parity patch:
+
+```sh
+sandbox/run ./fbu apply \
+  examples/sum_even_buffer_squares.fbu \
+  examples/buffer_even_to_odd.fbp.json \
+  .sandbox-work/run/sum_odd_buffer_squares.fbu
+```
+
+Reproduce the full buffer comparison:
+
+```sh
+FBU_SANDBOX_WORK_DIR="$PWD/.sandbox-work/buffer-benchmark" \
+  sandbox/run --python bench/buffer/run.py \
+  --work-dir .sandbox-work/buffer-benchmark/runs \
+  --output .sandbox-work/buffer-benchmark/results.json
+```
+
+The sandbox denies network access, confines writes to its disposable work directory, disables core dumps, and imposes CPU, memory, process, descriptor, file-size, and wall-time limits. It is suitable for this reviewed repository and accidental compiler failures. It shares the macOS kernel and is not a VM or a boundary for hostile native code. See [sandbox/README.md](sandbox/README.md).
 
 ## Requirements
 
 - Python 3.9 or newer for the verifier, interpreter, graph tools, and tests.
-- macOS for the optional `sandbox/run` isolation wrapper.
-- Xcode command-line tools or Xcode for native compilation.
-- Rust and Swift toolchains for the full cross-language benchmark.
+- macOS for `sandbox/run` and the recorded benchmark procedure.
+- Xcode command-line tools or Xcode for native C compilation.
+- Rust for the C versus Rust versus Femtobun buffer comparison.
 
-## Safe quick start
-
-Run the core suite directly on any supported Python platform:
-
-```sh
-python3 -m unittest discover -s tests -v
-```
-
-On macOS, the short `sandbox/run` wrapper runs reviewed commands without network access and confines writes to `.sandbox-work/run`. It discovers the active Python and Xcode installations. Inspect and analyze the checked-in module with:
-
-```sh
-sandbox/run ./fbu verify examples/sum_even_squares.fbu
-sandbox/run ./fbu inspect examples/sum_even_squares.fbu --node 50
-sandbox/run ./fbu analyze examples/sum_even_squares.fbu
-```
-
-Run the native compiler-and-call checks inside the sandbox with:
-
-```sh
-FBU_RUN_NATIVE_TESTS=1 sandbox/run --python -m unittest discover -s tests -v
-```
-
-Apply the stable-ID patch that changes even numbers to odd numbers:
-
-```sh
-sandbox/run ./fbu apply \
-  examples/sum_even_squares.fbu \
-  examples/even_to_odd.fbp.json \
-  .sandbox-work/run/sum_odd_squares.fbu
-```
-
-Run the full comparison on macOS with Clang, Rust, and Swift available:
-
-```sh
-sandbox/run --python bench/run.py --work-dir .sandbox-work/run/benchmark
-```
-
-The benchmark script creates a fresh run directory and never deletes an earlier run. See [sandbox/README.md](sandbox/README.md) for the isolation boundary. This sandbox is suitable for the reviewed code in this repository and accidental compiler failures. It is not a virtual machine or a hard boundary for hostile native code.
+The package has no runtime Python dependencies.
 
 ## Repository map
 
 ```text
 femtobun/
-  femtobun/              verifier, codec, lowering, patches, CLI
-  examples/              JSON projection, 63-byte module, patch
-  tests/                 verifier and transformation tests
-  bench/                 comparison sources, runner, raw results
-  sandbox/               restricted execution profile and monitor
-  README.md              entry point
-  RESEARCH.md            existing-language assessment
-  SPEC.md                implemented language definition
-  REPORT.md              measured result and interpretation
-  VERIFICATION.md        final operator-recorded checks
+  femtobun/              model, verifier, codec, lowering, patches, CLI
+  examples/              v0 and v1 JSON, canonical modules, checked patches
+  tests/                 semantic, encoding, patch, native, and oracle tests
+  bench/buffer/          shared-driver C/Rust/Femtobun comparison and evidence
+  bench/                 historical v0 comparison
+  sandbox/               macOS isolation profile and resource monitor
+  SPEC.md                implemented v0 and v0.2 language definition
+  REPORT.md              historical v0 specialization report
+  VERIFICATION.md        recorded verification commands and artifact hashes
 ```
 
 ## Current boundary
 
-V0 is a small reduction language, not a general-purpose replacement for C or Rust. It establishes four pieces that can grow independently: canonical machine-editable code, checked graph rewrites, explicit resource contracts, and semantics strong enough for algorithmic specialization. The next milestone is a bounded buffer pipeline that cannot use a closed-form shortcut, followed by regions, records, variants, structured SSA, and a direct native backend.
+Femtobun 0.2 is a bounded reduction language, not a general-purpose replacement for C or Rust. It now demonstrates two separate ideas: high-level intent can enable an algorithmic rewrite, and a runtime-memory graph can lower to the same machine code as hand-written C.
+
+The next useful milestone is a controlled agent-edit evaluation, followed by a second runtime primitive with records or tagged results. That work should measure edit success, context bytes, compiler repair cycles, incidental changes, and stale-edit detection against C and Rust tooling.
+
+The name was coined for this project. Exact-name web searches on September 2, 2026 found no established programming language called Femtobun. This is not trademark or registry clearance.
 
 ## License
 

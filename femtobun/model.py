@@ -1,17 +1,21 @@
-"""Typed graph model and verifier for the Femtobun v0 language."""
+"""Typed graph model and verifier for Femtobun programs."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Dict, Iterable, List, Mapping, Sequence, Tuple
+from typing import Any, Dict, Iterable, List, Mapping, Sequence, Tuple, Union
 
 
-SCHEMA = "femtobun.ir/0"
+SCHEMA_V0 = "femtobun.ir/0"
+SCHEMA_V1 = "femtobun.ir/1"
+SCHEMA = SCHEMA_V0
+SCHEMAS = {SCHEMA_V0, SCHEMA_V1}
 PATCH_SCHEMA = "femtobun.patch/0"
 MAX_U32_ID = (1 << 32) - 1
 MAX_RANGE_END = 1 << 32
+MAX_BUFFER_ITEMS = 1 << 24
 MAX_NODES = 5
-OPS = {"range", "parity", "square", "filter", "sum"}
+OPS = {"range", "elements", "parity", "square", "filter", "sum"}
 
 
 class FbuError(ValueError):
@@ -89,6 +93,39 @@ class ScalarInput:
 
 
 @dataclass(frozen=True)
+class BufferInput:
+    id: int
+    name: str
+    maximum_items: int
+
+    @classmethod
+    def from_dict(cls, raw: Mapping[str, Any]) -> "BufferInput":
+        if raw.get("kind") != "buffer" or raw.get("type") != "u64":
+            raise FbuError("E_INPUT_TYPE", "v1 accepts one u64 buffer input")
+        input_id = _require_id(raw.get("id"), "input.id")
+        name = _require_short_utf8(raw.get("name"), "input.name", "E_INPUT_NAME")
+        maximum_items = _require_int(raw.get("max_items"), "input.max_items")
+        if not 0 <= maximum_items <= MAX_BUFFER_ITEMS:
+            raise FbuError(
+                "E_INPUT_BOUND",
+                f"v1 requires 0 <= max_items <= {MAX_BUFFER_ITEMS}",
+            )
+        return cls(input_id, name, maximum_items)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "id": self.id,
+            "name": self.name,
+            "kind": "buffer",
+            "type": "u64",
+            "max_items": self.maximum_items,
+        }
+
+
+ProgramInput = Union[ScalarInput, BufferInput]
+
+
+@dataclass(frozen=True)
 class Node:
     id: int
     op: str
@@ -136,26 +173,32 @@ class Node:
 @dataclass(frozen=True)
 class Program:
     program_id: str
-    input: ScalarInput
+    input: ProgramInput
     nodes: Tuple[Node, ...]
     output: int
+    schema: str = SCHEMA_V0
 
     @classmethod
     def from_dict(cls, raw: Mapping[str, Any]) -> "Program":
-        if raw.get("schema") != SCHEMA:
-            raise FbuError("E_SCHEMA", f"schema must equal {SCHEMA!r}")
+        schema = raw.get("schema")
+        if not isinstance(schema, str) or schema not in SCHEMAS:
+            raise FbuError("E_SCHEMA", f"schema must be one of {sorted(SCHEMAS)!r}")
         program_id = _require_short_utf8(raw.get("program_id"), "program_id", "E_PROGRAM_ID")
 
         inputs = raw.get("inputs")
         if not isinstance(inputs, list) or len(inputs) != 1 or not isinstance(inputs[0], dict):
-            raise FbuError("E_INPUT_COUNT", "v0 requires exactly one input")
-        scalar_input = ScalarInput.from_dict(inputs[0])
+            raise FbuError("E_INPUT_COUNT", "Femtobun requires exactly one input")
+        program_input: ProgramInput
+        if schema == SCHEMA_V0:
+            program_input = ScalarInput.from_dict(inputs[0])
+        else:
+            program_input = BufferInput.from_dict(inputs[0])
 
         nodes_raw = raw.get("nodes")
         if not isinstance(nodes_raw, list) or not nodes_raw:
             raise FbuError("E_NODE_COUNT", "nodes must be a nonempty list")
         if len(nodes_raw) != MAX_NODES:
-            raise FbuError("E_NODE_COUNT", f"v0 requires exactly {MAX_NODES} nodes")
+            raise FbuError("E_NODE_COUNT", f"Femtobun requires exactly {MAX_NODES} nodes")
         nodes = tuple(
             sorted(
                 (Node.from_dict(item) for item in nodes_raw if isinstance(item, dict)),
@@ -185,15 +228,15 @@ class Program:
             or not isinstance(contract.get("overflow"), str)
             or contract.get("overflow") != "wrap_u64"
         ):
-            raise FbuError("E_CONTRACT", f"v0 contract must equal {expected_contract!r}")
+            raise FbuError("E_CONTRACT", f"contract must equal {expected_contract!r}")
 
-        result = cls(program_id, scalar_input, nodes, output)
+        result = cls(program_id, program_input, nodes, output, schema)
         result.verify()
         return result
 
     def to_dict(self) -> Dict[str, Any]:
         return {
-            "schema": SCHEMA,
+            "schema": self.schema,
             "program_id": self.program_id,
             "contract": {
                 "deterministic": True,
@@ -211,23 +254,40 @@ class Program:
         return {node.id: node for node in self.nodes}
 
     def verify(self) -> None:
+        if not isinstance(self.schema, str) or self.schema not in SCHEMAS:
+            raise FbuError("E_SCHEMA", f"schema must be one of {sorted(SCHEMAS)!r}")
         _require_short_utf8(self.program_id, "program_id", "E_PROGRAM_ID")
         _require_id(self.input.id, "input.id")
         _require_short_utf8(self.input.name, "input.name", "E_INPUT_NAME")
-        if (
-            isinstance(self.input.minimum, bool)
-            or not isinstance(self.input.minimum, int)
-            or isinstance(self.input.maximum, bool)
-            or not isinstance(self.input.maximum, int)
-            or self.input.minimum != 0
-            or not 0 <= self.input.maximum <= MAX_RANGE_END
-        ):
-            raise FbuError(
-                "E_INPUT_BOUND",
-                f"v0 requires min=0 and 0 <= max <= {MAX_RANGE_END}",
-            )
+        if self.schema == SCHEMA_V0:
+            if not isinstance(self.input, ScalarInput):
+                raise FbuError("E_INPUT_TYPE", "v0 accepts one scalar u64 input")
+            if (
+                isinstance(self.input.minimum, bool)
+                or not isinstance(self.input.minimum, int)
+                or isinstance(self.input.maximum, bool)
+                or not isinstance(self.input.maximum, int)
+                or self.input.minimum != 0
+                or not 0 <= self.input.maximum <= MAX_RANGE_END
+            ):
+                raise FbuError(
+                    "E_INPUT_BOUND",
+                    f"v0 requires min=0 and 0 <= max <= {MAX_RANGE_END}",
+                )
+        else:
+            if not isinstance(self.input, BufferInput):
+                raise FbuError("E_INPUT_TYPE", "v1 accepts one u64 buffer input")
+            if (
+                isinstance(self.input.maximum_items, bool)
+                or not isinstance(self.input.maximum_items, int)
+                or not 0 <= self.input.maximum_items <= MAX_BUFFER_ITEMS
+            ):
+                raise FbuError(
+                    "E_INPUT_BOUND",
+                    f"v1 requires 0 <= max_items <= {MAX_BUFFER_ITEMS}",
+                )
         if len(self.nodes) != MAX_NODES:
-            raise FbuError("E_NODE_COUNT", f"v0 requires exactly {MAX_NODES} nodes")
+            raise FbuError("E_NODE_COUNT", f"Femtobun requires exactly {MAX_NODES} nodes")
         if [node.id for node in self.nodes] != sorted(node.id for node in self.nodes):
             raise FbuError("E_NODE_ORDER", "program nodes must have increasing IDs")
         _require_id(self.output, "output")
@@ -262,7 +322,8 @@ class Program:
             raise FbuError("E_OUTPUT", "output must refer to a node")
 
         state: Dict[int, int] = {}
-        derived: Dict[int, Tuple[str, int | None]] = {self.input.id: ("scalar_u64", None)}
+        input_kind = "scalar_u64" if isinstance(self.input, ScalarInput) else "buffer_u64"
+        derived: Dict[int, Tuple[str, int | None]] = {self.input.id: (input_kind, None)}
 
         def infer(node_id: int) -> Tuple[str, int | None]:
             if node_id in derived:
@@ -280,6 +341,15 @@ class Program:
                 if node.args[0] != self.input.id:
                     raise FbuError("E_RANGE_INPUT", "range must consume the program input", node_id=node.id)
                 result = ("stream_u64", node.id)
+            elif node.op == "elements":
+                self._signature(node, arg_types, [("buffer_u64", None)])
+                if node.args[0] != self.input.id:
+                    raise FbuError(
+                        "E_BUFFER_INPUT",
+                        "elements must consume the program input",
+                        node_id=node.id,
+                    )
+                result = ("stream_u64", node.id)
             elif node.op == "parity":
                 self._stream_signature(node, arg_types, ["stream_u64"])
                 result = ("stream_bool", arg_types[0][1])
@@ -291,7 +361,7 @@ class Program:
                 if arg_types[0][1] != arg_types[1][1]:
                     raise FbuError(
                         "E_STREAM_LINEAGE",
-                        "filter values and mask must come from the same range",
+                        "filter values and mask must come from the same source",
                         node_id=node.id,
                     )
                 result = ("stream_u64", arg_types[0][1])
@@ -323,29 +393,39 @@ class Program:
         dead = sorted(set(nodes) - reachable)
         if dead:
             raise FbuError("E_DEAD_NODE", f"unreachable nodes are forbidden: {dead}")
-        self._verify_v0_shape(nodes)
+        if self.schema == SCHEMA_V0:
+            self._verify_shape(nodes, "range", "v0")
+        else:
+            self._verify_shape(nodes, "elements", "v1")
 
-    def _verify_v0_shape(self, nodes: Mapping[int, Node]) -> None:
+    def _verify_shape(self, nodes: Mapping[int, Node], source_op: str, version: str) -> None:
+        error_code = "E_V0_SHAPE" if version == "v0" else "E_V1_SHAPE"
         total = nodes.get(self.output)
         if total is None or total.op != "sum" or len(total.args) != 1:
-            raise FbuError("E_V0_SHAPE", "v0 output must be sum(filter(square(range), parity(range)))")
+            raise FbuError(
+                error_code,
+                f"{version} output must be sum(filter(square({source_op}), parity({source_op})))",
+            )
         filtered = nodes.get(total.args[0])
         if filtered is None or filtered.op != "filter" or len(filtered.args) != 2:
-            raise FbuError("E_V0_SHAPE", "v0 sum must consume one filter node")
+            raise FbuError(error_code, f"{version} sum must consume one filter node")
         squared = nodes.get(filtered.args[0])
         parity = nodes.get(filtered.args[1])
         if squared is None or squared.op != "square" or len(squared.args) != 1:
-            raise FbuError("E_V0_SHAPE", "v0 filter value must be one square node")
+            raise FbuError(error_code, f"{version} filter value must be one square node")
         if parity is None or parity.op != "parity" or len(parity.args) != 1:
-            raise FbuError("E_V0_SHAPE", "v0 filter mask must be one parity node")
-        ranged = nodes.get(squared.args[0])
+            raise FbuError(error_code, f"{version} filter mask must be one parity node")
+        source = nodes.get(squared.args[0])
         if (
-            ranged is None
-            or ranged.op != "range"
-            or ranged.args != (self.input.id,)
-            or parity.args != (ranged.id,)
+            source is None
+            or source.op != source_op
+            or source.args != (self.input.id,)
+            or parity.args != (source.id,)
         ):
-            raise FbuError("E_V0_SHAPE", "v0 square and parity must consume the same input range")
+            raise FbuError(
+                error_code,
+                f"{version} square and parity must consume the same input {source_op}",
+            )
 
     @staticmethod
     def _signature(

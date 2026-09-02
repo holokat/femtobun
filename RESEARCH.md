@@ -65,7 +65,7 @@ The project should use these tracks as it grows:
 3. Oracle track: hand-derived formulas or assembly for a hot kernel.
 4. Domain track: specialized libraries, GPUs, and DSLs with matching semantics.
 
-The current v0 includes C and Rust loop baselines, Swift and Python context, a Femtobun generic control, and a C formula oracle. The base loop and oracle were not peak-tuned with LTO, PGO, target-CPU flags, or assembly. Zig and GNU GCC were unavailable locally, so the report makes no measured claim about them.
+The historical v0 comparison includes C and Rust loop baselines, Swift and Python context, a Femtobun generic control, and a C formula oracle. The base loop and oracle were not peak-tuned with LTO, PGO, target-CPU flags, or assembly. Zig and GNU GCC were unavailable locally, so the report makes no measured claim about them.
 
 ## Fairness rules used in v0
 
@@ -80,4 +80,10 @@ The current v0 includes C and Rust loop baselines, Swift and Python context, a F
 - Raw samples, commands, first-line compiler versions, sanitized paths, correctness outputs, and summary measurements are retained.
 - Machine code was inspected during the original run to confirm a loop remained in the loop baseline and no loop remained in the specialized output. The disassembly was not retained.
 
-Future results should add x86-64, a stable nonbeta operating system, GNU GCC, Zig, buffer and parser workloads, cache and instruction counters, and a calibrated energy setup. Kalibera and Jones give a rigorous treatment of repetition levels and effect-size confidence intervals in their [benchmarking methodology paper](https://kar.kent.ac.uk/33611/45/p63-kaliber.pdf).
+Future results should add x86-64, a stable nonbeta operating system, GNU GCC, Zig, parser workloads, cache and instruction counters, and a calibrated energy setup. Kalibera and Jones give a rigorous treatment of repetition levels and effect-size confidence intervals in their [benchmarking methodology paper](https://kar.kent.ac.uk/33611/45/p63-kaliber.pdf).
+
+## Buffer evidence in v0.2
+
+Version 0.2 adds the planned runtime-buffer workload. Femtobun, C, and Rust receive the same caller-owned `u64` buffer through one C ABI and one shared driver. Input generation, allocation, validation, and page touching occur before the internal timer. One repetition count is calibrated from C and reused for all variants. An independent Python implementation checks the data digest, every shifted view, and the final checksum.
+
+On the recorded Apple M2 Max run, the Femtobun and C kernels compiled to identical object bytes. Their median times differed by 0.44%, with overlapping empirical sample ranges. This supports C-level code generation for that one fused reduction. It does not support a general speed ranking. The 69-byte module is smaller than the kernel-only C and Rust source files, but canonical IR, authored source, object code, executable size, and deployed dependencies remain separate measurements. See [bench/buffer/README.md](bench/buffer/README.md) and [bench/buffer/results.json](bench/buffer/results.json).

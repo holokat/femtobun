@@ -34,6 +34,7 @@ class CommandResult:
     stdout: str
     stderr: str
     elapsed_ns: int
+    returncode: int
 
 
 @dataclass
@@ -69,7 +70,7 @@ def run(
             f"command failed ({completed.returncode}): {normalized!r}\n"
             f"stdout:\n{completed.stdout}\nstderr:\n{completed.stderr}"
         )
-    return CommandResult(normalized, completed.stdout, completed.stderr, elapsed)
+    return CommandResult(normalized, completed.stdout, completed.stderr, elapsed, completed.returncode)
 
 
 def tool(env: Dict[str, str], name: str) -> str:

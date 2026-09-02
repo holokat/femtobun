@@ -5,12 +5,23 @@ from __future__ import annotations
 import hashlib
 from typing import Tuple
 
-from .model import FbuError, MAX_NODES, Node, Program, ScalarInput
+from .model import (
+    BufferInput,
+    FbuError,
+    MAX_NODES,
+    Node,
+    Program,
+    SCHEMA_V0,
+    SCHEMA_V1,
+    ScalarInput,
+)
 
 
 MAGIC = b"FBU\x00"
-VERSION = 0
-OP_TO_BYTE = {"range": 1, "parity": 2, "square": 3, "filter": 4, "sum": 5}
+VERSION_V0 = 0
+VERSION_V1 = 1
+BUFFER_U64_INPUT = 1
+OP_TO_BYTE = {"range": 1, "parity": 2, "square": 3, "filter": 4, "sum": 5, "elements": 6}
 BYTE_TO_OP = {value: key for key, value in OP_TO_BYTE.items()}
 
 
@@ -67,12 +78,28 @@ def encode(program: Program) -> bytes:
 
     program.verify()
     out = bytearray(MAGIC)
-    out.append(VERSION)
+    if program.schema == SCHEMA_V0:
+        version = VERSION_V0
+    elif program.schema == SCHEMA_V1:
+        version = VERSION_V1
+    else:  # pragma: no cover, guarded by verification
+        raise FbuError("E_VERSION", f"unsupported schema {program.schema!r}")
+    out.append(version)
     out.extend(_string(program.program_id))
-    out.extend(_uleb(program.input.id))
-    out.extend(_string(program.input.name))
-    out.extend(_uleb(program.input.minimum))
-    out.extend(_uleb(program.input.maximum))
+    if version == VERSION_V0:
+        if not isinstance(program.input, ScalarInput):  # pragma: no cover
+            raise FbuError("E_INPUT_TYPE", "v0 binary requires a scalar input")
+        out.extend(_uleb(program.input.id))
+        out.extend(_string(program.input.name))
+        out.extend(_uleb(program.input.minimum))
+        out.extend(_uleb(program.input.maximum))
+    else:
+        if not isinstance(program.input, BufferInput):  # pragma: no cover
+            raise FbuError("E_INPUT_TYPE", "v1 binary requires a buffer input")
+        out.append(BUFFER_U64_INPUT)
+        out.extend(_uleb(program.input.id))
+        out.extend(_string(program.input.name))
+        out.extend(_uleb(program.input.maximum_items))
     nodes = sorted(program.nodes, key=lambda node: node.id)
     out.extend(_uleb(len(nodes)))
     for node in nodes:
@@ -92,17 +119,33 @@ def decode(data: bytes) -> Program:
 
     if len(data) < 5 or data[:4] != MAGIC:
         raise FbuError("E_MAGIC", "not a Femtobun module")
-    if data[4] != VERSION:
-        raise FbuError("E_VERSION", f"unsupported Femtobun version {data[4]}")
+    version = data[4]
+    if version not in (VERSION_V0, VERSION_V1):
+        raise FbuError("E_VERSION", f"unsupported Femtobun version {version}")
     offset = 5
     program_id, offset = _read_string(data, offset)
-    input_id, offset = _read_uleb(data, offset)
-    input_name, offset = _read_string(data, offset)
-    minimum, offset = _read_uleb(data, offset)
-    maximum, offset = _read_uleb(data, offset)
+    if version == VERSION_V0:
+        input_id, offset = _read_uleb(data, offset)
+        input_name, offset = _read_string(data, offset)
+        minimum, offset = _read_uleb(data, offset)
+        maximum, offset = _read_uleb(data, offset)
+        program_input = ScalarInput(input_id, input_name, minimum, maximum)
+        schema = SCHEMA_V0
+    else:
+        if offset >= len(data):
+            raise FbuError("E_TRUNCATED", "missing input kind")
+        input_kind = data[offset]
+        offset += 1
+        if input_kind != BUFFER_U64_INPUT:
+            raise FbuError("E_INPUT_TYPE", f"unknown binary input kind {input_kind}")
+        input_id, offset = _read_uleb(data, offset)
+        input_name, offset = _read_string(data, offset)
+        maximum_items, offset = _read_uleb(data, offset)
+        program_input = BufferInput(input_id, input_name, maximum_items)
+        schema = SCHEMA_V1
     node_count, offset = _read_uleb(data, offset)
     if node_count != MAX_NODES:
-        raise FbuError("E_NODE_COUNT", f"v0 requires exactly {MAX_NODES} nodes")
+        raise FbuError("E_NODE_COUNT", f"Femtobun requires exactly {MAX_NODES} nodes")
     nodes = []
     previous_node_id = 0
     for _ in range(node_count):
@@ -134,9 +177,10 @@ def decode(data: bytes) -> Program:
         raise FbuError("E_TRAILING", f"{len(data) - offset} trailing bytes")
     program = Program(
         program_id,
-        ScalarInput(input_id, input_name, minimum, maximum),
+        program_input,
         tuple(nodes),
         output,
+        schema,
     )
     program.verify()
     return program

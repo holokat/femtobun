@@ -1,49 +1,65 @@
-# Femtobun v0 specification
+# Femtobun 0.2 specification
 
 ## Status and scope
 
-This document describes the implementation in this repository. V0 accepts one bounded `u64` input and a five-node family of range reductions. It is deliberately narrow enough to verify, interpret, compile, and benchmark without third-party packages.
+This document defines the implementation in this repository. Femtobun 0.2 is a bounded reduction language with two compatible wire revisions:
 
-Femtobun uses two representations:
+- `femtobun.ir/0` accepts one bounded scalar `u64` and reduces a generated range.
+- `femtobun.ir/1` accepts one caller-owned buffer of `u64` values and reduces its elements.
 
-- `.fbu` is the canonical binary program.
-- JSON is an import, inspection, and debug projection.
+Both revisions support one exact five-node map, filter, and reduce graph. The narrow scope keeps verification, interpretation, compilation, resource analysis, binary encoding, and checked agent edits small enough to audit without third-party packages.
 
-The compiler consumes `.fbu`. JSON whitespace, key order, and formatting have no semantic value.
+Femtobun uses two program representations:
+
+- `.fbu` is the canonical binary consumed by the compiler.
+- JSON is an import, inspection, and debugging projection.
+
+JSON whitespace, key order, and node-record order have no semantic value. Program identity includes `program_id`, input metadata, stable IDs, graph semantics, bounds, and the fixed contract.
 
 ## Design goals
 
 1. Give semantic objects stable numeric addresses for agent queries and edits.
-2. Make serialization deterministic and small.
-3. Expose integer, effect, and memory semantics to the verifier.
+2. Make every valid program serialize to one small byte sequence.
+3. State arithmetic, effects, input bounds, and allocation behavior explicitly.
 4. Reject hidden allocation, dynamic dispatch, exceptions, and undefined arithmetic.
-5. Preserve enough intent for the compiler to change algorithms safely.
-6. Produce native code with no resident language runtime.
+5. Preserve enough intent for checked fusion and algorithmic specialization.
+6. Produce a native kernel with no resident Femtobun runtime.
+7. Preserve all valid v0 bytes and behavior while adding the buffer revision.
 
-## Primitive values and operations
+## Values, types, and operations
 
-V0 has one input type, one scalar output type, and two internal stream types. Stream types never exist at runtime. They describe a reduction to the compiler.
+| Primitive | Revision | Input | Output | Semantics |
+|---|---|---|---|---|
+| `scalar u64` | v0 | Host value | Scalar | Unsigned integer with `min=0` and a declared `max <= 2^32` |
+| `buffer<u64>` | v1 | Host pointer and length | Input buffer | Caller-owned immutable elements with a declared `max_items <= 2^24` |
+| `range` | v0 | `scalar u64` | `stream<u64>` | Integers from `0` inclusive to `n` exclusive |
+| `elements` | v1 | `buffer<u64>` | `stream<u64>` | Buffer elements in increasing index order |
+| `parity` | both | `stream<u64>` | `stream<bool>` | `value & 1 == attrs.value`, where the attribute is `0` or `1` |
+| `square` | both | `stream<u64>` | `stream<u64>` | Multiplication modulo `2^64` |
+| `filter` | both | Value stream and mask stream | Value stream | Keeps values whose corresponding mask is true |
+| `sum` | both | `stream<u64>` | `u64` | Addition modulo `2^64` |
 
-| Primitive | Input | Output | Semantics |
-|---|---|---|---|
-| `scalar u64` | Host argument | Scalar | Unsigned integer with an explicit declared bound |
-| `range` | `u64 n` | `stream<u64>` | Values from `0` inclusive to `n` exclusive |
-| `parity` | `stream<u64>` | `stream<bool>` | `value & 1 == attrs.value`, where value is `0` or `1` |
-| `square` | `stream<u64>` | `stream<u64>` | Exact square because `n <= 2^32` bounds every range value |
-| `filter` | Value stream, mask stream | Value stream | Keeps lanes whose mask is true |
-| `sum` | `stream<u64>` | `u64` | Addition modulo `2^64` |
+Streams are verifier and compiler concepts. The generated buffer kernel does not materialize them.
 
-The current example is equivalent to:
+The v0 shape is:
 
 ```text
-sum(filter(square(range(n)), parity(range(n), 0)))
+sum(filter(square(range(n)), parity(range(n), p)))
 ```
 
-Node IDs, rather than names or source positions, connect the graph. The example uses input ID `1` and node IDs `10`, `20`, `30`, `40`, and `50`.
+The v1 shape is:
+
+```text
+sum(filter(square(elements(values)), parity(elements(values), p)))
+```
+
+The parity mask observes the original range or buffer value. Squaring does not change which values pass the filter. The example modules use input ID `1`, nodes `10`, `20`, `30`, `40`, and `50`, and output node `50`.
+
+In v0, each range value is at most `2^32 - 1`, so its square also fits in `u64`. In v1, buffer elements can use the entire `u64` domain, so square and sum both use explicit wrapping arithmetic.
 
 ## Contract
 
-Every v0 module has this fixed contract:
+Every module has this exact contract:
 
 ```json
 {
@@ -54,48 +70,90 @@ Every v0 module has this fixed contract:
 }
 ```
 
-The verifier rejects any other contract, including JSON values that compare loosely in Python but have different types. For inputs inside the declared bounds, the generated kernel performs no allocation, I/O, system calls, or global mutation. An out-of-contract input traps. The process still uses executable pages, a stack, the system loader, and shared libraries. `heap_bytes: 0` describes language-managed kernel allocation, not whole-process RSS.
+The verifier rejects any other contract, including values that Python would compare loosely but whose JSON types differ. For an input inside its declared bound, a compiled kernel performs no allocation, I/O, system call, global mutation, or caller-memory write. Reading the declared input is part of evaluation and is not represented as an external effect.
+
+`heap_bytes: 0` describes the compiled kernel. The reference interpreter may allocate Python objects while checking host values. A benchmark driver may allocate its input. The process also uses code pages, a stack, a loader, and shared libraries.
+
+## Buffer ABI and ownership
+
+The v1 native interface is:
+
+```c
+uint64_t kernel(const uint64_t *data, uint64_t len);
+```
+
+The caller must satisfy these preconditions:
+
+- `len` is no greater than the module's `max_items`.
+- `data == NULL` is valid only when `len == 0`.
+- For nonzero length, `data` is aligned and readable for `len * 8` bytes.
+- The storage remains stable and is not concurrently mutated during the call.
+
+The kernel traps before a dereference when `len` exceeds the declared maximum or a nonzero length is paired with a null pointer. Zero length returns zero without dereferencing the pointer. The kernel borrows the input for the duration of the call and never frees, retains, or writes it.
+
+The implementation-wide buffer ceiling is `2^24` elements, or 128 MiB. The canonical example declares `max_items=4,194,304`, or 32 MiB. Static analysis reports that external input bound separately from the kernel's zero heap allocation.
 
 ## Verification
 
 The verifier checks:
 
-- schema and contract equality;
-- one `u64` input with `min=0` and `max <= 2^32`;
+- a known schema and exact contract;
+- exactly one input with the input kind required by its schema;
+- scalar or buffer bounds within the revision ceiling;
 - unique nonzero `u32` input and node IDs;
-- known opcodes and exact attribute shapes;
+- exactly five nodes with known opcodes and exact attributes;
 - valid references and an acyclic graph;
 - opcode signatures and derived stream types;
-- matching range lineage for `filter` values and masks;
-- a scalar `u64` output;
-- absence of unreachable nodes;
-- the exact supported five-node reduction shape.
+- matching source lineage for `filter` values and masks;
+- one scalar `u64` output;
+- no unreachable nodes;
+- the exact supported graph for that revision.
 
-The `2^32` bound ensures that every range element is at most `2^32 - 1`. Its square fits in `u64`. The reduction sum uses explicit wrapping semantics.
+Revision-specific shape failures keep separate `E_V0_SHAPE` and `E_V1_SHAPE` codes. Decoding verifies the complete graph before a program can be interpreted, lowered, analyzed, inspected, or patched.
 
 ## Canonical binary encoding
 
-All multibyte integers use shortest-form unsigned LEB128. Strings use a ULEB128 byte length followed by UTF-8. The decoder rejects nonminimal varints, invalid UTF-8, unknown opcodes, out-of-order node records, truncated data, invalid graph semantics, and trailing bytes.
+All multibyte integers use shortest-form unsigned LEB128. Strings use a ULEB128 byte length followed by UTF-8. The decoder rejects nonminimal varints, invalid UTF-8, unknown versions, input kinds, or opcodes, out-of-order node records, truncation, invalid semantics, and trailing bytes.
+
+The common structure is:
 
 ```text
 module :=
     magic               4 bytes: 46 42 55 00
-    version             u8, currently 0
+    version             u8: 0 or 1
     program_id          string
-    input_id            ULEB128
-    input_name          string
-    input_min           ULEB128
-    input_max           ULEB128
-    node_count          ULEB128
+    input_record        revision-specific
+    node_count          ULEB128, exactly 5
     node_record*        sorted by node ID
     output_id           ULEB128
+```
 
-node_record :=
-    node_id             ULEB128
-    opcode              u8
-    argument_count      ULEB128
-    argument_id*        ULEB128
-    parity_value?       u8, present only for parity
+Version 0 input records are:
+
+```text
+input_id                ULEB128
+input_name              string
+input_min               ULEB128
+input_max               ULEB128
+```
+
+Version 1 input records are:
+
+```text
+input_kind              u8, 1 means buffer<u64>
+input_id                ULEB128
+input_name              string
+input_max_items         ULEB128
+```
+
+Node records are:
+
+```text
+node_id                 ULEB128
+opcode                  u8
+argument_count          ULEB128
+argument_id*            ULEB128
+parity_value?           u8, present only for parity
 ```
 
 Opcode bytes are:
@@ -107,81 +165,82 @@ Opcode bytes are:
 | 3 | `square` |
 | 4 | `filter` |
 | 5 | `sum` |
+| 6 | `elements` |
 
-Types and the fixed v0 contract are derived rather than serialized. The canonical example is 63 bytes and has SHA-256 `d8885d43d03adc7a3ac9130b0e5e12771625ccb5d0b36279719585c11f154669`.
+Types and the fixed contract are derived rather than serialized. The canonical v0 range module remains 63 bytes with SHA-256 `d8885d43d03adc7a3ac9130b0e5e12771625ccb5d0b36279719585c11f154669`. The canonical v1 buffer module is 69 bytes with SHA-256 `1be409a6f07a31012bcfac6640467628faffd04420076b1eee7c3f6577580ae2`.
 
-For any valid program `p`, the implementation maintains:
+For every valid program `p`:
 
 ```text
 decode(encode(p)) == p
 encode(decode(encode(p))) == encode(p)
 ```
 
-## Agent manipulation protocol
+## Interpretation and lowering
 
-The CLI returns JSON for success and uses structured JSON for specified argument, language, I/O, and backend-launch failures. Errors include a stable code, message, and node ID when available. An unexpected Python runtime or operating-system fault can still fall outside this protocol.
+The reference interpreter checks host values and evaluates the fixed verified pipeline in range or buffer-index order. It applies modulo `2^64` after each selected square contribution is added. The interpreter is the semantic reference for compiler tests, not part of a compiled release kernel.
 
-Implemented queries and transformations are:
-
-| Command | Purpose |
-|---|---|
-| `verify` | Decode and validate the complete module |
-| `unpack` | Produce the canonical JSON projection |
-| `inspect --node ID` | Return the dependency slice rooted at one stable ID |
-| `analyze` | Return resource facts and the selected lowering rule |
-| `diff` | Compare graphs by stable node ID |
-| `apply` | Apply a checked patch and atomically replace the output path |
-| `run` | Execute with the reference interpreter |
-| `emit-c` | Produce C11-mode code with documented Clang/GCC extensions |
-| `compile` | Invoke Clang to produce a native object |
-
-An `.fbp.json` transaction includes:
-
-- the exact base module SHA-256;
-- one or more structured operations;
-- an expected old value for destructive field changes;
-- an optional interface freeze;
-- an optional allowlist of touched node IDs.
-
-The included patch changes only `node 20 / attrs.value` from `0` to `1`. Application builds a proposed graph in memory, verifies it completely, checks the envelope, then writes a temporary file and replaces the output path. Replacement is atomic to readers but is not advertised as power-loss durable. A stale base hash, stale field value, invalid type, dead node, widened touch set, or interface change rejects the whole transaction.
-
-V0 supports `set_attr`, `replace_arg`, `set_input_bound`, `set_output`, `add_node`, and `remove_node`. Node additions and removals must be paired as needed so the final verified program still has the exact five-node shape. Exact-base matching avoids silent semantic rebases. Patch-local IDs and concurrent semantic merges remain future work.
-
-## Lowering rule
-
-The optimizer recognizes this graph shape:
+The v0 optimizer recognizes even and odd square sums over a range. For even values and `n > 0`:
 
 ```text
-sum(filter(square(range(n)), parity(range(n), p)))
-```
-
-For even values, it applies this identity:
-
-```text
-q = floor((n - 1) / 2), for n > 0
+q = floor((n - 1) / 2)
 sum = 4 * q * (q + 1) * (2q + 1) / 6
 ```
 
-For odd values, it applies this identity:
+For odd values:
 
 ```text
 c = floor(n / 2)
 sum = c * (4c^2 - 1) / 3
 ```
 
-The backend uses `__uint128_t` intermediates. The declared input bound keeps each arithmetic result representable in that type. The final conversion implements modulo `2^64`. A runtime precondition check traps when `n` exceeds the declared maximum. These identities are trusted compiler rules checked by interpreter comparisons and native boundary tests. V0 does not emit a machine-checkable proof certificate.
+The generated C uses `__uint128_t` intermediates and returns the low 64 bits. The input bound keeps the intermediate expressions representable. With specialization disabled, the backend emits a direct range loop.
 
-With specialization disabled, the backend emits the direct loop. This gives a control for the graph representation and Clang backend without the algebraic rule.
+The v1 backend does not use a closed form. Arbitrary caller memory can change at any index, so a correct result must inspect every element in the worst case. It fuses `elements`, `parity`, `square`, `filter`, and `sum` into one loop with scalar locals. Analysis reports one input pass, `O(n)` time, zero dynamic allocations, and no specialization rule.
+
+## Agent manipulation protocol
+
+The CLI prints JSON on success and structured JSON for specified argument, language, I/O, and backend-launch errors. Diagnostics include a stable code, a message, and a node ID when one is available.
+
+| Command | Purpose |
+|---|---|
+| `verify` | Decode and verify the complete module |
+| `pack` | Verify JSON and write canonical `.fbu` bytes |
+| `unpack` | Print the canonical JSON projection |
+| `inspect --node ID` | Return the dependency slice rooted at a stable ID |
+| `analyze` | Report resource facts, ABI, and selected lowering |
+| `diff` | Compare two graphs by stable ID |
+| `apply` | Apply a checked patch and atomically replace the output path |
+| `run` | Interpret a v0 scalar module |
+| `run-buffer` | Interpret a v1 buffer module using a JSON array |
+| `emit-c` | Write C11-mode backend source |
+| `compile` | Invoke Clang to produce a native object |
+
+An `.fbp.json` transaction contains:
+
+- the exact base module SHA-256;
+- one or more structured operations;
+- an expected old value for each destructive field change;
+- an optional public-interface freeze;
+- an optional allowlist of touched node IDs.
+
+Application builds a proposed graph in memory, verifies it completely, checks the envelope, writes a temporary file, and atomically replaces the requested output path. A stale base hash, stale old value, invalid type, dead node, cycle, widened touch set, or forbidden interface change rejects the whole transaction.
+
+Supported operations are `set_attr`, `replace_arg`, `set_input_bound`, `set_output`, `add_node`, and `remove_node`. Input-bound fields are revision-specific. V0 permits `min` and `max`; v1 permits `max_items`. The final graph must still satisfy the exact five-node language shape.
 
 ## Native backend
 
-The v0 compiler emits C11 plus Clang extensions including `__uint128_t`, `__attribute__`, and `__builtin_trap`, then invokes Clang at `-O3`. Release programs contain no Femtobun interpreter, allocator, collector, Femtobun-specific unwinder, reflection table, or metadata reader. Clang and the platform may still emit compact-unwind metadata.
+The compiler emits C11 plus Clang or GCC extensions including `__uint128_t`, `__attribute__`, and `__builtin_trap`, then invokes Clang at `-O3`. Release kernels contain no Femtobun interpreter, allocator, collector, language-specific unwinder, reflection table, or metadata reader.
 
-The C backend limits the current claim. Final instruction selection, register allocation, object formatting, and linking come from Clang. Toolchain version, target, flags, SDK, and linker can change the native artifact.
+Clang still performs instruction selection, register allocation, object emission, and linking. Toolchain version, target, flags, SDK, and linker can change the native artifact. The v0.2 runtime-buffer benchmark found that the generated Femtobun C and the hand-written C control compiled to the same object bytes on the recorded host.
 
-## Planned general language
+## Compatibility
 
-The next semantic layer will add:
+Adding revision 1 does not reinterpret revision 0. The v0 magic, version byte, opcodes, input layout, canonical bytes, hash, verifier semantics, interpreter result, and emitted C remain unchanged. New decoders accept both revisions. Old v0-only decoders reject version 1 rather than misreading it.
+
+## Planned language work
+
+The next semantic layers may add:
 
 - fixed-width signed and unsigned integers, booleans, and unit;
 - fixed arrays, bounded spans, records, tagged variants, and `Result`;
@@ -191,10 +250,11 @@ The next semantic layer will add:
 - closed effect sets for allocation, region mutation, capabilities, traps, and FFI;
 - nonrecursive call graphs with computed frame, call-depth, and region bounds;
 - explicit specialization ceilings to limit code growth;
-- direct LLVM IR and AArch64 backends after semantic stability.
+- a versioned query service and patch-local IDs for concurrent agent work;
+- direct LLVM IR and AArch64 backends after the semantics stabilize.
 
-Recursion, tracing GC, exceptions, closures, arbitrary pointer arithmetic, hidden allocation, reflection, and dynamic dispatch stay outside the first general version.
+Recursion, tracing garbage collection, exceptions, closures, arbitrary pointer arithmetic, hidden allocation, reflection, and dynamic dispatch remain outside the first general version.
 
-## Claims excluded by the specification
+## Excluded claims
 
-The specification does not promise universal superiority over C, Rust, Zig, C++, assembly, or specialized libraries. It does not bound process RSS, operating-system work, compiler spills, shared-library pages, or foreign code. It does not prove that agents manipulate Femtobun better than every established language. Those are empirical questions with workload, toolchain, model, and environment dependencies.
+This specification does not promise universal superiority over C, Rust, Zig, C++, assembly, or specialized libraries. It does not bound whole-process RSS, operating-system work, compiler spills, shared-library pages, or foreign code. It does not prove that agents manipulate Femtobun better than established language tooling. Those questions require workloads, toolchains, models, hosts, and controlled measurements beyond this specification.

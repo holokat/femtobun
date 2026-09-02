@@ -128,16 +128,21 @@ def apply_transaction(program: Program, patch: Mapping[str, Any]) -> Program:
             node["args"][slot] = _patch_id(operation["value"], "value")
         elif kind == "set_input_bound":
             field = operation["field"]
-            if not isinstance(field, str) or field not in {"min", "max"}:
+            input_document = document["inputs"][0]
+            allowed_fields = (
+                {"min", "max"}
+                if input_document.get("kind") == "scalar"
+                else {"max_items"}
+            )
+            if not isinstance(field, str) or field not in allowed_fields:
                 raise FbuError("E_PATCH_FIELD", f"invalid input bound field in operation {index}")
             if any(
                 isinstance(operation[name], bool) or not isinstance(operation[name], int)
                 for name in ("expect", "value")
             ):
                 raise FbuError("E_PATCH_VALUE", f"input bounds must be integers in operation {index}")
-            scalar_input = document["inputs"][0]
-            _compare(scalar_input[field], operation["expect"], index)
-            scalar_input[field] = operation["value"]
+            _compare(input_document[field], operation["expect"], index)
+            input_document[field] = operation["value"]
         elif kind == "set_output":
             _compare(document["output"], _patch_id(operation["expect"], "expect"), index)
             document["output"] = _patch_id(operation["value"], "value")

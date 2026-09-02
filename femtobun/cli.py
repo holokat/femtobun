@@ -22,11 +22,15 @@ class AgentArgumentParser(argparse.ArgumentParser):
         raise FbuError("E_ARGUMENT", message)
 
 
-def _json_file(path: Path) -> Dict[str, Any]:
+def _json_value(path: Path) -> Any:
     try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         raise FbuError("E_JSON", f"cannot read JSON from {path}: {error}") from error
+
+
+def _json_file(path: Path) -> Dict[str, Any]:
+    raw = _json_value(path)
     if not isinstance(raw, dict):
         raise FbuError("E_JSON", f"{path} must contain a JSON object")
     return raw
@@ -68,7 +72,7 @@ def _atomic_write_text(path: Path, value: str) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = AgentArgumentParser(prog="fbu", description="Femtobun v0 compiler and agent protocol")
+    parser = AgentArgumentParser(prog="fbu", description="Femtobun v0.2 compiler and agent protocol")
     commands = parser.add_subparsers(dest="command", required=True)
 
     pack = commands.add_parser("pack", help="verify JSON and write canonical .fbu")
@@ -106,6 +110,10 @@ def build_parser() -> argparse.ArgumentParser:
     run = commands.add_parser("run", help="execute with the reference interpreter")
     run.add_argument("module", type=Path)
     run.add_argument("input", type=int)
+
+    run_buffer = commands.add_parser("run-buffer", help="execute a buffer module with a JSON array")
+    run_buffer.add_argument("module", type=Path)
+    run_buffer.add_argument("input", type=Path)
 
     patch = commands.add_parser("apply", help="apply an atomic stable-ID patch")
     patch.add_argument("module", type=Path)
@@ -159,6 +167,12 @@ def execute(args: argparse.Namespace) -> None:
     elif args.command == "run":
         program = _module(args.module)
         _print({"ok": True, "input": args.input, "result": interpret(program, args.input)})
+    elif args.command == "run-buffer":
+        values = _json_value(args.input)
+        if not isinstance(values, list):
+            raise FbuError("E_JSON", f"{args.input} must contain a JSON array")
+        result = interpret(_module(args.module), values)
+        _print({"ok": True, "input_items": len(values), "result": result})
     elif args.command == "apply":
         result = apply_transaction(_module(args.module), _json_file(args.patch))
         data = encode(result)

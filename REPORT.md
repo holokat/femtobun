@@ -1,5 +1,7 @@
 # Femtobun v0 report
 
+This is the historical range-specialization report. The runtime-buffer milestone listed below is complete in Femtobun 0.2. See [bench/buffer/README.md](bench/buffer/README.md) for the current measurement.
+
 ## Result
 
 Femtobun v0 is implemented, tested, sandboxed, and benchmarked. Its canonical source is a 63-byte typed graph. The compiler verifies the structural and input-bound preconditions for one reduction family, applies a preimplemented closed-form rewrite, and emits a native function with zero language-managed heap allocation.
@@ -126,9 +128,9 @@ The sandbox reduces practical risk from accidental writes, network access, infin
 - Best agent manipulation without a controlled model evaluation.
 - General-purpose language status from one reduction family.
 
-## Next build sequence
+## Original next build sequence
 
-1. Add a bounded buffer map, filter, and reduce pipeline. This benchmark must read runtime memory, so no closed-form rule can erase the traversal.
+1. Completed in v0.2: add a bounded buffer map, filter, and reduce pipeline whose benchmark reads runtime memory.
 2. Add a second algorithmic primitive, such as static parse and route, with an equally optimized C control.
 3. Implement fixed arrays, bounded spans, records, variants, results, and structured SSA.
 4. Add fixed-capacity regions, affine ownership, explicit borrows, and computed storage bounds.

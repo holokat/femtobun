@@ -3,21 +3,24 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Dict
 
 from .codec import content_hash
-from .model import FbuError, Node, Program
+from .model import BufferInput, FbuError, Program, ScalarInput
 
 
 MASK64 = (1 << 64) - 1
+MAX_U64 = MASK64
 
 
 @dataclass(frozen=True)
 class ReductionShape:
     parity: int
     input_id: int
-    range_id: int
+    source_id: int
+    input_kind: str
 
 
 def match_even_or_odd_square_sum(program: Program) -> ReductionShape | None:
@@ -34,27 +37,51 @@ def match_even_or_odd_square_sum(program: Program) -> ReductionShape | None:
         return None
     if parity is None or parity.op != "parity" or len(parity.args) != 1:
         return None
-    ranged_a = nodes.get(squared.args[0])
-    ranged_b = nodes.get(parity.args[0])
-    if ranged_a is None or ranged_a.op != "range" or ranged_a.id != getattr(ranged_b, "id", None):
+    source_a = nodes.get(squared.args[0])
+    source_b = nodes.get(parity.args[0])
+    expected_source = "range" if isinstance(program.input, ScalarInput) else "elements"
+    if (
+        source_a is None
+        or source_a.op != expected_source
+        or source_a.id != getattr(source_b, "id", None)
+    ):
         return None
-    if ranged_a.args != (program.input.id,):
+    if source_a.args != (program.input.id,):
         return None
-    return ReductionShape(int(parity.attrs["value"]), program.input.id, ranged_a.id)
+    input_kind = "scalar" if isinstance(program.input, ScalarInput) else "buffer"
+    return ReductionShape(int(parity.attrs["value"]), program.input.id, source_a.id, input_kind)
 
 
-def interpret(program: Program, input_value: int) -> int:
-    """Execute v0 semantics directly. Intended as a correctness oracle."""
+def interpret(program: Program, input_value: Any) -> int:
+    """Execute verified semantics directly as a correctness oracle."""
 
-    if isinstance(input_value, bool) or not isinstance(input_value, int):
-        raise FbuError("E_TYPE", "input must be an integer")
-    if not program.input.minimum <= input_value <= program.input.maximum:
-        raise FbuError("E_PRECONDITION", "input is outside the declared bounds")
     shape = match_even_or_odd_square_sum(program)
     if shape is None:
-        raise FbuError("E_INTERPRETER", "v0 interpreter only accepts the square-sum reduction shape")
+        raise FbuError("E_INTERPRETER", "interpreter only accepts a verified square-sum pipeline")
+    if isinstance(program.input, ScalarInput):
+        if isinstance(input_value, bool) or not isinstance(input_value, int):
+            raise FbuError("E_TYPE", "input must be an integer")
+        if not program.input.minimum <= input_value <= program.input.maximum:
+            raise FbuError("E_PRECONDITION", "input is outside the declared bounds")
+        values = range(input_value)
+    else:
+        if (
+            isinstance(input_value, (str, bytes, bytearray))
+            or not isinstance(input_value, Sequence)
+        ):
+            raise FbuError("E_TYPE", "buffer input must be a sequence of u64 integers")
+        item_count = len(input_value)
+        if item_count > program.input.maximum_items:
+            raise FbuError("E_PRECONDITION", "buffer length is outside the declared bound")
+        checked_values = []
+        for index in range(item_count):
+            value = input_value[index]
+            if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= MAX_U64:
+                raise FbuError("E_TYPE", f"buffer item {index} must be a u64 integer")
+            checked_values.append(value)
+        values = checked_values
     acc = 0
-    for value in range(input_value):
+    for value in values:
         if value & 1 == shape.parity:
             acc = (acc + value * value) & MASK64
     return acc
@@ -77,32 +104,52 @@ def analyze(program: Program, *, specialize: bool = True) -> Dict[str, Any]:
     rule = None
     passes = 1
     complexity = "O(n)"
-    if specialize and shape is not None:
+    if specialize and shape is not None and isinstance(program.input, ScalarInput):
         rule = "range.parity.square.sum.closed_form.v0"
         passes = 0
         complexity = "O(1)"
+    if isinstance(program.input, ScalarInput):
+        input_contract = {
+            "kind": "scalar_u64",
+            "min": program.input.minimum,
+            "max": program.input.maximum,
+        }
+        abi = "u64(u64)"
+    else:
+        input_contract = {"kind": "buffer_u64", "max_items": program.input.maximum_items}
+        abi = "u64(const u64 *, u64)"
+    contract = {
+        "deterministic": True,
+        "effects": [],
+        "overflow": "wrap_u64",
+        "input": input_contract,
+    }
+    if isinstance(program.input, ScalarInput):
+        contract["input_max"] = program.input.maximum
+    else:
+        contract["input_max_items"] = program.input.maximum_items
+    static = {
+        "heap_bytes": 0,
+        "dynamic_allocations": 0,
+        "input_passes": passes,
+        "time_complexity": complexity,
+    }
+    if isinstance(program.input, BufferInput):
+        static["input_elements_max"] = program.input.maximum_items
+        static["external_input_bytes_max"] = program.input.maximum_items * 8
     return {
         "ok": True,
         "program_id": program.program_id,
         "sha256": content_hash(program),
         "node_count": len(program.nodes),
-        "static": {
-            "heap_bytes": 0,
-            "dynamic_allocations": 0,
-            "input_passes": passes,
-            "time_complexity": complexity,
-        },
+        "static": static,
         "lowering": {
             "backend": "c11-clang-bootstrap",
             "specialization_enabled": specialize,
             "rule": rule,
+            "abi": abi,
         },
-        "contract": {
-            "deterministic": True,
-            "effects": [],
-            "overflow": "wrap_u64",
-            "input_max": program.input.maximum,
-        },
+        "contract": contract,
     }
 
 
@@ -113,8 +160,29 @@ def emit_c(program: Program, *, specialize: bool = True, symbol: str = "fbu_kern
         raise FbuError("E_SYMBOL", "symbol must be a C identifier")
     shape = match_even_or_odd_square_sum(program)
     if shape is None:
-        raise FbuError("E_LOWERING", "v0 backend only accepts the square-sum reduction shape")
+        raise FbuError("E_LOWERING", "backend only accepts the square-sum reduction shape")
 
+    if isinstance(program.input, BufferInput):
+        return f"""/* Generated by Femtobun 0.2.0. Module sha256: {content_hash(program)} */
+#include <stdint.h>
+
+__attribute__((visibility("default"), noinline))
+uint64_t {symbol}(const uint64_t *data, uint64_t len) {{
+    if (len > UINT64_C({program.input.maximum_items})) __builtin_trap();
+    if (len != UINT64_C(0) && data == (const uint64_t *)0) __builtin_trap();
+    uint64_t acc = UINT64_C(0);
+    for (uint64_t index = UINT64_C(0); index < len; ++index) {{
+        uint64_t value = data[index];
+        if ((value & UINT64_C(1)) == UINT64_C({shape.parity})) {{
+            acc += value * value;
+        }}
+    }}
+    return acc;
+}}
+"""
+
+    if not isinstance(program.input, ScalarInput):  # pragma: no cover
+        raise FbuError("E_INPUT_TYPE", "unsupported program input")
     header = f"""/* Generated by Femtobun 0.1.0. Module sha256: {content_hash(program)} */
 #include <stdint.h>
 
