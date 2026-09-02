@@ -61,6 +61,11 @@ class AgentV07Tests(unittest.TestCase):
         self.assertEqual([], program.to_dict()["contract"]["effects"])
         self.assertEqual(0, analyze(program)["static"]["heap_bytes"])
 
+    def test_one_conventional_terminator_normalizes_to_canonical_source(self):
+        intent = parse_intent("checked_sum 1048576;")
+        self.assertEqual("checked_sum 1048576", intent.render())
+        self.assertEqual(compile_intent("checked_sum 1048576"), compile_intent("checked_sum 1048576;"))
+
     def test_intent_has_no_implicit_semantic_defaults(self):
         invalid = (
             "checked_sum",
@@ -83,6 +88,7 @@ class AgentV07Tests(unittest.TestCase):
             ("sum_squares stream odd 10", "E_INTENT_SOURCE"),
             ("unknown 10", "E_INTENT_PRIMITIVE"),
             ("checked_sum 1\nchecked_sum 2", "E_INTENT_SYNTAX"),
+            ("checked_sum 1;;", "E_INTENT_SYNTAX"),
         )
         for source, code in cases:
             with self.subTest(source=source), self.assertRaises(FbuError) as captured:

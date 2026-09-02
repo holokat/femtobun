@@ -36,7 +36,7 @@ def capability_manifest() -> Dict[str, Any]:
         },
         "intent_source": {
             "schema": INTENT_SCHEMA,
-            "encoding": "one canonical ASCII line",
+            "encoding": "one ASCII line; optional final semicolon and line feed normalize away",
             "primitives": {
                 INTENT_PRIMITIVES[0]: "checked_sum LIMIT",
                 INTENT_PRIMITIVES[1]: "clf_summary LIMIT",

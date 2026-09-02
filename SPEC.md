@@ -35,7 +35,7 @@ JSON whitespace, key order, and node-record order have no semantic value. Progra
 
 ## Intent source and elaboration
 
-`femtobun.intent/0` is the preferred from-scratch source form for agents. It is one ASCII line with lowercase words, canonical unsigned decimal integers, and exactly one space between tokens. One optional final line feed is accepted. Signs, digit separators, leading zeroes, tabs, comments, extra lines, implicit defaults, and unknown tokens are rejected.
+`femtobun.intent/0` is the preferred from-scratch source form for agents. It is one ASCII line with lowercase words, canonical unsigned decimal integers, and exactly one space between tokens. One optional final semicolon and one optional final line feed are accepted and normalized away. Signs, digit separators, leading zeroes, tabs, comments, extra lines, implicit defaults, and unknown tokens are rejected.
 
 The complete grammar is:
 

@@ -57,6 +57,10 @@ def _canonical_tokens(source: str) -> list[str]:
     line = source[:-1] if source.endswith("\n") else source
     if not line or "\n" in line or "\r" in line or "\t" in line:
         raise _syntax("intent source must be one line", hint="Remove extra lines and tabs.")
+    if line.endswith(";"):
+        line = line[:-1]
+    if not line:
+        raise _syntax("intent source is empty", hint="Supply one intent expression.")
     tokens = line.split(" ")
     if any(not token for token in tokens):
         raise _syntax("intent tokens require one space", hint="Use one space between tokens.")
