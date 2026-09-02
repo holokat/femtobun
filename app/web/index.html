@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'self'">
+    <title>Bunlog, local CLF summary</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="intro">
+        <p class="eyebrow">Femtobun v0.3</p>
+        <h1>Bunlog reads the shape of your access log.</h1>
+        <p class="lede">Drop an Apache Common Log Format file for a local aggregate. Processing stays on this Mac. The local server never returns raw hosts or request targets, and it removes its temporary upload after analysis.</p>
+      </header>
+
+      <section class="upload-card" aria-labelledby="upload-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">New analysis</p>
+            <h2 id="upload-title">Choose an access log</h2>
+          </div>
+          <label class="mode-control" for="mode"><span>Run</span><select id="mode" name="mode"><option value="femtobun">Femtobun only</option><option value="compare">Compare all engines</option></select></label>
+        </div>
+        <label class="drop-zone" id="drop-zone" for="log-file">
+          <input id="log-file" type="file" accept="text/plain,.log" aria-describedby="file-note">
+          <span class="drop-icon" aria-hidden="true">↓</span>
+          <span class="drop-title" id="file-name">Drop a log here, or browse</span>
+          <span class="drop-note" id="file-note">Apache Common Log Format, up to 256 MiB</span>
+        </label>
+        <div class="action-row"><button id="analyze" type="button" disabled>Analyze locally</button><p id="status" role="status" aria-live="polite">Choose a file to begin.</p><progress id="analysis-progress" aria-label="Analysis progress" hidden></progress></div>
+      </section>
+
+      <section id="results" class="results" hidden aria-live="polite">
+        <div class="headline">
+          <p class="eyebrow">Summary</p>
+          <h2><span id="valid-records" class="number">0</span> <span id="valid-label">valid requests</span></h2>
+          <p id="headline-note" class="lede small"></p>
+        </div>
+        <div class="metric-grid">
+          <article class="metric"><p>Physical lines</p><strong id="physical-lines" class="number">0</strong></article>
+          <article class="metric"><p>Known response bytes</p><strong id="response-bytes" class="number">0</strong></article>
+          <article class="metric"><p>Malformed records</p><strong id="malformed-records" class="number">0</strong></article>
+        </div>
+        <div class="detail-grid">
+          <article class="panel"><h3>Status classes</h3><div id="status-classes" class="breakdown"></div></article>
+          <article class="panel"><h3>Method mix</h3><div id="method-mix" class="breakdown"></div></article>
+          <article class="panel"><h3>Data quality</h3><dl class="quality"><div><dt>Missing response size</dt><dd id="missing-bytes" class="number">0</dd></div><div><dt>Byte total overflow</dt><dd id="overflow">No</dd></div></dl></article>
+        </div>
+        <article id="comparison-panel" class="panel comparison" hidden><h3>Engine comparison</h3><p id="comparison-note" class="comparison-note"></p><div class="table-wrap"><table><thead><tr><th scope="col">Engine</th><th scope="col">Time per pass</th><th scope="col">Throughput</th><th scope="col">Relative to C</th></tr></thead><tbody id="engine-rows"></tbody></table></div></article>
+      </section>
+    </main>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

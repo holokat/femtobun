@@ -184,6 +184,8 @@ def main() -> int:
         "PATH": f"{python_bin}:{developer_bin}:{inherited_path}",
         "PYTHONDONTWRITEBYTECODE": "1",
         "FBU_PYTHON_EXECUTABLE": str(Path(sys.executable).resolve()),
+        "FBU_SANDBOX_ACTIVE": "1",
+        "FBU_SANDBOX_WORK_DIR": str(work_dir),
         "CARGO_HOME": str(cargo_home),
         "CLANG_MODULE_CACHE_PATH": str(module_cache),
         "RUSTUP_HOME": str(rustup_home),

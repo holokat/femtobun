@@ -2,82 +2,99 @@
 
 Recorded on September 2, 2026. This is an operator-recorded command summary, not a signed attestation.
 
-## Femtobun 0.2 test suite
+## Femtobun 0.3 test suite
 
-The complete suite ran through `sandbox/run` with native tests enabled:
+The complete language suite ran through `sandbox/run` with native tests enabled:
 
 ```text
-FBU_RUN_NATIVE_TESTS=1 sandbox/run --python -m unittest discover -s tests -v
-Ran 46 tests in 1.856s
+FBU_RUN_NATIVE_TESTS=1 FBU_SANDBOX_WORK_DIR="$PWD/.sandbox-work/release-native-tests" \
+  sandbox/run --python -m unittest discover -s tests -v
+Ran 67 tests in 2.343s
 OK
 exit 0
 ```
 
-The suite covers both wire revisions, canonical round trips, exact JSON types, malformed binary input, graph types and lineage, cycles, dead nodes, stable-ID queries, atomic patch preconditions, touch envelopes, interpreter behavior, independent benchmark-oracle logic, and generated C lowering.
+The suite covers all three wire revisions, canonical round trips, strict JSON types, malformed binary input, graph types and lineage, cycles, dead nodes, stable-ID queries, atomic patch preconditions, touch envelopes, interpreter behavior, and generated C lowering.
 
-Native tests compiled and loaded v0 range kernels and the v1 buffer kernel inside the sandbox. They compared valid calls with the interpreter. Two child processes deliberately violated the v1 ABI. A null pointer with `len=1` and a valid pointer with `len=max_items+1` both terminated by signal. Core dumps were disabled.
+The v2 coverage checks the full CLF grammar, LF and CRLF handling, final unterminated lines, malformed-line recovery, escapes, timestamp ranges, methods, status classes, `u64` byte-size parsing, aggregate carry, bounds, CLI behavior, canonical bytes, resource analysis, and checked patches. Twenty-one benchmark corpora and 1,000 deterministic random byte strings match an independent regex-based oracle. Native v0, v1, and v2 kernels match their interpreters. Separate child processes confirm that invalid nonzero null inputs and inputs above declared ABI bounds trap without core dumps.
+
+## Bunlog application
+
+The local application suite ran without native execution:
+
+```text
+python3 -m unittest discover -s app/tests -v
+Ran 12 tests in 2.528s
+OK
+
+node --check app/web/app.js
+exit 0
+```
+
+These tests cover `u64` bounds and exact decimal serialization, aggregate invariants, response allowlisting, refusal to run the native runner without the sandbox marker, private `0600` upload files, deletion after success, the 256 MiB request limit, one-upload concurrency, untrusted `Host` and `Origin` rejection, and static-path traversal rejection.
+
+Both application modes were then exercised with `examples/apache_common.log`. The Femtobun-only path compiled and ran only the Femtobun kernel. Comparison mode compiled and ran Femtobun, C, and Rust inside `sandbox/run`, calibrated 780,336 passes for the 86-byte sample, and returned identical aggregates. The API reported one valid GET, one 2xx response, and 2,326 known response bytes. No `upload-*.log` file remained afterward.
+
+A manual Brave browser pass verified file selection, engine selection, disabled and busy states, exact aggregate rendering through JavaScript `BigInt`, calibrated time-per-pass and throughput rows, completion messaging, and the final desktop layout. Interface labels use sentence case, with uppercase retained only for HTTP method acronyms and status-class notation.
 
 ## Canonical modules and CLI
 
-Packing `examples/sum_even_buffer_squares.json` reproduced the checked-in v1 module byte for byte:
+The three checked-in canonical modules retain these identities:
 
 ```text
-69 bytes
-1be409a6f07a31012bcfac6640467628faffd04420076b1eee7c3f6577580ae2
+v0 range module:   63 bytes  d8885d43d03adc7a3ac9130b0e5e12771625ccb5d0b36279719585c11f154669
+v1 buffer module:  69 bytes  1be409a6f07a31012bcfac6640467628faffd04420076b1eee7c3f6577580ae2
+v2 CLF module:     38 bytes  fba425a9a4d6a9b883ca11211843a671521477272ad72c89a162eadce10b5313
 ```
 
-The existing v0 module also remains byte-identical after decoding and encoding:
+`verify`, `run-bytes`, and `analyze` succeeded on the v2 module. Analysis reported one `O(n)` input pass, zero dynamic allocations, zero kernel heap bytes, a 268,435,456-byte external input limit, and a caller-owned 128-byte result buffer aligned to eight bytes.
+
+The existing v1 sample still returns `336`. Applying `examples/buffer_even_to_odd.fbp.json` still changes node `20` only and preserves the public interface.
+
+## Practical access-log benchmark
+
+The final recorded comparison ran as one Python process under `sandbox/run`:
 
 ```text
-63 bytes
-d8885d43d03adc7a3ac9130b0e5e12771625ccb5d0b36279719585c11f154669
+FBU_SANDBOX_WORK_DIR="$PWD/.sandbox-work/clf-final-v2" \
+  sandbox/run --python bench/clf/run.py \
+  --trials 31 --file-trials 31 --target-ms 200 --rss-runs 5
+exit 0
 ```
 
-`run-buffer` evaluated `[3, 4, 5, 8, 13, 16]` and returned `336`. `analyze` reported one input pass, `O(n)` time, zero kernel heap bytes, zero dynamic allocations, a maximum of 4,194,304 elements, and at most 33,554,432 bytes of caller-owned input.
+Femtobun, C, Rust, and the independent Python oracle returned the same sixteen-value summary for the 205,242,368-byte NASA trace:
 
-Applying `examples/buffer_even_to_odd.fbp.json` produced SHA-256 `1f53115c5e88fcd020fcc97a3966e322d035e61615f3a76cfdbbad9a24783cf6`. The semantic diff contained one modified node, ID `20`, no additions or removals, and no interface change.
+```text
+[1891715, 1891674, 41, 38695973491, 0, 19686, 0, 1701534,
+ 179200, 10864, 76, 0, 1887609, 3952, 111, 2]
+```
 
-Fresh C emission with symbol `bench_kernel` matched `bench/buffer/generated/femtobun_buffer.c` byte for byte. That file is 626 bytes with SHA-256 `097f58486681232bade13e2b658b9de43f2c87afe23ac0b7ccb245a52699d4ee`.
+The in-memory medians were 179.465 ms for Femtobun, 200.915 ms for C, and 208.169 ms for Rust. Fresh-process medians were 193.068 ms, 217.812 ms, and 224.593 ms. Femtobun's observed median time was 10.68% lower than C in the in-memory track and 11.36% lower in the fresh-process track. The empirical ranges overlap, so this is not a significance result or general language ranking.
+
+The checked-in evidence file has SHA-256:
+
+```text
+8d5c655b3683ca7aca89567d486ef22a2b2f852d3d376ed08a0b0b06ea13bc40  bench/clf/results.json
+```
+
+It contains 31 in-memory and 31 fresh-process samples per variant, five RSS observations per variant, build commands, compiler records, source and artifact hashes, object section output, disassembly, timing-scope definitions, and sanitized dataset paths. A recursive scan found no user-home, repository, Xcode, Cargo, Rustup, temporary-run, or custom-dataset absolute path.
 
 ## Runtime-buffer benchmark
 
-The full comparison ran as one Python process under `sandbox/run`:
+The v0.2 control remains reproducible. Its C and Femtobun kernels compiled to identical 744-byte objects with SHA-256 `09b8f3e9aae8c7cb4eee4e1231527fed2b70d1ebc0d75b5c88f81d20555078ce`. Recorded medians were 501,999 ns for C, 504,230 ns for Femtobun, and 505,242 ns for Rust. That evidence supports equivalent native generation on one workload, not a speed advantage.
 
-```text
-n=2,000,000
-31 process-level timing trials per variant
-256 kernel calls per trial
-75 ms calibration target
-5 fresh-process RSS observations per variant
-```
-
-Femtobun, C, and Rust used the same C driver, allocation procedure, deterministic SplitMix64 dataset, 16 overlapping views, timer, checksum, and repetition count. A separate Python implementation reproduced the generator, input digest, all view results, even-element count, and final timed checksum. Thirteen boundary and tail lengths were checked before timing.
-
-All 31 timed payloads from all three variants matched this reference:
-
-```text
-input digest: 7009746913363961171
-even elements: 999374
-first-view result: 15363540845336895980
-timed checksum: 13912520130693093546
-```
-
-The medians were 501,999 ns per call for C, 504,230 ns for Femtobun, and 505,242 ns for Rust. The Femtobun and C kernel objects were both 744 bytes with identical SHA-256 `09b8f3e9aae8c7cb4eee4e1231527fed2b70d1ebc0d75b5c88f81d20555078ce`. Retained disassembly shows runtime loads and the loop in every variant.
-
-The checked-in evidence file has SHA-256:
+The retained evidence file has SHA-256:
 
 ```text
 28c838442a5500154acef5870d4d3d18d49f725bd54373e8dad93da09e266057  bench/buffer/results.json
 ```
 
-It contains 31 raw samples per variant, five RSS observations per variant, build commands, compiler versions, source and artifact hashes, object section output, and disassembly. A path scan found no repository, user-home, Cargo, Rustup, or Xcode installation path. Local paths were replaced with `$REPO`, `$RUN_DIR`, `$HOME`, `$RUSTC`, `$PYTHON`, and `$DEVELOPER_DIR` without changing measured values.
-
 ## Isolation boundary
 
-The macOS sandbox denied network access and allowed writes only in the selected `.sandbox-work` child. The supervisor imposed a 60-second CPU limit per process, a sampled 4 GiB aggregate resident-memory ceiling for observed descendants, a 512 MiB per-file limit, 128 open files, 128 monitored processes, no core dumps, and a five-minute wall timeout.
+The macOS sandbox denies network access and confines writes to the selected work directory. The supervisor applies CPU, wall-time, memory, file-size, descriptor, process, and core-dump limits. It passes a sanitized environment and an exact work-root marker to application runners. Bunlog sets the sandbox's own wall timeout to 150 seconds and waits up to 180 seconds, allowing the supervisor to terminate descendants before the outer server timeout.
 
-The test and benchmark runs completed within those limits. This process sandbox shares the host kernel. It lowers the risk of accidental compiler and native-code failures but does not replace a hardware-backed VM for hostile inputs.
+This process sandbox shares the host kernel. It reduces risk from mistakes in this reviewed project but does not replace a hardware-backed VM for hostile compiler inputs or unreviewed native code.
 
 ## Historical v0 evidence
 
-The original range-specialization benchmark remains in `bench/results.json` and [REPORT.md](REPORT.md). Its public JSON SHA-256 is `513d9435b24f29eb88e0d1529694643a1a5a8c6616a9b2bd3a71beae11301c63`. Version 0.2 preserves the canonical v0 module and emitted specialized C that produced that result.
+The original range-specialization benchmark remains in `bench/results.json` and [REPORT.md](REPORT.md). Its public JSON SHA-256 is `513d9435b24f29eb88e0d1529694643a1a5a8c6616a9b2bd3a71beae11301c63`. Version 0.3 preserves the canonical v0 module and its semantics.

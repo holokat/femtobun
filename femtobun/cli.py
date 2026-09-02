@@ -12,9 +12,10 @@ from pathlib import Path
 from typing import Any, Dict
 
 from .agent import apply_transaction, dependency_slice, semantic_diff
+from .clf import ClfSummary
 from .codec import content_hash, decode, encode
 from .lower import analyze, emit_c, interpret
-from .model import FbuError, program_from_dict
+from .model import ByteBufferInput, FbuError, program_from_dict
 
 
 class AgentArgumentParser(argparse.ArgumentParser):
@@ -72,7 +73,7 @@ def _atomic_write_text(path: Path, value: str) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = AgentArgumentParser(prog="fbu", description="Femtobun v0.2 compiler and agent protocol")
+    parser = AgentArgumentParser(prog="fbu", description="Femtobun v0.3 compiler and agent protocol")
     commands = parser.add_subparsers(dest="command", required=True)
 
     pack = commands.add_parser("pack", help="verify JSON and write canonical .fbu")
@@ -114,6 +115,10 @@ def build_parser() -> argparse.ArgumentParser:
     run_buffer = commands.add_parser("run-buffer", help="execute a buffer module with a JSON array")
     run_buffer.add_argument("module", type=Path)
     run_buffer.add_argument("input", type=Path)
+
+    run_bytes = commands.add_parser("run-bytes", help="execute a byte-buffer module with a raw file")
+    run_bytes.add_argument("module", type=Path)
+    run_bytes.add_argument("input", type=Path)
 
     patch = commands.add_parser("apply", help="apply an atomic stable-ID patch")
     patch.add_argument("module", type=Path)
@@ -173,6 +178,30 @@ def execute(args: argparse.Namespace) -> None:
             raise FbuError("E_JSON", f"{args.input} must contain a JSON array")
         result = interpret(_module(args.module), values)
         _print({"ok": True, "input_items": len(values), "result": result})
+    elif args.command == "run-bytes":
+        program = _module(args.module)
+        if not isinstance(program.input, ByteBufferInput):
+            raise FbuError("E_INTERPRETER", "run-bytes requires a CLF summary module")
+        try:
+            input_size = args.input.stat().st_size
+            if input_size > program.input.maximum_bytes:
+                raise FbuError(
+                    "E_PRECONDITION",
+                    "byte buffer length is outside the declared bound",
+                )
+            with args.input.open("rb") as handle:
+                values = handle.read(program.input.maximum_bytes + 1)
+        except OSError as error:
+            raise FbuError("E_IO", f"cannot read {args.input}: {error}") from error
+        if len(values) > program.input.maximum_bytes:
+            raise FbuError(
+                "E_PRECONDITION",
+                "byte buffer length is outside the declared bound",
+            )
+        result = interpret(program, values)
+        if not isinstance(result, ClfSummary):  # pragma: no cover, guarded by input type
+            raise FbuError("E_INTERPRETER", "run-bytes requires a CLF summary module")
+        _print({"ok": True, "input_bytes": len(values), "result": result.to_dict()})
     elif args.command == "apply":
         result = apply_transaction(_module(args.module), _json_file(args.patch))
         data = encode(result)

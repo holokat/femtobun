@@ -1,6 +1,6 @@
 # Femtobun v0 report
 
-This is the historical range-specialization report. The runtime-buffer milestone listed below is complete in Femtobun 0.2. See [bench/buffer/README.md](bench/buffer/README.md) for the current measurement.
+This is the historical range-specialization report. Femtobun 0.3's current practical measurement is the real-data access-log analyzer in [bench/clf/README.md](bench/clf/README.md). The v0.2 runtime-buffer control remains in [bench/buffer/README.md](bench/buffer/README.md).
 
 ## Result
 
@@ -56,7 +56,7 @@ The generated C uses `__uint128_t` intermediates and a runtime input-bound check
 - Swift: `-Ounchecked` with explicit wrapping operators.
 - Input: `n=2,000,000` read at runtime.
 - Correctness: seven input values checked against the closed-form oracle for all seven implementations.
-- Current verification: 30 sandboxed tests, including native compilation and calls for generic and specialized even and odd kernels at small boundaries and the declared maximum where the specialized path is practical.
+- At the time of the v0 run, verification comprised 30 sandboxed tests, including native compilation and calls for generic and specialized even and odd kernels at small boundaries and the declared maximum where the specialized path is practical.
 - Trials: 31 per implementation, interleaved in seeded random order.
 - Trial calibration: a target of at least 75 ms of internally timed harness work. Median trial durations ranged from 76 to 148 ms after integer repetition calibration. Python used one invocation per sample.
 - Timed scope: argument selection, function-call overhead, loop control, checksum mixing, and the kernel are all inside the internal timer. Native variants cycle through `n` to `n+15`. Python's one-invocation samples time only `n`.

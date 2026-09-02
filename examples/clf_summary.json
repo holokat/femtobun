@@ -1,0 +1,24 @@
+{
+  "schema": "femtobun.ir/2",
+  "program_id": "clf_summary",
+  "contract": {
+    "deterministic": true,
+    "effects": [],
+    "heap_bytes": 0,
+    "overflow": "wrap_u64"
+  },
+  "inputs": [
+    {
+      "id": 1,
+      "name": "log",
+      "kind": "buffer",
+      "type": "u8",
+      "max_bytes": 268435456
+    }
+  ],
+  "nodes": [
+    {"id": 10, "op": "clf_parse", "args": [1]},
+    {"id": 20, "op": "clf_reduce", "args": [10]}
+  ],
+  "output": 20
+}

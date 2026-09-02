@@ -1,0 +1,3413 @@
+{
+  "build": {
+    "commands": [
+      [
+        "$DEVELOPER_DIR/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "-std=c11",
+        "-O3",
+        "-DNDEBUG",
+        "-fno-lto",
+        "-c",
+        "$REPO/bench/clf/driver.c",
+        "-o",
+        "$RUN_DIR/objects/driver.o"
+      ],
+      [
+        "$DEVELOPER_DIR/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "-std=c11",
+        "-O3",
+        "-DNDEBUG",
+        "-fno-lto",
+        "-c",
+        "$RUN_DIR/generated/femtobun_clf.c",
+        "-o",
+        "$RUN_DIR/objects/femtobun.o"
+      ],
+      [
+        "$DEVELOPER_DIR/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "-O3",
+        "-fno-lto",
+        "$RUN_DIR/objects/driver.o",
+        "$RUN_DIR/objects/femtobun.o",
+        "-Wl,-dead_strip",
+        "-o",
+        "$RUN_DIR/bin/femtobun"
+      ],
+      [
+        "$DEVELOPER_DIR/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "-std=c11",
+        "-O3",
+        "-DNDEBUG",
+        "-fno-lto",
+        "-c",
+        "$REPO/bench/clf/c/kernel.c",
+        "-o",
+        "$RUN_DIR/objects/c.o"
+      ],
+      [
+        "$DEVELOPER_DIR/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "-O3",
+        "-fno-lto",
+        "$RUN_DIR/objects/driver.o",
+        "$RUN_DIR/objects/c.o",
+        "-Wl,-dead_strip",
+        "-o",
+        "$RUN_DIR/bin/c"
+      ],
+      [
+        "$RUSTC",
+        "--edition=2021",
+        "--crate-type=lib",
+        "--emit=obj",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "overflow-checks=off",
+        "-C",
+        "panic=abort",
+        "-C",
+        "codegen-units=1",
+        "-C",
+        "lto=off",
+        "$REPO/bench/clf/rust/kernel.rs",
+        "-o",
+        "$RUN_DIR/objects/rust.o"
+      ],
+      [
+        "$DEVELOPER_DIR/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "-O3",
+        "-fno-lto",
+        "$RUN_DIR/objects/driver.o",
+        "$RUN_DIR/objects/rust.o",
+        "-Wl,-dead_strip",
+        "-o",
+        "$RUN_DIR/bin/rust"
+      ]
+    ],
+    "python_oracle": {
+      "bytes": 5899,
+      "path": "$REPO/bench/clf/oracle.py",
+      "sha256": "d562cf55763e82b6a80e9f57d9e6e649ec7636d9fc8baf6cc49265f0e104b67d"
+    },
+    "runner": {
+      "bytes": 29017,
+      "path": "$REPO/bench/clf/run.py",
+      "sha256": "250829d7af8d3936d580b6b6fc50c63fc7d46f9aab008f6abf2b6bd1a2727570"
+    },
+    "shared_driver": {
+      "bytes": 5638,
+      "path": "$REPO/bench/clf/driver.c",
+      "sha256": "1b86c33c892dbf8587cac4dd935808abc3dddc11c552cfc715c6daa9e2837e18"
+    },
+    "timings": {
+      "c_link_ms": 38.0255,
+      "c_object_ms": 78.062917,
+      "femtobun_frontend_ms": 0.538375,
+      "femtobun_link_ms": 36.42825,
+      "femtobun_object_ms": 86.402709,
+      "rust_link_ms": 36.367458,
+      "rust_object_ms": 135.840083,
+      "shared_driver_object_ms": 52.529041
+    },
+    "toolchain": {
+      "clang": "Apple clang version 21.0.0 (clang-2100.3.30.1)",
+      "developer_dir": "$DEVELOPER_DIR",
+      "python": "Python 3.13.14",
+      "rust": "rustc 1.91.1 (ed61e7d7e 2025-11-07)"
+    }
+  },
+  "correctness": {
+    "fixtures": {
+      "aggregate_overflow": {
+        "bytes": 149,
+        "observed": {
+          "c": [
+            2,
+            2,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0
+          ],
+          "femtobun": [
+            2,
+            2,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0
+          ],
+          "rust": [
+            2,
+            2,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0
+          ]
+        },
+        "oracle": [
+          2,
+          2,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        "sha256": "4bec611b7a35fe8ce1bc2737eb2ceffa06d0f89257f0337956dc37d1d0d50976"
+      },
+      "all_request_escapes": {
+        "bytes": 79,
+        "observed": {
+          "c": [
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "femtobun": [
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "rust": [
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "sha256": "652c1d4d300ecce1587d79c91afa835e22f94effc361ae3825235a56b50a25e2"
+      },
+      "bad_and_truncated_escapes": {
+        "bytes": 266,
+        "observed": {
+          "c": [
+            4,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "femtobun": [
+            4,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "rust": [
+            4,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle": [
+          4,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sha256": "f1f7434457cf72acd62b06a345f85faf29097167eac1a5fce21e941362635977"
+      },
+      "bad_escape": {
+        "bytes": 66,
+        "observed": {
+          "c": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "femtobun": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "rust": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sha256": "e34a52c752e7ad9d402dc89c0a423895462d24d6021ee9b0bf738e01e34d44fe"
+      },
+      "bad_second": {
+        "bytes": 61,
+        "observed": {
+          "c": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "femtobun": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "rust": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sha256": "14b433d411f1caaa0e8b704cd74cbd905ba260fabb868aa761102f723a5b49ee"
+      },
+      "canonical_crlf": {
+        "bytes": 87,
+        "observed": {
+          "c": [
+            1,
+            1,
+            0,
+            2326,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "femtobun": [
+            1,
+            1,
+            0,
+            2326,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "rust": [
+            1,
+            1,
+            0,
+            2326,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle": [
+          1,
+          1,
+          0,
+          2326,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "sha256": "57792e317e98c36124d3f5e1cc682d3369f64614721a973b67249046ac965f51"
+      },
+      "canonical_eof": {
+        "bytes": 85,
+        "observed": {
+          "c": [
+            1,
+            1,
+            0,
+            2326,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "femtobun": [
+            1,
+            1,
+            0,
+            2326,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "rust": [
+            1,
+            1,
+            0,
+            2326,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle": [
+          1,
+          1,
+          0,
+          2326,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "sha256": "2d6a6132ecc9e520a138bf9f9d809fc471d62d217ff73d86f6d538d05bb6e668"
+      },
+      "canonical_lf": {
+        "bytes": 86,
+        "observed": {
+          "c": [
+            1,
+            1,
+            0,
+            2326,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "femtobun": [
+            1,
+            1,
+            0,
+            2326,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "rust": [
+            1,
+            1,
+            0,
+            2326,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle": [
+          1,
+          1,
+          0,
+          2326,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "sha256": "42957bbbb5d572a53ae35ebafd84d3cb5aab0b612018fefd87702fe281b57e7d"
+      },
+      "embedded_cr": {
+        "bytes": 87,
+        "observed": {
+          "c": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "femtobun": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "rust": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sha256": "e458b18236d9ddde32e92997449c244235cca51fbed635cbf5bd7eb2d2d1a1f8"
+      },
+      "empty": {
+        "bytes": 0,
+        "observed": {
+          "c": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "femtobun": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "rust": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "empty_line": {
+        "bytes": 1,
+        "observed": {
+          "c": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "femtobun": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "rust": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+      },
+      "empty_request": {
+        "bytes": 47,
+        "observed": {
+          "c": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "femtobun": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "rust": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sha256": "801c51e659288fd9f9c140261511272a5e09654f1f1111f066a89047b5e6b022"
+      },
+      "escaped_and_leap_second": {
+        "bytes": 73,
+        "observed": {
+          "c": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "femtobun": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "rust": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "sha256": "a1c4a0f3ade059de6dee5d4291cd40c55f8ca8c7dc900d7e6495f822d94ba4bd"
+      },
+      "interior_empty": {
+        "bytes": 173,
+        "observed": {
+          "c": [
+            3,
+            2,
+            1,
+            4652,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          "femtobun": [
+            3,
+            2,
+            1,
+            4652,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          "rust": [
+            3,
+            2,
+            1,
+            4652,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle": [
+          3,
+          2,
+          1,
+          4652,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        "sha256": "a2336a6622985eeeacc8331949d2400a2c0f5a3767c937322ce05a96df1aac12"
+      },
+      "missing_status_and_size": {
+        "bytes": 46,
+        "observed": {
+          "c": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "femtobun": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "rust": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "oracle": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "sha256": "5e18dd8ea66dea7c037f55eb9053e3aeefd36c5c8b751bc27dd66383897bd929"
+      },
+      "non_ascii": {
+        "bytes": 87,
+        "observed": {
+          "c": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "femtobun": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "rust": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sha256": "7d0170fb30676a752c847b57711aca8762b4e85352eb41296af5cf2fb088923b"
+      },
+      "oversized_size": {
+        "bytes": 80,
+        "observed": {
+          "c": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "femtobun": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "rust": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sha256": "22024979a537b26520012f23c97e8bbf673f9d8ac524f33085fc4e5b98277023"
+      },
+      "raw_controls": {
+        "bytes": 63,
+        "observed": {
+          "c": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "femtobun": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "rust": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sha256": "364b2f8b1c758ba1dd69af064c2f0aaa3eefb12b95f3ba04a99c0b21ed7ef323"
+      },
+      "status_classes": {
+        "bytes": 732,
+        "observed": {
+          "c": [
+            12,
+            12,
+            0,
+            12,
+            0,
+            0,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            12,
+            0,
+            0,
+            0
+          ],
+          "femtobun": [
+            12,
+            12,
+            0,
+            12,
+            0,
+            0,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            12,
+            0,
+            0,
+            0
+          ],
+          "rust": [
+            12,
+            12,
+            0,
+            12,
+            0,
+            0,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            12,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle": [
+          12,
+          12,
+          0,
+          12,
+          0,
+          0,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          12,
+          0,
+          0,
+          0
+        ],
+        "sha256": "cb5c3183e60d87ca54e87c9c7a2e2e1c1e314a0d3217fbdca765f83e9cc6fabe"
+      },
+      "timestamp_edges": {
+        "bytes": 450,
+        "observed": {
+          "c": [
+            9,
+            2,
+            7,
+            2,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          "femtobun": [
+            9,
+            2,
+            7,
+            2,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          "rust": [
+            9,
+            2,
+            7,
+            2,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle": [
+          9,
+          2,
+          7,
+          2,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        "sha256": "4c4dd954b9169cca28cb30a311523ed0e2946e4151775f552a69a69db2c0658c"
+      },
+      "truncated_prefixes": {
+        "bytes": 3654,
+        "observed": {
+          "c": [
+            84,
+            3,
+            81,
+            257,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0
+          ],
+          "femtobun": [
+            84,
+            3,
+            81,
+            257,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0
+          ],
+          "rust": [
+            84,
+            3,
+            81,
+            257,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle": [
+          84,
+          3,
+          81,
+          257,
+          0,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0
+        ],
+        "sha256": "c3d64502feee0c7fccfd3cc0badc036e23c5911f0253f930bb7708c812218cb6"
+      }
+    },
+    "full_trace_native": {
+      "c": {
+        "checksum": 18231318472553737859,
+        "elapsed_ns": 203097958,
+        "len": 205242368,
+        "mode": "memory",
+        "prefault_digest": 10824121685236252881,
+        "reps": 1,
+        "summary": [
+          1891715,
+          1891674,
+          41,
+          38695973491,
+          0,
+          19686,
+          0,
+          1701534,
+          179200,
+          10864,
+          76,
+          0,
+          1887609,
+          3952,
+          111,
+          2
+        ]
+      },
+      "femtobun": {
+        "checksum": 18231318472553737859,
+        "elapsed_ns": 179083250,
+        "len": 205242368,
+        "mode": "memory",
+        "prefault_digest": 10824121685236252881,
+        "reps": 1,
+        "summary": [
+          1891715,
+          1891674,
+          41,
+          38695973491,
+          0,
+          19686,
+          0,
+          1701534,
+          179200,
+          10864,
+          76,
+          0,
+          1887609,
+          3952,
+          111,
+          2
+        ]
+      },
+      "rust": {
+        "checksum": 18231318472553737859,
+        "elapsed_ns": 209300583,
+        "len": 205242368,
+        "mode": "memory",
+        "prefault_digest": 10824121685236252881,
+        "reps": 1,
+        "summary": [
+          1891715,
+          1891674,
+          41,
+          38695973491,
+          0,
+          19686,
+          0,
+          1701534,
+          179200,
+          10864,
+          76,
+          0,
+          1887609,
+          3952,
+          111,
+          2
+        ]
+      }
+    },
+    "python_oracle": {
+      "full_trace": {
+        "bytes": 205242368,
+        "sha256": "96551161b5bdcaacbc3c17fa108191c478fb35dfe87895c16e34a8f6552bf29a",
+        "summary": [
+          1891715,
+          1891674,
+          41,
+          38695973491,
+          0,
+          19686,
+          0,
+          1701534,
+          179200,
+          10864,
+          76,
+          0,
+          1887609,
+          3952,
+          111,
+          2
+        ]
+      },
+      "implementation": "independent bytes regex plus explicit range and overflow checks"
+    }
+  },
+  "dataset": {
+    "compressed": {
+      "bytes": 20676672,
+      "path": "$COMPRESSED_DATA",
+      "sha256": "199109ed0f273e095da6ccd5fc9dc4cd8bb58daa06d62135e62090fea9d27488"
+    },
+    "name": "NASA Kennedy Space Center HTTP trace, July 1995",
+    "privacy": "The archive asks that preserved hosts and requests be used only for general traffic-pattern analysis",
+    "raw": {
+      "bytes": 205242368,
+      "path": "$RAW_DATA",
+      "sha256": "96551161b5bdcaacbc3c17fa108191c478fb35dfe87895c16e34a8f6552bf29a"
+    },
+    "redistribution": "Internet Traffic Archive states that the trace may be freely redistributed",
+    "source": "https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz"
+  },
+  "generated_at_utc": "2026-09-02T06:35:14Z",
+  "host": {
+    "cpu": "Apple M2 Max",
+    "hardware_model": "Mac14,13",
+    "logical_cpus": "12",
+    "machine": "arm64",
+    "macos": "ProductName:\t\tmacOS\nProductVersion:\t\t27.0\nBuildVersion:\t\t26A5416b",
+    "memory_bytes": "68719476736",
+    "platform": "macOS-27.0-arm64-arm-64bit-Mach-O"
+  },
+  "raw_samples": {
+    "file": {
+      "c": [
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 210039459,
+          "process_elapsed_ns": 216513500,
+          "trial": 0
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 212560042,
+          "process_elapsed_ns": 219495875,
+          "trial": 1
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 209460959,
+          "process_elapsed_ns": 216754625,
+          "trial": 2
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 211756958,
+          "process_elapsed_ns": 218728417,
+          "trial": 3
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 210864417,
+          "process_elapsed_ns": 217068167,
+          "trial": 4
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 213511959,
+          "process_elapsed_ns": 220590083,
+          "trial": 5
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 217069916,
+          "process_elapsed_ns": 224488583,
+          "trial": 6
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 214480458,
+          "process_elapsed_ns": 221034834,
+          "trial": 7
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 216390917,
+          "process_elapsed_ns": 223514667,
+          "trial": 8
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 216099333,
+          "process_elapsed_ns": 222948334,
+          "trial": 9
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 210799333,
+          "process_elapsed_ns": 217812000,
+          "trial": 10
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 212962208,
+          "process_elapsed_ns": 220169000,
+          "trial": 11
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 211849208,
+          "process_elapsed_ns": 219252333,
+          "trial": 12
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 213120042,
+          "process_elapsed_ns": 219807792,
+          "trial": 13
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 213858334,
+          "process_elapsed_ns": 221143917,
+          "trial": 14
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 215977917,
+          "process_elapsed_ns": 223008916,
+          "trial": 15
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 215701625,
+          "process_elapsed_ns": 221851167,
+          "trial": 16
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 213808958,
+          "process_elapsed_ns": 220940375,
+          "trial": 17
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 207829416,
+          "process_elapsed_ns": 214279292,
+          "trial": 18
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 208948333,
+          "process_elapsed_ns": 214932750,
+          "trial": 19
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 207331209,
+          "process_elapsed_ns": 213218917,
+          "trial": 20
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 210688500,
+          "process_elapsed_ns": 217220791,
+          "trial": 21
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 206762291,
+          "process_elapsed_ns": 212210083,
+          "trial": 22
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 209301750,
+          "process_elapsed_ns": 215591583,
+          "trial": 23
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 211978917,
+          "process_elapsed_ns": 218073541,
+          "trial": 24
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 207928500,
+          "process_elapsed_ns": 214352250,
+          "trial": 25
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 206426958,
+          "process_elapsed_ns": 213389167,
+          "trial": 26
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 208139833,
+          "process_elapsed_ns": 215018375,
+          "trial": 27
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 206798958,
+          "process_elapsed_ns": 213232708,
+          "trial": 28
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 208720125,
+          "process_elapsed_ns": 215109000,
+          "trial": 29
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 205285042,
+          "process_elapsed_ns": 212194792,
+          "trial": 30
+        }
+      ],
+      "femtobun": [
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 183725916,
+          "process_elapsed_ns": 190725000,
+          "trial": 0
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 183670959,
+          "process_elapsed_ns": 190910083,
+          "trial": 1
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 189465125,
+          "process_elapsed_ns": 196384375,
+          "trial": 2
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 187856959,
+          "process_elapsed_ns": 194733584,
+          "trial": 3
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 185808917,
+          "process_elapsed_ns": 193067584,
+          "trial": 4
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 184553375,
+          "process_elapsed_ns": 190867541,
+          "trial": 5
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 192454167,
+          "process_elapsed_ns": 200076750,
+          "trial": 6
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 187437708,
+          "process_elapsed_ns": 195697292,
+          "trial": 7
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 189279083,
+          "process_elapsed_ns": 195979792,
+          "trial": 8
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 190068667,
+          "process_elapsed_ns": 198923333,
+          "trial": 9
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 185493209,
+          "process_elapsed_ns": 192731292,
+          "trial": 10
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 186635666,
+          "process_elapsed_ns": 193734250,
+          "trial": 11
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 186672875,
+          "process_elapsed_ns": 193394916,
+          "trial": 12
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 187490125,
+          "process_elapsed_ns": 194102125,
+          "trial": 13
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 187304333,
+          "process_elapsed_ns": 194509750,
+          "trial": 14
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 192184916,
+          "process_elapsed_ns": 199252417,
+          "trial": 15
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 194852959,
+          "process_elapsed_ns": 201142625,
+          "trial": 16
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 187447000,
+          "process_elapsed_ns": 194119250,
+          "trial": 17
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 209506167,
+          "process_elapsed_ns": 216307500,
+          "trial": 18
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 204198958,
+          "process_elapsed_ns": 212143250,
+          "trial": 19
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 185265459,
+          "process_elapsed_ns": 192964833,
+          "trial": 20
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 182966917,
+          "process_elapsed_ns": 189451417,
+          "trial": 21
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 181355416,
+          "process_elapsed_ns": 187364416,
+          "trial": 22
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 182262709,
+          "process_elapsed_ns": 188328667,
+          "trial": 23
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 181654041,
+          "process_elapsed_ns": 188115458,
+          "trial": 24
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 183404916,
+          "process_elapsed_ns": 190599416,
+          "trial": 25
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 182736500,
+          "process_elapsed_ns": 188719542,
+          "trial": 26
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 182274792,
+          "process_elapsed_ns": 188564583,
+          "trial": 27
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 183620208,
+          "process_elapsed_ns": 189804625,
+          "trial": 28
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 183494125,
+          "process_elapsed_ns": 189991875,
+          "trial": 29
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 182275250,
+          "process_elapsed_ns": 188698125,
+          "trial": 30
+        }
+      ],
+      "rust": [
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 216338916,
+          "process_elapsed_ns": 222966042,
+          "trial": 0
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 218220708,
+          "process_elapsed_ns": 224975708,
+          "trial": 1
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 215584958,
+          "process_elapsed_ns": 222558833,
+          "trial": 2
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 216121625,
+          "process_elapsed_ns": 223162375,
+          "trial": 3
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 219071958,
+          "process_elapsed_ns": 225541709,
+          "trial": 4
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 216886500,
+          "process_elapsed_ns": 223387542,
+          "trial": 5
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 220570125,
+          "process_elapsed_ns": 227255708,
+          "trial": 6
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 230497125,
+          "process_elapsed_ns": 238261417,
+          "trial": 7
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 223403875,
+          "process_elapsed_ns": 230397958,
+          "trial": 8
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 233593334,
+          "process_elapsed_ns": 241013042,
+          "trial": 9
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 219243167,
+          "process_elapsed_ns": 226226625,
+          "trial": 10
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 220401000,
+          "process_elapsed_ns": 226976917,
+          "trial": 11
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 217871416,
+          "process_elapsed_ns": 224592625,
+          "trial": 12
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 219330917,
+          "process_elapsed_ns": 226456041,
+          "trial": 13
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 223604084,
+          "process_elapsed_ns": 230274333,
+          "trial": 14
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 223521125,
+          "process_elapsed_ns": 230338916,
+          "trial": 15
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 223289083,
+          "process_elapsed_ns": 229479625,
+          "trial": 16
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 220186958,
+          "process_elapsed_ns": 227540166,
+          "trial": 17
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 222815917,
+          "process_elapsed_ns": 229780417,
+          "trial": 18
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 218997500,
+          "process_elapsed_ns": 225848833,
+          "trial": 19
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 214124167,
+          "process_elapsed_ns": 221052833,
+          "trial": 20
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 211870375,
+          "process_elapsed_ns": 217745000,
+          "trial": 21
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 215121083,
+          "process_elapsed_ns": 221808458,
+          "trial": 22
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 215470625,
+          "process_elapsed_ns": 222115542,
+          "trial": 23
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 214741042,
+          "process_elapsed_ns": 221160375,
+          "trial": 24
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 216261541,
+          "process_elapsed_ns": 223261041,
+          "trial": 25
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 214403875,
+          "process_elapsed_ns": 220582250,
+          "trial": 26
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 214403209,
+          "process_elapsed_ns": 221358375,
+          "trial": 27
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 216992125,
+          "process_elapsed_ns": 223214542,
+          "trial": 28
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 215517209,
+          "process_elapsed_ns": 221818500,
+          "trial": 29
+        },
+        {
+          "checksum": 18231318472553737859,
+          "kernel_elapsed_ns": 213817167,
+          "process_elapsed_ns": 221068208,
+          "trial": 30
+        }
+      ]
+    },
+    "memory": {
+      "c": [
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 197469833,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 412251417,
+          "trial": 0
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 200441792,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 412182334,
+          "trial": 1
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 205582625,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 421126875,
+          "trial": 2
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 201037375,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 417660709,
+          "trial": 3
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 198103959,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 412449167,
+          "trial": 4
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 200900250,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 418286167,
+          "trial": 5
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 204071708,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 421665500,
+          "trial": 6
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 198602000,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 415059500,
+          "trial": 7
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 201685125,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 420236667,
+          "trial": 8
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 205763500,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 425259625,
+          "trial": 9
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 201258750,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 423466583,
+          "trial": 10
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 200285958,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 415501708,
+          "trial": 11
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 202581458,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 426106250,
+          "trial": 12
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 199825750,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 415588708,
+          "trial": 13
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 200915333,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 413831417,
+          "trial": 14
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 208049167,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 428068458,
+          "trial": 15
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 207623250,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 423357334,
+          "trial": 16
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 200441667,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 415160542,
+          "trial": 17
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 201305541,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 423688833,
+          "trial": 18
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 200778208,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 417891875,
+          "trial": 19
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 198813500,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 415406625,
+          "trial": 20
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 202784666,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 418787583,
+          "trial": 21
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 200719125,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 414698000,
+          "trial": 22
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 201128459,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 420879000,
+          "trial": 23
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 200424917,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 419414375,
+          "trial": 24
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 201406542,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 416961458,
+          "trial": 25
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 200234209,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 414800166,
+          "trial": 26
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 199290416,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 413042917,
+          "trial": 27
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 227081000,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 443987250,
+          "trial": 28
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 213063500,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 449612166,
+          "trial": 29
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 198361292,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 420145583,
+          "trial": 30
+        }
+      ],
+      "femtobun": [
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 179557000,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 373415292,
+          "trial": 0
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 176234083,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 373272458,
+          "trial": 1
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 177410875,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 371443916,
+          "trial": 2
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 179950208,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 369884000,
+          "trial": 3
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 179399208,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 371284375,
+          "trial": 4
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 176209084,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 369991041,
+          "trial": 5
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 178124416,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 371365250,
+          "trial": 6
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 178722000,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 372185959,
+          "trial": 7
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 179464708,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 376253875,
+          "trial": 8
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 182197541,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 374452625,
+          "trial": 9
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 185001916,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 381384334,
+          "trial": 10
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 183226791,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 389361958,
+          "trial": 11
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 180449834,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 378203084,
+          "trial": 12
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 177165084,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 383920084,
+          "trial": 13
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 177463792,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 371913333,
+          "trial": 14
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 176951333,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 369788708,
+          "trial": 15
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 178445708,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 373310167,
+          "trial": 16
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 177102458,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 371776458,
+          "trial": 17
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 186027292,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 383431916,
+          "trial": 18
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 178186000,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 372768792,
+          "trial": 19
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 184694125,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 381194834,
+          "trial": 20
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 183892208,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 379393167,
+          "trial": 21
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 177354875,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 380006209,
+          "trial": 22
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 183493542,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 377624958,
+          "trial": 23
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 178430667,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 377021542,
+          "trial": 24
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 182156709,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 374583125,
+          "trial": 25
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 241574667,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 467161334,
+          "trial": 26
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 220425667,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 420189084,
+          "trial": 27
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 208258375,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 405308875,
+          "trial": 28
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 180301375,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 376992584,
+          "trial": 29
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 178615750,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 368918000,
+          "trial": 30
+        }
+      ],
+      "rust": [
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 214901917,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 440516333,
+          "trial": 0
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 212855125,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 434817709,
+          "trial": 1
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 204032291,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 422786375,
+          "trial": 2
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 207510083,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 438446500,
+          "trial": 3
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 204691750,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 430684542,
+          "trial": 4
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 205533083,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 428159708,
+          "trial": 5
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 211334708,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 440123083,
+          "trial": 6
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 208294041,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 431737292,
+          "trial": 7
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 215449416,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 440342625,
+          "trial": 8
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 208055250,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 439273333,
+          "trial": 9
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 214943791,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 442120042,
+          "trial": 10
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 209512167,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 433677667,
+          "trial": 11
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 211396625,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 434805375,
+          "trial": 12
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 216694125,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 439410167,
+          "trial": 13
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 208168792,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 438688916,
+          "trial": 14
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 206458292,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 432605583,
+          "trial": 15
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 205740542,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 427557791,
+          "trial": 16
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 207889375,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 434330042,
+          "trial": 17
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 206244000,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 433504416,
+          "trial": 18
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 207893333,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 429439125,
+          "trial": 19
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 211955916,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 442331750,
+          "trial": 20
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 205618291,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 428314459,
+          "trial": 21
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 209254000,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 443995375,
+          "trial": 22
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 207601667,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 429085875,
+          "trial": 23
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 208556208,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 433636041,
+          "trial": 24
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 215635500,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 443491208,
+          "trial": 25
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 205554666,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 431230292,
+          "trial": 26
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 207927833,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 429282125,
+          "trial": 27
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 208784708,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 436967500,
+          "trial": 28
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 211327250,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 444136167,
+          "trial": 29
+        },
+        {
+          "checksum": 18231318472553737859,
+          "elapsed_ns": 204881667,
+          "prefault_digest": 10824121685236252881,
+          "process_elapsed_ns": 424747125,
+          "trial": 30
+        }
+      ]
+    }
+  },
+  "run_directory": "$RUN_DIR",
+  "schema": "femtobun.clf-benchmark/0",
+  "summary": {
+    "c": {
+      "artifacts": {
+        "authored_source": {
+          "bytes": 10389,
+          "path": "$REPO/bench/clf/c/kernel.c",
+          "sha256": "1c2968f5f4e6438f205831e8243161ba8cf8abdd5a2ed514c774cd73c7b11b0a"
+        },
+        "compiled_source": {
+          "bytes": 10389,
+          "path": "$REPO/bench/clf/c/kernel.c",
+          "sha256": "1c2968f5f4e6438f205831e8243161ba8cf8abdd5a2ed514c774cd73c7b11b0a"
+        },
+        "executable": {
+          "bytes": 34496,
+          "path": "$RUN_DIR/bin/c",
+          "sha256": "f30ede3095a95d6e5345241e55e0d010001ee0fd54548a7559d50cd2b0b39410"
+        },
+        "kernel_object": {
+          "bytes": 5032,
+          "path": "$RUN_DIR/objects/c.o",
+          "sha256": "3a9a5f2dffed0fcbebfea1021393c2e6f504d3ca05922ebd9ab7deda03162469"
+        },
+        "object_sections": "Segment : 4248\n\tSection (__TEXT, __text): 4116\n\tSection (__LD, __compact_unwind): 128\n\ttotal 4244\ntotal 4248\n"
+      },
+      "file_kernel_elapsed_ns": {
+        "mad": 2724584,
+        "max": 217069916,
+        "median": 210864417,
+        "min": 205285042,
+        "p05": 206594624.5,
+        "p95": 216245125.0
+      },
+      "file_process_elapsed_ns": {
+        "mad": 2879250,
+        "max": 224488583,
+        "median": 217812000,
+        "min": 212194792,
+        "p05": 212714500.0,
+        "p95": 223261791.5
+      },
+      "inspection": {
+        "disassembly": "$RUN_DIR/objects/c.o:\n(__TEXT,__text) section\n_bench_kernel:\n0000000000000000\tsub\tsp, sp, #0x130\n0000000000000004\tstp\tx22, x21, [sp, #0x100]\n0000000000000008\tstp\tx20, x19, [sp, #0x110]\n000000000000000c\tstp\tx29, x30, [sp, #0x120]\n0000000000000010\tadd\tx29, sp, #0x120\n0000000000000014\tadrp\tx8, 0 ; 0x0\n0000000000000018\tldr\tx8, [x8]\n000000000000001c\tldr\tx8, [x8]\n0000000000000020\tstur\tx8, [x29, #-0x28]\n0000000000000024\tmov\tw8, #0x10000000\n0000000000000028\tcmp\tx1, x8\n000000000000002c\tb.hi\t0xe60\n0000000000000030\tcbz\tx2, 0xe60\n0000000000000034\tcbnz\tx0, 0x3c\n0000000000000038\tcbnz\tx1, 0xe60\n000000000000003c\tadd\tx10, sp, #0x70\n0000000000000040\tmovi.2d\tv0, #0000000000000000\n0000000000000044\tstr\tq0, [x10, #0x70]\n0000000000000048\tstp\tq0, q0, [sp, #0xc0]\n000000000000004c\tstp\tq0, q0, [sp, #0xa0]\n0000000000000050\tstp\tq0, q0, [sp, #0x80]\n0000000000000054\tstr\tq0, [sp, #0x70]\n0000000000000058\tcbz\tx1, 0xe10\n000000000000005c\tmov\tx9, #0x0\n0000000000000060\tadd\tx11, x10, #0x78\n0000000000000064\tadd\tx14, x10, #0x60\n0000000000000068\tadd\tx13, x10, #0x68\n000000000000006c\tadd\tx16, x10, #0x70\n0000000000000070\tneg\tx15, x1\n0000000000000074\tadd\tx3, x0, #0x4\n0000000000000078\tmov\tw17, #0xb\n000000000000007c\tmov\tw4, #0xa\n0000000000000080\tb\t0xa4\n0000000000000084\tmov\tx8, x1\n0000000000000088\tstr\tx8, [sp, #0x68]\n000000000000008c\tldr\tx9, [sp, #0x80]\n0000000000000090\tadd\tx9, x9, #0x1\n0000000000000094\tstr\tx9, [sp, #0x80]\n0000000000000098\tmov\tx9, x8\n000000000000009c\tcmp\tx8, x1\n00000000000000a0\tb.hs\t0xe10\n00000000000000a4\tldr\tx8, [sp, #0x70]\n00000000000000a8\tadd\tx8, x8, #0x1\n00000000000000ac\tstr\tx8, [sp, #0x70]\n00000000000000b0\tstr\tw17, [sp, #0x64]\n00000000000000b4\tstr\txzr, [sp, #0x58]\n00000000000000b8\tstr\twzr, [sp, #0x54]\n00000000000000bc\tldrb\tw8, [x0, x9]\n00000000000000c0\tsub\tw8, w8, #0x21\n00000000000000c4\tcmp\tw8, #0x5d\n00000000000000c8\tb.hi\t0x110\n00000000000000cc\tadd\tx12, x9, #0x1\n00000000000000d0\tmov\tx8, x1\n00000000000000d4\tcmp\tx12, x1\n00000000000000d8\tb.eq\t0x88\n00000000000000dc\tmov\tx6, #0x0\n00000000000000e0\tmvn\tx8, x9\n00000000000000e4\tadd\tx8, x8, x1\n00000000000000e8\tadd\tx12, x0, x9\n00000000000000ec\tadd\tx5, x12, x6\n00000000000000f0\tldrb\tw5, [x5, #0x1]\n00000000000000f4\tsub\tw7, w5, #0x21\n00000000000000f8\tcmp\tw7, #0x5d\n00000000000000fc\tb.hi\t0x13c\n0000000000000100\tadd\tx6, x6, #0x1\n0000000000000104\tcmp\tx8, x6\n0000000000000108\tb.ne\t0xec\n000000000000010c\tb\t0x84\n0000000000000110\tstr\tx9, [sp, #0x68]\n0000000000000114\tmov\tx8, x9\n0000000000000118\tcmp\tx8, x1\n000000000000011c\tb.hs\t0x88\n0000000000000120\tldrb\tw9, [x0, x8]\n0000000000000124\tadd\tx8, x8, #0x1\n0000000000000128\tcmp\tw9, #0xa\n000000000000012c\tb.eq\t0x88\n0000000000000130\tcmp\tx1, x8\n0000000000000134\tb.ne\t0x120\n0000000000000138\tb\t0x84\n000000000000013c\tadd\tx8, x9, x6\n0000000000000140\tadd\tx8, x8, #0x1\n0000000000000144\tcmn\tx6, #0x1\n0000000000000148\tb.eq\t0x118\n000000000000014c\tcmp\tx8, x1\n0000000000000150\tb.hs\t0x118\n0000000000000154\tcmp\tw5, #0x20\n0000000000000158\tb.ne\t0x118\n000000000000015c\tadd\tx8, x9, x6\n0000000000000160\tadd\tx8, x8, #0x2\n0000000000000164\tcmp\tx8, x1\n0000000000000168\tb.hs\t0x118\n000000000000016c\tadd\tx12, x0, x9\n0000000000000170\tadd\tx12, x12, x6\n0000000000000174\tldrb\tw12, [x12, #0x2]\n0000000000000178\tsub\tw12, w12, #0x21\n000000000000017c\tcmp\tw12, #0x5d\n0000000000000180\tb.hi\t0x278\n0000000000000184\tsub\tx5, x1, x9\n0000000000000188\tsub\tx12, x5, #0x3\n000000000000018c\tmov\tx8, x1\n0000000000000190\tcmp\tx12, x6\n0000000000000194\tb.eq\t0x88\n0000000000000198\tmov\tx7, #0x0\n000000000000019c\tadd\tx8, x15, x9\n00000000000001a0\tadd\tx8, x8, x6\n00000000000001a4\tadd\tx12, x3, x9\n00000000000001a8\tadd\tx19, x12, x6\n00000000000001ac\tmov\tx12, x6\n00000000000001b0\tadd\tx20, x19, x7\n00000000000001b4\tldurb\tw20, [x20, #-0x1]\n00000000000001b8\tsub\tw21, w20, #0x21\n00000000000001bc\tcmp\tw21, #0x5d\n00000000000001c0\tb.hi\t0x1dc\n00000000000001c4\tadd\tx7, x7, #0x1\n00000000000001c8\tadd\tx20, x8, x7\n00000000000001cc\tadd\tx12, x12, #0x1\n00000000000001d0\tcmn\tx20, #0x3\n00000000000001d4\tb.ne\t0x1b0\n00000000000001d8\tb\t0x84\n00000000000001dc\tadd\tx8, x9, x6\n00000000000001e0\tadd\tx8, x8, x7\n00000000000001e4\tadd\tx8, x8, #0x3\n00000000000001e8\tcmn\tx7, #0x1\n00000000000001ec\tb.eq\t0x118\n00000000000001f0\tcmp\tx8, x1\n00000000000001f4\tb.hs\t0x118\n00000000000001f8\tcmp\tw20, #0x20\n00000000000001fc\tb.ne\t0x118\n0000000000000200\tadd\tx8, x9, x6\n0000000000000204\tadd\tx8, x8, x7\n0000000000000208\tadd\tx8, x8, #0x4\n000000000000020c\tcmp\tx8, x1\n0000000000000210\tb.hs\t0x118\n0000000000000214\tadd\tx19, x3, x9\n0000000000000218\tadd\tx19, x19, x6\n000000000000021c\tldrb\tw19, [x19, x7]\n0000000000000220\tsub\tw19, w19, #0x21\n0000000000000224\tcmp\tw19, #0x5d\n0000000000000228\tb.hi\t0x278\n000000000000022c\tadd\tx8, x15, x9\n0000000000000230\tadd\tx6, x6, x7\n0000000000000234\tadd\tx6, x8, x6\n0000000000000238\tmov\tx8, x1\n000000000000023c\tcmn\tx6, #0x5\n0000000000000240\tb.eq\t0x88\n0000000000000244\tsub\tx8, x5, #0x5\n0000000000000248\tadd\tx7, x0, x9\n000000000000024c\tmov\tx6, #-0x1\n0000000000000250\tadd\tx19, x7, x12\n0000000000000254\tldrb\tw19, [x19, #0x5]\n0000000000000258\tsub\tw20, w19, #0x21\n000000000000025c\tcmp\tw20, #0x5d\n0000000000000260\tb.hi\t0x280\n0000000000000264\tsub\tx6, x6, #0x1\n0000000000000268\tadd\tx12, x12, #0x1\n000000000000026c\tcmp\tx8, x12\n0000000000000270\tb.ne\t0x250\n0000000000000274\tb\t0x84\n0000000000000278\tstr\tx8, [sp, #0x68]\n000000000000027c\tb\t0x118\n0000000000000280\tadd\tx8, x9, x12\n0000000000000284\tadd\tx8, x8, #0x5\n0000000000000288\tcbz\tx6, 0x118\n000000000000028c\tcmp\tx8, x1\n0000000000000290\tb.hs\t0x118\n0000000000000294\tcmp\tw19, #0x20\n0000000000000298\tb.ne\t0x118\n000000000000029c\tadd\tx8, x9, x12\n00000000000002a0\tadd\tx8, x8, #0x6\n00000000000002a4\tstr\tx8, [sp, #0x68]\n00000000000002a8\tcmp\tx8, x1\n00000000000002ac\tb.hs\t0x118\n00000000000002b0\tadd\tx6, x0, x9\n00000000000002b4\tadd\tx6, x6, x12\n00000000000002b8\tldrb\tw6, [x6, #0x6]\n00000000000002bc\tcmp\tw6, #0x5b\n00000000000002c0\tb.ne\t0x118\n00000000000002c4\tadd\tx8, x9, x12\n00000000000002c8\tadd\tx8, x8, #0x7\n00000000000002cc\tsub\tx6, x5, x12\n00000000000002d0\tsub\tx7, x6, #0x7\n00000000000002d4\tcmp\tx7, #0x2\n00000000000002d8\tb.lo\t0x118\n00000000000002dc\tadd\tx7, x0, x9\n00000000000002e0\tadd\tx19, x7, x12\n00000000000002e4\tldrb\tw7, [x19, #0x7]\n00000000000002e8\tsub\tw20, w7, #0x3a\n00000000000002ec\tcmn\tw20, #0xa\n00000000000002f0\tb.lo\t0x118\n00000000000002f4\tldrb\tw19, [x19, #0x8]\n00000000000002f8\tsub\tw20, w19, #0x3a\n00000000000002fc\tcmn\tw20, #0xa\n0000000000000300\tb.lo\t0x118\n0000000000000304\tmadd\tw7, w7, w4, w19\n0000000000000308\tsub\tw7, w7, #0x230\n000000000000030c\tcmn\tw7, #0x1f\n0000000000000310\tb.lo\t0x118\n0000000000000314\tstp\tx16, x3, [sp, #0x30]\n0000000000000318\tstp\tx13, x15, [sp, #0x18]\n000000000000031c\tstr\tx14, [sp, #0x28]\n0000000000000320\tstp\tx2, x11, [sp, #0x8]\n0000000000000324\tstp\tx1, x0, [sp, #0x40]\n0000000000000328\tadd\tx8, x9, x12\n000000000000032c\tadd\tx8, x8, #0x9\n0000000000000330\tcmp\tx8, x1\n0000000000000334\tb.hs\t0xa00\n0000000000000338\tldp\tx1, x0, [sp, #0x40]\n000000000000033c\tadd\tx10, x0, x9\n0000000000000340\tadd\tx10, x10, x12\n0000000000000344\tldrb\tw10, [x10, #0x9]\n0000000000000348\tcmp\tw10, #0x2f\n000000000000034c\tldp\tx2, x11, [sp, #0x8]\n0000000000000350\tadd\tx10, sp, #0x70\n0000000000000354\tldp\tx14, x16, [sp, #0x28]\n0000000000000358\tldp\tx13, x15, [sp, #0x18]\n000000000000035c\tldr\tx3, [sp, #0x38]\n0000000000000360\tmov\tw17, #0xb\n0000000000000364\tmov\tw4, #0xa\n0000000000000368\tb.ne\t0x118\n000000000000036c\tadd\tx8, x9, x12\n0000000000000370\tadd\tx8, x8, #0xa\n0000000000000374\tsub\tx10, x6, #0xa\n0000000000000378\tcmp\tx10, #0x3\n000000000000037c\tb.hs\t0x39c\n0000000000000380\tldp\tx2, x11, [sp, #0x8]\n0000000000000384\tldp\tx1, x0, [sp, #0x40]\n0000000000000388\tadd\tx10, sp, #0x70\n000000000000038c\tldp\tx14, x16, [sp, #0x28]\n0000000000000390\tldp\tx13, x15, [sp, #0x18]\n0000000000000394\tldr\tx3, [sp, #0x38]\n0000000000000398\tb\t0x118\n000000000000039c\tldr\tx10, [sp, #0x48]\n00000000000003a0\tadd\tx10, x10, x9\n00000000000003a4\tadd\tx10, x10, x12\n00000000000003a8\tldrb\tw11, [x10, #0xa]\n00000000000003ac\tcmp\tw11, #0x4c\n00000000000003b0\tb.gt\t0x3e4\n00000000000003b4\tcmp\tw11, #0x45\n00000000000003b8\tb.gt\t0x414\n00000000000003bc\tcmp\tw11, #0x41\n00000000000003c0\tb.eq\t0x470\n00000000000003c4\tcmp\tw11, #0x44\n00000000000003c8\tb.ne\t0x380\n00000000000003cc\tldrb\tw11, [x10, #0xb]\n00000000000003d0\tcmp\tw11, #0x65\n00000000000003d4\tb.ne\t0x380\n00000000000003d8\tldrb\tw10, [x10, #0xc]\n00000000000003dc\tcmp\tw10, #0x63\n00000000000003e0\tb\t0x510\n00000000000003e4\tcmp\tw11, #0x4e\n00000000000003e8\tb.gt\t0x448\n00000000000003ec\tcmp\tw11, #0x4d\n00000000000003f0\tb.eq\t0x490\n00000000000003f4\tcmp\tw11, #0x4e\n00000000000003f8\tb.ne\t0x380\n00000000000003fc\tldrb\tw11, [x10, #0xb]\n0000000000000400\tcmp\tw11, #0x6f\n0000000000000404\tb.ne\t0x380\n0000000000000408\tldrb\tw10, [x10, #0xc]\n000000000000040c\tcmp\tw10, #0x76\n0000000000000410\tb\t0x510\n0000000000000414\tcmp\tw11, #0x46\n0000000000000418\tb.eq\t0x4cc\n000000000000041c\tcmp\tw11, #0x4a\n0000000000000420\tb.ne\t0x380\n0000000000000424\tldrb\tw11, [x10, #0xb]\n0000000000000428\tcmp\tw11, #0x61\n000000000000042c\tb.eq\t0x4fc\n0000000000000430\tcmp\tw11, #0x75\n0000000000000434\tb.ne\t0x380\n0000000000000438\tldrb\tw10, [x10, #0xc]\n000000000000043c\torr\tw10, w10, #0x2\n0000000000000440\tcmp\tw10, #0x6e\n0000000000000444\tb\t0x510\n0000000000000448\tcmp\tw11, #0x4f\n000000000000044c\tb.eq\t0x4e4\n0000000000000450\tcmp\tw11, #0x53\n0000000000000454\tb.ne\t0x380\n0000000000000458\tldrb\tw11, [x10, #0xb]\n000000000000045c\tcmp\tw11, #0x65\n0000000000000460\tb.ne\t0x380\n0000000000000464\tldrb\tw10, [x10, #0xc]\n0000000000000468\tcmp\tw10, #0x70\n000000000000046c\tb\t0x510\n0000000000000470\tldrb\tw11, [x10, #0xb]\n0000000000000474\tcmp\tw11, #0x70\n0000000000000478\tb.eq\t0x508\n000000000000047c\tcmp\tw11, #0x75\n0000000000000480\tb.ne\t0x380\n0000000000000484\tldrb\tw10, [x10, #0xc]\n0000000000000488\tcmp\tw10, #0x67\n000000000000048c\tb\t0x510\n0000000000000490\tldrb\tw11, [x10, #0xb]\n0000000000000494\tcmp\tw11, #0x61\n0000000000000498\tb.ne\t0x380\n000000000000049c\tldrb\tw7, [x10, #0xc]\n00000000000004a0\tcmp\tw7, #0x72\n00000000000004a4\tldp\tx2, x11, [sp, #0x8]\n00000000000004a8\tldp\tx1, x0, [sp, #0x40]\n00000000000004ac\tadd\tx10, sp, #0x70\n00000000000004b0\tldp\tx14, x16, [sp, #0x28]\n00000000000004b4\tldp\tx13, x15, [sp, #0x18]\n00000000000004b8\tldr\tx3, [sp, #0x38]\n00000000000004bc\tb.eq\t0x52c\n00000000000004c0\tcmp\tw7, #0x79\n00000000000004c4\tb.eq\t0x52c\n00000000000004c8\tb\t0x118\n00000000000004cc\tldrb\tw11, [x10, #0xb]\n00000000000004d0\tcmp\tw11, #0x65\n00000000000004d4\tb.ne\t0x380\n00000000000004d8\tldrb\tw10, [x10, #0xc]\n00000000000004dc\tcmp\tw10, #0x62\n00000000000004e0\tb\t0x510\n00000000000004e4\tldrb\tw11, [x10, #0xb]\n00000000000004e8\tcmp\tw11, #0x63\n00000000000004ec\tb.ne\t0x380\n00000000000004f0\tldrb\tw10, [x10, #0xc]\n00000000000004f4\tcmp\tw10, #0x74\n00000000000004f8\tb\t0x510\n00000000000004fc\tldrb\tw10, [x10, #0xc]\n0000000000000500\tcmp\tw10, #0x6e\n0000000000000504\tb\t0x510\n0000000000000508\tldrb\tw10, [x10, #0xc]\n000000000000050c\tcmp\tw10, #0x72\n0000000000000510\tldp\tx2, x11, [sp, #0x8]\n0000000000000514\tldp\tx1, x0, [sp, #0x40]\n0000000000000518\tadd\tx10, sp, #0x70\n000000000000051c\tldp\tx14, x16, [sp, #0x28]\n0000000000000520\tldp\tx13, x15, [sp, #0x18]\n0000000000000524\tldr\tx3, [sp, #0x38]\n0000000000000528\tb.ne\t0x118\n000000000000052c\tadd\tx8, x9, x12\n0000000000000530\tadd\tx8, x8, #0xd\n0000000000000534\tcmp\tx8, x1\n0000000000000538\tb.hs\t0x380\n000000000000053c\tldp\tx1, x0, [sp, #0x40]\n0000000000000540\tadd\tx10, x0, x9\n0000000000000544\tadd\tx10, x10, x12\n0000000000000548\tldrb\tw10, [x10, #0xd]\n000000000000054c\tcmp\tw10, #0x2f\n0000000000000550\tldp\tx2, x11, [sp, #0x8]\n0000000000000554\tadd\tx10, sp, #0x70\n0000000000000558\tldp\tx14, x16, [sp, #0x28]\n000000000000055c\tldp\tx13, x15, [sp, #0x18]\n0000000000000560\tldr\tx3, [sp, #0x38]\n0000000000000564\tb.ne\t0x118\n0000000000000568\tsub\tx7, x5, #0xe\n000000000000056c\tmov\tx8, x1\n0000000000000570\tcmp\tx7, x12\n0000000000000574\tb.eq\t0x88\n0000000000000578\tadd\tx8, x0, x9\n000000000000057c\tadd\tx8, x8, x12\n0000000000000580\tldrb\tw8, [x8, #0xe]\n0000000000000584\tsub\tw8, w8, #0x3a\n0000000000000588\tcmn\tw8, #0xa\n000000000000058c\tb.hs\t0x59c\n0000000000000590\tadd\tx8, x9, x12\n0000000000000594\tadd\tx8, x8, #0xe\n0000000000000598\tb\t0x380\n000000000000059c\tsub\tx10, x5, #0xf\n00000000000005a0\tldp\tx1, x0, [sp, #0x40]\n00000000000005a4\tmov\tx8, x1\n00000000000005a8\tcmp\tx10, x12\n00000000000005ac\tldp\tx2, x11, [sp, #0x8]\n00000000000005b0\tadd\tx10, sp, #0x70\n00000000000005b4\tldp\tx14, x16, [sp, #0x28]\n00000000000005b8\tldp\tx13, x15, [sp, #0x18]\n00000000000005bc\tldr\tx3, [sp, #0x38]\n00000000000005c0\tb.eq\t0x88\n00000000000005c4\tadd\tx8, x0, x9\n00000000000005c8\tadd\tx8, x8, x12\n00000000000005cc\tldrb\tw8, [x8, #0xf]\n00000000000005d0\tsub\tw8, w8, #0x3a\n00000000000005d4\tcmn\tw8, #0xa\n00000000000005d8\tb.hs\t0x5e8\n00000000000005dc\tadd\tx8, x9, x12\n00000000000005e0\tadd\tx8, x8, #0xf\n00000000000005e4\tb\t0x380\n00000000000005e8\tsub\tx10, x5, #0x10\n00000000000005ec\tldp\tx1, x0, [sp, #0x40]\n00000000000005f0\tmov\tx8, x1\n00000000000005f4\tcmp\tx10, x12\n00000000000005f8\tldp\tx2, x11, [sp, #0x8]\n00000000000005fc\tadd\tx10, sp, #0x70\n0000000000000600\tldp\tx14, x16, [sp, #0x28]\n0000000000000604\tldp\tx13, x15, [sp, #0x18]\n0000000000000608\tldr\tx3, [sp, #0x38]\n000000000000060c\tb.eq\t0x88\n0000000000000610\tadd\tx8, x0, x9\n0000000000000614\tadd\tx8, x8, x12\n0000000000000618\tldrb\tw8, [x8, #0x10]\n000000000000061c\tsub\tw8, w8, #0x3a\n0000000000000620\tcmn\tw8, #0xa\n0000000000000624\tb.hs\t0x634\n0000000000000628\tadd\tx8, x9, x12\n000000000000062c\tadd\tx8, x8, #0x10\n0000000000000630\tb\t0x380\n0000000000000634\tsub\tx10, x5, #0x11\n0000000000000638\tldp\tx1, x0, [sp, #0x40]\n000000000000063c\tmov\tx8, x1\n0000000000000640\tcmp\tx10, x12\n0000000000000644\tldp\tx2, x11, [sp, #0x8]\n0000000000000648\tadd\tx10, sp, #0x70\n000000000000064c\tldp\tx14, x16, [sp, #0x28]\n0000000000000650\tldp\tx13, x15, [sp, #0x18]\n0000000000000654\tldr\tx3, [sp, #0x38]\n0000000000000658\tb.eq\t0x88\n000000000000065c\tadd\tx8, x0, x9\n0000000000000660\tadd\tx8, x8, x12\n0000000000000664\tldrb\tw8, [x8, #0x11]\n0000000000000668\tsub\tw8, w8, #0x3a\n000000000000066c\tcmn\tw8, #0xa\n0000000000000670\tb.hs\t0x680\n0000000000000674\tadd\tx8, x9, x12\n0000000000000678\tadd\tx8, x8, #0x11\n000000000000067c\tb\t0x380\n0000000000000680\tadd\tx8, x9, x12\n0000000000000684\tadd\tx8, x8, #0x12\n0000000000000688\tldr\tx10, [sp, #0x40]\n000000000000068c\tcmp\tx8, x10\n0000000000000690\tb.hs\t0x380\n0000000000000694\tldp\tx1, x0, [sp, #0x40]\n0000000000000698\tadd\tx10, x0, x9\n000000000000069c\tadd\tx10, x10, x12\n00000000000006a0\tldrb\tw10, [x10, #0x12]\n00000000000006a4\tcmp\tw10, #0x3a\n00000000000006a8\tldp\tx2, x11, [sp, #0x8]\n00000000000006ac\tadd\tx10, sp, #0x70\n00000000000006b0\tldp\tx14, x16, [sp, #0x28]\n00000000000006b4\tldp\tx13, x15, [sp, #0x18]\n00000000000006b8\tldr\tx3, [sp, #0x38]\n00000000000006bc\tb.ne\t0x118\n00000000000006c0\tadd\tx8, x9, x12\n00000000000006c4\tadd\tx8, x8, #0x13\n00000000000006c8\tsub\tx10, x6, #0x13\n00000000000006cc\tcmp\tx10, #0x2\n00000000000006d0\tb.lo\t0x380\n00000000000006d4\tldr\tx10, [sp, #0x48]\n00000000000006d8\tadd\tx10, x10, x9\n00000000000006dc\tadd\tx11, x10, x12\n00000000000006e0\tldrb\tw10, [x11, #0x13]\n00000000000006e4\tsub\tw13, w10, #0x3a\n00000000000006e8\tcmn\tw13, #0xa\n00000000000006ec\tb.lo\t0x380\n00000000000006f0\tldrb\tw11, [x11, #0x14]\n00000000000006f4\tsub\tw13, w11, #0x3a\n00000000000006f8\tcmn\tw13, #0xa\n00000000000006fc\tb.lo\t0x380\n0000000000000700\tmadd\tw10, w10, w4, w11\n0000000000000704\tsub\tw10, w10, #0x210\n0000000000000708\tcmp\tw10, #0x17\n000000000000070c\tldp\tx2, x11, [sp, #0x8]\n0000000000000710\tldp\tx1, x0, [sp, #0x40]\n0000000000000714\tadd\tx10, sp, #0x70\n0000000000000718\tldp\tx14, x16, [sp, #0x28]\n000000000000071c\tldp\tx13, x15, [sp, #0x18]\n0000000000000720\tldr\tx3, [sp, #0x38]\n0000000000000724\tb.hi\t0x118\n0000000000000728\tadd\tx8, x9, x12\n000000000000072c\tadd\tx8, x8, #0x15\n0000000000000730\tcmp\tx8, x1\n0000000000000734\tb.hs\t0x380\n0000000000000738\tldp\tx1, x0, [sp, #0x40]\n000000000000073c\tadd\tx10, x0, x9\n0000000000000740\tadd\tx10, x10, x12\n0000000000000744\tldrb\tw10, [x10, #0x15]\n0000000000000748\tcmp\tw10, #0x3a\n000000000000074c\tldp\tx2, x11, [sp, #0x8]\n0000000000000750\tadd\tx10, sp, #0x70\n0000000000000754\tldp\tx14, x16, [sp, #0x28]\n0000000000000758\tldp\tx13, x15, [sp, #0x18]\n000000000000075c\tldr\tx3, [sp, #0x38]\n0000000000000760\tb.ne\t0x118\n0000000000000764\tadd\tx8, x9, x12\n0000000000000768\tadd\tx8, x8, #0x16\n000000000000076c\tstr\tx8, [sp, #0x68]\n0000000000000770\tadd\tx2, sp, #0x68\n0000000000000774\tmov\tw3, #0x0\n0000000000000778\tmov\tw4, #0x3b\n000000000000077c\tbl\t0x77c\n0000000000000780\tldr\tx8, [sp, #0x68]\n0000000000000784\tcbz\tw0, 0xa00\n0000000000000788\tldr\tx9, [sp, #0x40]\n000000000000078c\tcmp\tx8, x9\n0000000000000790\tb.hs\t0xa00\n0000000000000794\tldp\tx1, x0, [sp, #0x40]\n0000000000000798\tldrb\tw9, [x0, x8]\n000000000000079c\tcmp\tw9, #0x3a\n00000000000007a0\tldp\tx2, x11, [sp, #0x8]\n00000000000007a4\tadd\tx10, sp, #0x70\n00000000000007a8\tldp\tx14, x16, [sp, #0x28]\n00000000000007ac\tldp\tx13, x15, [sp, #0x18]\n00000000000007b0\tldr\tx3, [sp, #0x38]\n00000000000007b4\tmov\tw17, #0xb\n00000000000007b8\tmov\tw4, #0xa\n00000000000007bc\tb.ne\t0x118\n00000000000007c0\tadd\tx8, x8, #0x1\n00000000000007c4\tstr\tx8, [sp, #0x68]\n00000000000007c8\tadd\tx2, sp, #0x68\n00000000000007cc\tmov\tw3, #0x0\n00000000000007d0\tmov\tw4, #0x3c\n00000000000007d4\tbl\t0x7d4\n00000000000007d8\tldr\tx9, [sp, #0x68]\n00000000000007dc\tcbz\tw0, 0x9fc\n00000000000007e0\tldr\tx8, [sp, #0x40]\n00000000000007e4\tcmp\tx9, x8\n00000000000007e8\tb.hs\t0x9fc\n00000000000007ec\tldp\tx1, x0, [sp, #0x40]\n00000000000007f0\tldrb\tw10, [x0, x9]\n00000000000007f4\tmov\tx8, x9\n00000000000007f8\tcmp\tw10, #0x20\n00000000000007fc\tldp\tx2, x11, [sp, #0x8]\n0000000000000800\tadd\tx10, sp, #0x70\n0000000000000804\tldp\tx14, x16, [sp, #0x28]\n0000000000000808\tldp\tx13, x15, [sp, #0x18]\n000000000000080c\tldr\tx3, [sp, #0x38]\n0000000000000810\tmov\tw17, #0xb\n0000000000000814\tmov\tw4, #0xa\n0000000000000818\tb.ne\t0x118\n000000000000081c\tadd\tx8, x9, #0x1\n0000000000000820\tcmp\tx8, x1\n0000000000000824\tb.hs\t0x380\n0000000000000828\tldp\tx1, x0, [sp, #0x40]\n000000000000082c\tldrb\tw12, [x0, x8]\n0000000000000830\tcmp\tw12, #0x2d\n0000000000000834\tldp\tx2, x11, [sp, #0x8]\n0000000000000838\tadd\tx10, sp, #0x70\n000000000000083c\tldp\tx14, x16, [sp, #0x28]\n0000000000000840\tldp\tx13, x15, [sp, #0x18]\n0000000000000844\tldr\tx3, [sp, #0x38]\n0000000000000848\tb.eq\t0x854\n000000000000084c\tcmp\tw12, #0x2b\n0000000000000850\tb.ne\t0x118\n0000000000000854\tadd\tx8, x9, #0x2\n0000000000000858\tstr\tx8, [sp, #0x68]\n000000000000085c\tadd\tx2, sp, #0x68\n0000000000000860\tmov\tw3, #0x0\n0000000000000864\tmov\tw4, #0x17\n0000000000000868\tbl\t0x868\n000000000000086c\tcbz\tw0, 0xa24\n0000000000000870\tadd\tx2, sp, #0x68\n0000000000000874\tldp\tx1, x0, [sp, #0x40]\n0000000000000878\tmov\tw3, #0x0\n000000000000087c\tmov\tw4, #0x3b\n0000000000000880\tbl\t0x880\n0000000000000884\tldr\tx9, [sp, #0x68]\n0000000000000888\tcbz\tw0, 0x9fc\n000000000000088c\tldr\tx8, [sp, #0x40]\n0000000000000890\tcmp\tx9, x8\n0000000000000894\tb.hs\t0x9fc\n0000000000000898\tldp\tx1, x0, [sp, #0x40]\n000000000000089c\tldrb\tw10, [x0, x9]\n00000000000008a0\tmov\tx8, x9\n00000000000008a4\tcmp\tw10, #0x5d\n00000000000008a8\tldp\tx2, x11, [sp, #0x8]\n00000000000008ac\tadd\tx10, sp, #0x70\n00000000000008b0\tldp\tx14, x16, [sp, #0x28]\n00000000000008b4\tldp\tx13, x15, [sp, #0x18]\n00000000000008b8\tldr\tx3, [sp, #0x38]\n00000000000008bc\tmov\tw17, #0xb\n00000000000008c0\tmov\tw4, #0xa\n00000000000008c4\tb.ne\t0x118\n00000000000008c8\tadd\tx8, x9, #0x1\n00000000000008cc\tcmp\tx8, x1\n00000000000008d0\tb.hs\t0x380\n00000000000008d4\tldp\tx1, x0, [sp, #0x40]\n00000000000008d8\tldrb\tw10, [x0, x8]\n00000000000008dc\tcmp\tw10, #0x20\n00000000000008e0\tldp\tx2, x11, [sp, #0x8]\n00000000000008e4\tadd\tx10, sp, #0x70\n00000000000008e8\tldp\tx14, x16, [sp, #0x28]\n00000000000008ec\tldp\tx13, x15, [sp, #0x18]\n00000000000008f0\tldr\tx3, [sp, #0x38]\n00000000000008f4\tb.ne\t0x118\n00000000000008f8\tadd\tx12, x9, #0x2\n00000000000008fc\tcmp\tx12, x1\n0000000000000900\tb.hs\t0xb98\n0000000000000904\tldp\tx1, x0, [sp, #0x40]\n0000000000000908\tldrb\tw10, [x0, x12]\n000000000000090c\tmov\tx8, x12\n0000000000000910\tcmp\tw10, #0x22\n0000000000000914\tldp\tx2, x11, [sp, #0x8]\n0000000000000918\tadd\tx10, sp, #0x70\n000000000000091c\tldp\tx14, x16, [sp, #0x28]\n0000000000000920\tldp\tx13, x15, [sp, #0x18]\n0000000000000924\tldr\tx3, [sp, #0x38]\n0000000000000928\tb.ne\t0x118\n000000000000092c\tmov\tw11, #0x441\n0000000000000930\tmovk\tw11, #0x544, lsl #16\n0000000000000934\tmov\tw13, #0x1\n0000000000000938\tadd\tx8, x9, #0x3\n000000000000093c\tsubs\tx10, x1, x8\n0000000000000940\tb.ls\t0x380\n0000000000000944\tldr\tx9, [sp, #0x48]\n0000000000000948\tadd\tx9, x9, x8\n000000000000094c\tldrb\tw5, [x9]\n0000000000000950\tcmp\tw5, #0x22\n0000000000000954\tb.eq\t0x380\n0000000000000958\tcmp\tw5, #0x5c\n000000000000095c\tb.ne\t0xa2c\n0000000000000960\tcmp\tx10, #0x2\n0000000000000964\tb.lo\t0x380\n0000000000000968\tldrb\tw14, [x9, #0x1]\n000000000000096c\tmov\tx6, #-0x1\n0000000000000970\tmov\tw7, #0x3\n0000000000000974\tsub\tw15, w14, #0x5c\n0000000000000978\tcmp\tw15, #0x1c\n000000000000097c\tb.hi\t0xa60\n0000000000000980\tlsl\tw13, w13, w15\n0000000000000984\ttst\tw13, w11\n0000000000000988\tb.ne\t0xa88\n000000000000098c\tcmp\tw15, #0x1c\n0000000000000990\tb.ne\t0xa60\n0000000000000994\tcmp\tx10, #0x4\n0000000000000998\tb.lo\t0x380\n000000000000099c\tldrb\tw10, [x9, #0x2]\n00000000000009a0\tsub\tw11, w10, #0x3a\n00000000000009a4\tcmn\tw11, #0xb\n00000000000009a8\tb.hi\t0x9bc\n00000000000009ac\tand\tw10, w10, #0xffffffdf\n00000000000009b0\tsub\tw10, w10, #0x47\n00000000000009b4\tcmn\tw10, #0x6\n00000000000009b8\tb.lo\t0x380\n00000000000009bc\tldrb\tw10, [x9, #0x3]\n00000000000009c0\tsub\tw11, w10, #0x3a\n00000000000009c4\tcmn\tw11, #0xb\n00000000000009c8\tb.hi\t0xa84\n00000000000009cc\tand\tw10, w10, #0xffffffdf\n00000000000009d0\tsub\tw10, w10, #0x47\n00000000000009d4\tmov\tw7, #0x5\n00000000000009d8\tcmn\tw10, #0x6\n00000000000009dc\tldp\tx2, x11, [sp, #0x8]\n00000000000009e0\tldp\tx1, x0, [sp, #0x40]\n00000000000009e4\tadd\tx10, sp, #0x70\n00000000000009e8\tldp\tx14, x16, [sp, #0x28]\n00000000000009ec\tldp\tx13, x15, [sp, #0x18]\n00000000000009f0\tldr\tx3, [sp, #0x38]\n00000000000009f4\tb.lo\t0x118\n00000000000009f8\tb\t0xa8c\n00000000000009fc\tmov\tx8, x9\n0000000000000a00\tldp\tx2, x11, [sp, #0x8]\n0000000000000a04\tldp\tx1, x0, [sp, #0x40]\n0000000000000a08\tadd\tx10, sp, #0x70\n0000000000000a0c\tldp\tx14, x16, [sp, #0x28]\n0000000000000a10\tldp\tx13, x15, [sp, #0x18]\n0000000000000a14\tldr\tx3, [sp, #0x38]\n0000000000000a18\tmov\tw17, #0xb\n0000000000000a1c\tmov\tw4, #0xa\n0000000000000a20\tb\t0x118\n0000000000000a24\tldr\tx8, [sp, #0x68]\n0000000000000a28\tb\t0xa00\n0000000000000a2c\tsub\tw10, w5, #0x7f\n0000000000000a30\tcmn\tw10, #0x5f\n0000000000000a34\tldp\tx2, x11, [sp, #0x8]\n0000000000000a38\tldp\tx1, x0, [sp, #0x40]\n0000000000000a3c\tadd\tx10, sp, #0x70\n0000000000000a40\tldp\tx14, x16, [sp, #0x28]\n0000000000000a44\tldp\tx13, x15, [sp, #0x18]\n0000000000000a48\tldr\tx3, [sp, #0x38]\n0000000000000a4c\tb.lo\t0x118\n0000000000000a50\tcmp\tw5, #0x20\n0000000000000a54\tcsinv\tx6, x8, xzr, eq\n0000000000000a58\tmov\tw7, #0x2\n0000000000000a5c\tb\t0xa8c\n0000000000000a60\tcmp\tw14, #0x22\n0000000000000a64\tldp\tx2, x11, [sp, #0x8]\n0000000000000a68\tldp\tx1, x0, [sp, #0x40]\n0000000000000a6c\tadd\tx10, sp, #0x70\n0000000000000a70\tldp\tx14, x16, [sp, #0x28]\n0000000000000a74\tldp\tx13, x15, [sp, #0x18]\n0000000000000a78\tldr\tx3, [sp, #0x38]\n0000000000000a7c\tb.eq\t0xa8c\n0000000000000a80\tb\t0x118\n0000000000000a84\tmov\tw7, #0x5\n0000000000000a88\tldr\tx1, [sp, #0x40]\n0000000000000a8c\tmov\tw10, #0x20\n0000000000000a90\tmov\tw11, #0x441\n0000000000000a94\tmovk\tw11, #0x544, lsl #16\n0000000000000a98\tmov\tw13, #0x1\n0000000000000a9c\tadd\tx12, x7, x12\n0000000000000aa0\tcmp\tx12, x1\n0000000000000aa4\tb.hs\t0xb98\n0000000000000aa8\tldr\tx14, [sp, #0x48]\n0000000000000aac\tadd\tx14, x14, x12\n0000000000000ab0\tldrb\tw15, [x14]\n0000000000000ab4\tcmp\tw15, #0x5c\n0000000000000ab8\tb.eq\t0xae4\n0000000000000abc\tcmp\tw15, #0x22\n0000000000000ac0\tb.eq\t0xba0\n0000000000000ac4\tsub\tw14, w15, #0x7f\n0000000000000ac8\tcmn\tw14, #0x5f\n0000000000000acc\tb.lo\t0xb8c\n0000000000000ad0\tcmn\tx6, #0x1\n0000000000000ad4\tccmp\tw15, w10, #0x0, eq\n0000000000000ad8\tcsel\tx6, x12, x6, eq\n0000000000000adc\tmov\tw15, #0x1\n0000000000000ae0\tb\t0xb7c\n0000000000000ae4\tldr\tx15, [sp, #0x40]\n0000000000000ae8\tsub\tx16, x15, x12\n0000000000000aec\tcmp\tx16, #0x2\n0000000000000af0\tb.lo\t0xb8c\n0000000000000af4\tldrb\tw17, [x14, #0x1]\n0000000000000af8\tmov\tw15, #0x2\n0000000000000afc\tsub\tw0, w17, #0x5c\n0000000000000b00\tcmp\tw0, #0x1c\n0000000000000b04\tb.hi\t0xb6c\n0000000000000b08\tlsl\tw1, w13, w0\n0000000000000b0c\ttst\tw1, w11\n0000000000000b10\tb.ne\t0xb7c\n0000000000000b14\tcmp\tw0, #0x1c\n0000000000000b18\tb.ne\t0xb6c\n0000000000000b1c\tcmp\tx16, #0x4\n0000000000000b20\tb.lo\t0xb8c\n0000000000000b24\tldrb\tw15, [x14, #0x2]\n0000000000000b28\tsub\tw16, w15, #0x3a\n0000000000000b2c\tcmn\tw16, #0xb\n0000000000000b30\tb.hi\t0xb44\n0000000000000b34\tand\tw15, w15, #0xffffffdf\n0000000000000b38\tsub\tw15, w15, #0x47\n0000000000000b3c\tcmn\tw15, #0x6\n0000000000000b40\tb.lo\t0xb8c\n0000000000000b44\tldrb\tw14, [x14, #0x3]\n0000000000000b48\tsub\tw15, w14, #0x3a\n0000000000000b4c\tcmn\tw15, #0xb\n0000000000000b50\tb.hi\t0xb78\n0000000000000b54\tand\tw14, w14, #0xffffffdf\n0000000000000b58\tsub\tw14, w14, #0x47\n0000000000000b5c\tmov\tw15, #0x4\n0000000000000b60\tcmn\tw14, #0x6\n0000000000000b64\tb.hs\t0xb7c\n0000000000000b68\tb\t0xb8c\n0000000000000b6c\tcmp\tw17, #0x22\n0000000000000b70\tb.eq\t0xb7c\n0000000000000b74\tb\t0xb8c\n0000000000000b78\tmov\tw15, #0x4\n0000000000000b7c\tadd\tx12, x15, x12\n0000000000000b80\tldr\tx14, [sp, #0x40]\n0000000000000b84\tcmp\tx12, x14\n0000000000000b88\tb.lo\t0xaa8\n0000000000000b8c\tstr\tx12, [sp, #0x68]\n0000000000000b90\tmov\tx8, x12\n0000000000000b94\tb\t0xa00\n0000000000000b98\tmov\tx8, x12\n0000000000000b9c\tb\t0x380\n0000000000000ba0\tcmn\tx6, #0x1\n0000000000000ba4\tcsel\tx10, x12, x6, eq\n0000000000000ba8\tsub\tx8, x10, x8\n0000000000000bac\tcmp\tx8, #0x4\n0000000000000bb0\tb.eq\t0xbe8\n0000000000000bb4\tldr\tx19, [sp, #0x10]\n0000000000000bb8\tcmp\tx8, #0x3\n0000000000000bbc\tb.ne\t0xc64\n0000000000000bc0\tldr\tx19, [sp, #0x10]\n0000000000000bc4\tcmp\tw5, #0x47\n0000000000000bc8\tb.ne\t0xc64\n0000000000000bcc\tldrb\tw8, [x9, #0x1]\n0000000000000bd0\tldr\tx19, [sp, #0x10]\n0000000000000bd4\tcmp\tw8, #0x45\n0000000000000bd8\tb.ne\t0xc64\n0000000000000bdc\tldrb\tw8, [x9, #0x2]\n0000000000000be0\tldr\tx19, [sp, #0x28]\n0000000000000be4\tb\t0xc58\n0000000000000be8\tcmp\tw5, #0x50\n0000000000000bec\tb.eq\t0xc30\n0000000000000bf0\tldr\tx19, [sp, #0x10]\n0000000000000bf4\tcmp\tw5, #0x48\n0000000000000bf8\tb.ne\t0xc64\n0000000000000bfc\tldrb\tw8, [x9, #0x1]\n0000000000000c00\tldr\tx19, [sp, #0x10]\n0000000000000c04\tcmp\tw8, #0x45\n0000000000000c08\tb.ne\t0xc64\n0000000000000c0c\tldrb\tw8, [x9, #0x2]\n0000000000000c10\tldr\tx19, [sp, #0x10]\n0000000000000c14\tcmp\tw8, #0x41\n0000000000000c18\tb.ne\t0xc64\n0000000000000c1c\tldrb\tw8, [x9, #0x3]\n0000000000000c20\tldr\tx19, [sp, #0x18]\n0000000000000c24\tcmp\tw8, #0x44\n0000000000000c28\tb.ne\t0xc60\n0000000000000c2c\tb\t0xc64\n0000000000000c30\tldrb\tw8, [x9, #0x1]\n0000000000000c34\tldr\tx19, [sp, #0x10]\n0000000000000c38\tcmp\tw8, #0x4f\n0000000000000c3c\tb.ne\t0xc64\n0000000000000c40\tldrb\tw8, [x9, #0x2]\n0000000000000c44\tldr\tx19, [sp, #0x10]\n0000000000000c48\tcmp\tw8, #0x53\n0000000000000c4c\tb.ne\t0xc64\n0000000000000c50\tldrb\tw8, [x9, #0x3]\n0000000000000c54\tldr\tx19, [sp, #0x30]\n0000000000000c58\tcmp\tw8, #0x54\n0000000000000c5c\tb.eq\t0xc64\n0000000000000c60\tldr\tx19, [sp, #0x10]\n0000000000000c64\tadd\tx8, x12, #0x1\n0000000000000c68\tldr\tx9, [sp, #0x40]\n0000000000000c6c\tcmp\tx8, x9\n0000000000000c70\tb.hs\t0xa00\n0000000000000c74\tldp\tx1, x0, [sp, #0x40]\n0000000000000c78\tldrb\tw9, [x0, x8]\n0000000000000c7c\tcmp\tw9, #0x20\n0000000000000c80\tldp\tx2, x11, [sp, #0x8]\n0000000000000c84\tadd\tx10, sp, #0x70\n0000000000000c88\tldp\tx14, x16, [sp, #0x28]\n0000000000000c8c\tldp\tx13, x15, [sp, #0x18]\n0000000000000c90\tldr\tx3, [sp, #0x38]\n0000000000000c94\tmov\tw17, #0xb\n0000000000000c98\tmov\tw4, #0xa\n0000000000000c9c\tb.ne\t0x118\n0000000000000ca0\tadd\tx8, x12, #0x2\n0000000000000ca4\tstr\tx8, [sp, #0x68]\n0000000000000ca8\tadd\tx2, sp, #0x68\n0000000000000cac\tadd\tx3, sp, #0x64\n0000000000000cb0\tbl\t0xcb0\n0000000000000cb4\tldr\tx8, [sp, #0x68]\n0000000000000cb8\tcbz\tw0, 0xa00\n0000000000000cbc\tldr\tx9, [sp, #0x40]\n0000000000000cc0\tcmp\tx8, x9\n0000000000000cc4\tb.hs\t0xa00\n0000000000000cc8\tldp\tx1, x0, [sp, #0x40]\n0000000000000ccc\tldrb\tw9, [x0, x8]\n0000000000000cd0\tcmp\tw9, #0x20\n0000000000000cd4\tldp\tx2, x11, [sp, #0x8]\n0000000000000cd8\tadd\tx10, sp, #0x70\n0000000000000cdc\tldp\tx14, x16, [sp, #0x28]\n0000000000000ce0\tldp\tx13, x15, [sp, #0x18]\n0000000000000ce4\tldr\tx3, [sp, #0x38]\n0000000000000ce8\tmov\tw17, #0xb\n0000000000000cec\tmov\tw4, #0xa\n0000000000000cf0\tb.ne\t0x118\n0000000000000cf4\tadd\tx8, x8, #0x1\n0000000000000cf8\tstr\tx8, [sp, #0x68]\n0000000000000cfc\tadd\tx2, sp, #0x68\n0000000000000d00\tadd\tx3, sp, #0x58\n0000000000000d04\tadd\tx4, sp, #0x54\n0000000000000d08\tbl\t0xd08\n0000000000000d0c\tldr\tx8, [sp, #0x68]\n0000000000000d10\tcbz\tw0, 0xa00\n0000000000000d14\tldr\tx10, [sp, #0x40]\n0000000000000d18\tmov\tx9, x10\n0000000000000d1c\tsubs\tx10, x10, x8\n0000000000000d20\tb.eq\t0xd88\n0000000000000d24\tldr\tx9, [sp, #0x48]\n0000000000000d28\tadd\tx9, x9, x8\n0000000000000d2c\tldrb\tw11, [x9]\n0000000000000d30\tcmp\tw11, #0xa\n0000000000000d34\tb.eq\t0xd7c\n0000000000000d38\tcmp\tw11, #0xd\n0000000000000d3c\tb.ne\t0xa00\n0000000000000d40\tcmp\tx10, #0x2\n0000000000000d44\tb.lo\t0xa00\n0000000000000d48\tldrb\tw9, [x9, #0x1]\n0000000000000d4c\tcmp\tw9, #0xa\n0000000000000d50\tldp\tx2, x11, [sp, #0x8]\n0000000000000d54\tldp\tx1, x0, [sp, #0x40]\n0000000000000d58\tadd\tx10, sp, #0x70\n0000000000000d5c\tldp\tx14, x16, [sp, #0x28]\n0000000000000d60\tldp\tx13, x15, [sp, #0x18]\n0000000000000d64\tldr\tx3, [sp, #0x38]\n0000000000000d68\tmov\tw17, #0xb\n0000000000000d6c\tmov\tw4, #0xa\n0000000000000d70\tb.ne\t0x118\n0000000000000d74\tmov\tw9, #0x2\n0000000000000d78\tb\t0xd80\n0000000000000d7c\tmov\tw9, #0x1\n0000000000000d80\tadd\tx9, x8, x9\n0000000000000d84\tstr\tx9, [sp, #0x68]\n0000000000000d88\tldr\tx8, [sp, #0x78]\n0000000000000d8c\tadd\tx8, x8, #0x1\n0000000000000d90\tstr\tx8, [sp, #0x78]\n0000000000000d94\tldr\tx8, [x19]\n0000000000000d98\tadd\tx8, x8, #0x1\n0000000000000d9c\tstr\tx8, [x19]\n0000000000000da0\tldrsw\tx10, [sp, #0x64]\n0000000000000da4\tadd\tx8, sp, #0x70\n0000000000000da8\tldr\tx11, [x8, x10, lsl #3]\n0000000000000dac\tadd\tx11, x11, #0x1\n0000000000000db0\tstr\tx11, [x8, x10, lsl #3]\n0000000000000db4\tldr\tw8, [sp, #0x54]\n0000000000000db8\tcbz\tw8, 0xdcc\n0000000000000dbc\tldr\tx8, [sp, #0x98]\n0000000000000dc0\tadd\tx8, x8, #0x1\n0000000000000dc4\tstr\tx8, [sp, #0x98]\n0000000000000dc8\tb\t0xde8\n0000000000000dcc\tldr\tx8, [sp, #0x88]\n0000000000000dd0\tldr\tx10, [sp, #0x58]\n0000000000000dd4\tadds\tx8, x10, x8\n0000000000000dd8\tstr\tx8, [sp, #0x88]\n0000000000000ddc\tb.lo\t0xde8\n0000000000000de0\tmov\tw8, #0x1\n0000000000000de4\tstr\tx8, [sp, #0x90]\n0000000000000de8\tldp\tx2, x11, [sp, #0x8]\n0000000000000dec\tldp\tx1, x0, [sp, #0x40]\n0000000000000df0\tadd\tx10, sp, #0x70\n0000000000000df4\tldp\tx14, x16, [sp, #0x28]\n0000000000000df8\tldp\tx13, x15, [sp, #0x18]\n0000000000000dfc\tldr\tx3, [sp, #0x38]\n0000000000000e00\tmov\tw17, #0xb\n0000000000000e04\tmov\tw4, #0xa\n0000000000000e08\tcmp\tx9, x1\n0000000000000e0c\tb.lo\t0xa4\n0000000000000e10\tldp\tq0, q1, [sp, #0xb0]\n0000000000000e14\tstp\tq0, q1, [x2, #0x40]\n0000000000000e18\tldr\tq0, [sp, #0xd0]\n0000000000000e1c\tldr\tq1, [x10, #0x70]\n0000000000000e20\tstp\tq0, q1, [x2, #0x60]\n0000000000000e24\tldp\tq0, q1, [sp, #0x70]\n0000000000000e28\tstp\tq0, q1, [x2]\n0000000000000e2c\tldp\tq0, q1, [sp, #0x90]\n0000000000000e30\tstp\tq0, q1, [x2, #0x20]\n0000000000000e34\tldur\tx8, [x29, #-0x28]\n0000000000000e38\tadrp\tx9, 0 ; 0x0\n0000000000000e3c\tldr\tx9, [x9]\n0000000000000e40\tldr\tx9, [x9]\n0000000000000e44\tcmp\tx9, x8\n0000000000000e48\tb.ne\t0xe64\n0000000000000e4c\tldp\tx29, x30, [sp, #0x120]\n0000000000000e50\tldp\tx20, x19, [sp, #0x110]\n0000000000000e54\tldp\tx22, x21, [sp, #0x100]\n0000000000000e58\tadd\tsp, sp, #0x130\n0000000000000e5c\tret\n0000000000000e60\tbrk\t#0x1\n0000000000000e64\tbl\t0xe64\n_parse_status:\n0000000000000e68\tldr\tx8, [x2]\n0000000000000e6c\tsubs\tx11, x1, x8\n0000000000000e70\tb.ls\t0xecc\n0000000000000e74\tadd\tx10, x0, x8\n0000000000000e78\tldrb\tw9, [x10]\n0000000000000e7c\tcmp\tw9, #0x2d\n0000000000000e80\tb.ne\t0xe9c\n0000000000000e84\tadd\tx8, x8, #0x1\n0000000000000e88\tstr\tx8, [x2]\n0000000000000e8c\tmov\tw8, #0xb\n0000000000000e90\tstr\tw8, [x3]\n0000000000000e94\tmov\tw0, #0x1\n0000000000000e98\tret\n0000000000000e9c\tsub\tw12, w9, #0x3a\n0000000000000ea0\tcmp\tx11, #0x3\n0000000000000ea4\tccmn\tw12, #0xa, #0x0, hs\n0000000000000ea8\tb.lo\t0xecc\n0000000000000eac\tldrb\tw11, [x10, #0x1]\n0000000000000eb0\tsub\tw11, w11, #0x3a\n0000000000000eb4\tcmn\tw11, #0xa\n0000000000000eb8\tb.lo\t0xecc\n0000000000000ebc\tldrb\tw10, [x10, #0x2]\n0000000000000ec0\tsub\tw10, w10, #0x3a\n0000000000000ec4\tcmn\tw10, #0xa\n0000000000000ec8\tb.hs\t0xed4\n0000000000000ecc\tmov\tw0, #0x0\n0000000000000ed0\tret\n0000000000000ed4\tadd\tx8, x8, #0x3\n0000000000000ed8\tstr\tx8, [x2]\n0000000000000edc\tsub\tw8, w9, #0x31\n0000000000000ee0\tsub\tw9, w9, #0x2b\n0000000000000ee4\tmov\tw10, #0xb\n0000000000000ee8\tcmp\tw8, #0x5\n0000000000000eec\tcsel\tw8, w9, w10, lo\n0000000000000ef0\tstr\tw8, [x3]\n0000000000000ef4\tmov\tw0, #0x1\n0000000000000ef8\tret\n_parse_size:\n0000000000000efc\tldr\tx9, [x2]\n0000000000000f00\tcmp\tx9, x1\n0000000000000f04\tb.hs\t0xf9c\n0000000000000f08\tldrb\tw8, [x0, x9]\n0000000000000f0c\tcmp\tw8, #0x2d\n0000000000000f10\tb.ne\t0xf28\n0000000000000f14\tmov\tx8, #0x0\n0000000000000f18\tadd\tx9, x9, #0x1\n0000000000000f1c\tstr\tx9, [x2]\n0000000000000f20\tmov\tw11, #0x1\n0000000000000f24\tb\t0xf8c\n0000000000000f28\tmov\tx8, #0x0\n0000000000000f2c\tmov\tw11, #0x2f\n0000000000000f30\tmov\tx12, #-0x3333333333333334\n0000000000000f34\tmovk\tx12, #0xcccd\n0000000000000f38\tmov\tw13, #0xa\n0000000000000f3c\tmov\tx10, x9\n0000000000000f40\tldrb\tw14, [x0, x10]\n0000000000000f44\tsub\tw15, w14, #0x3a\n0000000000000f48\tcmn\tw15, #0xa\n0000000000000f4c\tb.lo\t0xf7c\n0000000000000f50\tsub\tx15, x11, x14\n0000000000000f54\tumulh\tx15, x15, x12\n0000000000000f58\tcmp\tx8, x15, lsr #3\n0000000000000f5c\tb.hi\t0xf9c\n0000000000000f60\tmadd\tx8, x8, x13, x14\n0000000000000f64\tsub\tx8, x8, #0x30\n0000000000000f68\tadd\tx10, x10, #0x1\n0000000000000f6c\tstr\tx10, [x2]\n0000000000000f70\tcmp\tx1, x10\n0000000000000f74\tb.ne\t0xf40\n0000000000000f78\tmov\tx10, x1\n0000000000000f7c\tmov\tw11, #0x0\n0000000000000f80\tmov\tw0, #0x0\n0000000000000f84\tcmp\tx10, x9\n0000000000000f88\tb.eq\t0xf98\n0000000000000f8c\tstr\tw11, [x4]\n0000000000000f90\tstr\tx8, [x3]\n0000000000000f94\tmov\tw0, #0x1\n0000000000000f98\tret\n0000000000000f9c\tmov\tw0, #0x0\n0000000000000fa0\tret\n_parse_two_digits:\n0000000000000fa4\tldr\tx8, [x2]\n0000000000000fa8\tsubs\tx9, x1, x8\n0000000000000fac\tccmp\tx9, #0x2, #0x0, hs\n0000000000000fb0\tb.hs\t0xfbc\n0000000000000fb4\tmov\tw0, #0x0\n0000000000000fb8\tret\n0000000000000fbc\tadd\tx10, x0, x8\n0000000000000fc0\tldrb\tw9, [x10]\n0000000000000fc4\tldrb\tw10, [x10, #0x1]\n0000000000000fc8\tsub\tw11, w9, #0x3a\n0000000000000fcc\tsub\tw12, w10, #0x3a\n0000000000000fd0\tcmn\tw11, #0xa\n0000000000000fd4\tccmn\tw12, #0xa, #0x0, hs\n0000000000000fd8\tb.hs\t0xfe4\n0000000000000fdc\tmov\tw0, #0x0\n0000000000000fe0\tret\n0000000000000fe4\tmov\tw11, #0xa\n0000000000000fe8\tmadd\tw9, w9, w11, w10\n0000000000000fec\tsub\tw9, w9, #0x210\n0000000000000ff0\tcmp\tw9, w3\n0000000000000ff4\tccmp\tw9, w4, #0x2, hs\n0000000000000ff8\tb.ls\t0x1004\n0000000000000ffc\tmov\tw0, #0x0\n0000000000001000\tret\n0000000000001004\tadd\tx8, x8, #0x2\n0000000000001008\tstr\tx8, [x2]\n000000000000100c\tmov\tw0, #0x1\n0000000000001010\tret\n"
+      },
+      "label": "C CLF",
+      "median_input_bytes_per_second": 1021536609.1546632,
+      "memory_ns_per_call": {
+        "mad": 1089583.0,
+        "max": 227081000.0,
+        "median": 200915333.0,
+        "min": 197469833.0,
+        "p05": 198232625.5,
+        "p95": 210556333.5
+      },
+      "memory_process_elapsed_ns": {
+        "mad": 3379333,
+        "max": 449612166,
+        "median": 418286167,
+        "min": 412182334,
+        "p05": 412350292.0,
+        "p95": 436027854.0
+      },
+      "peak_rss_bytes": {
+        "samples": [
+          206995456,
+          206995456,
+          207011840,
+          207011840,
+          206995456
+        ],
+        "summary": {
+          "mad": 0,
+          "max": 207011840,
+          "median": 206995456,
+          "min": 206995456,
+          "p05": 206995456.0,
+          "p95": 207011840.0
+        }
+      },
+      "reps_per_memory_trial": 1,
+      "speedup_vs_c": 1.0
+    },
+    "femtobun": {
+      "artifacts": {
+        "authored_source": {
+          "bytes": 449,
+          "path": "$REPO/examples/clf_summary.json",
+          "sha256": "1521f7c39f25b6a58435c8a452dae4d20916674500eff5cda846dad338ed3fd8"
+        },
+        "canonical_ir": {
+          "bytes": 38,
+          "path": "$REPO/examples/clf_summary.fbu",
+          "sha256": "fba425a9a4d6a9b883ca11211843a671521477272ad72c89a162eadce10b5313"
+        },
+        "compiled_source": {
+          "bytes": 11914,
+          "path": "$RUN_DIR/generated/femtobun_clf.c",
+          "sha256": "fced784e136d3238f868a3351b31cb42ddf9a8afe636230a7b91652382eea296"
+        },
+        "executable": {
+          "bytes": 34408,
+          "path": "$RUN_DIR/bin/femtobun",
+          "sha256": "36cec3d041ea030b1de3b5895d5ac6a9516e7a4d17d98a24bdc3cd83951e86d6"
+        },
+        "generated_backend_source": {
+          "bytes": 11914,
+          "path": "$RUN_DIR/generated/femtobun_clf.c",
+          "sha256": "fced784e136d3238f868a3351b31cb42ddf9a8afe636230a7b91652382eea296"
+        },
+        "kernel_object": {
+          "bytes": 4064,
+          "path": "$RUN_DIR/objects/femtobun.o",
+          "sha256": "f14ade4068644e60857844ca65b4ab00e47cf103649f766431e646e0ec43d001"
+        },
+        "object_sections": "Segment : 3448\n\tSection (__TEXT, __text): 3416\n\tSection (__LD, __compact_unwind): 32\n\ttotal 3448\ntotal 3448\n"
+      },
+      "file_kernel_elapsed_ns": {
+        "mad": 2404001,
+        "max": 209506167,
+        "median": 185808917,
+        "min": 181355416,
+        "p05": 181958375.0,
+        "p95": 199525958.5
+      },
+      "file_process_elapsed_ns": {
+        "mad": 3075709,
+        "max": 216307500,
+        "median": 193067584,
+        "min": 187364416,
+        "p05": 188222062.5,
+        "p95": 206642937.5
+      },
+      "inspection": {
+        "disassembly": "$RUN_DIR/objects/femtobun.o:\n(__TEXT,__text) section\n_bench_kernel:\n0000000000000000\tsub\tsp, sp, #0x110\n0000000000000004\tstp\tx28, x27, [sp, #0xb0]\n0000000000000008\tstp\tx26, x25, [sp, #0xc0]\n000000000000000c\tstp\tx24, x23, [sp, #0xd0]\n0000000000000010\tstp\tx22, x21, [sp, #0xe0]\n0000000000000014\tstp\tx20, x19, [sp, #0xf0]\n0000000000000018\tstp\tx29, x30, [sp, #0x100]\n000000000000001c\tadd\tx29, sp, #0x100\n0000000000000020\tadrp\tx8, 0 ; 0x0\n0000000000000024\tldr\tx8, [x8]\n0000000000000028\tldr\tx8, [x8]\n000000000000002c\tstur\tx8, [x29, #-0x60]\n0000000000000030\tmov\tw8, #0x1\n0000000000000034\tmovk\tw8, #0x1000, lsl #16\n0000000000000038\tcmp\tx1, x8\n000000000000003c\tb.hs\t0xd50\n0000000000000040\tcbz\tx2, 0xd50\n0000000000000044\tcbnz\tx0, 0x4c\n0000000000000048\tcbnz\tx1, 0xd50\n000000000000004c\tmovi.2d\tv0, #0000000000000000\n0000000000000050\tstp\tq0, q0, [sp, #0x80]\n0000000000000054\tstp\tq0, q0, [sp, #0x60]\n0000000000000058\tstp\tq0, q0, [sp, #0x40]\n000000000000005c\tstp\tq0, q0, [sp, #0x20]\n0000000000000060\tcbz\tx1, 0xcf8\n0000000000000064\tmov\tx24, #0x0\n0000000000000068\tadd\tx11, sp, #0x20\n000000000000006c\tadd\tx8, x11, #0x78\n0000000000000070\tadd\tx9, x11, #0x60\n0000000000000074\tadd\tx10, x11, #0x68\n0000000000000078\tadd\tx11, x11, #0x70\n000000000000007c\tneg\tx12, x1\n0000000000000080\tmov\tw13, #0x1\n0000000000000084\tsub\tx14, x13, x1\n0000000000000088\tadd\tx15, x0, #0x1\n000000000000008c\tadd\tx16, x0, #0x12\n0000000000000090\tmov\tw4, #0xb\n0000000000000094\tadd\tx5, sp, #0x20\n0000000000000098\tmov\tw6, #0x2f\n000000000000009c\tmov\tx7, #-0x3333333333333334\n00000000000000a0\tmovk\tx7, #0xcccd\n00000000000000a4\tmov\tw19, #0x20\n00000000000000a8\tmov\tw20, #0x61\n00000000000000ac\tmov\tw21, #0x70\n00000000000000b0\tmov\tw22, #0x41\n00000000000000b4\tmov\tw23, #0x6c\n00000000000000b8\tb\t0xc8\n00000000000000bc\tadd\tx24, xzr, x26\n00000000000000c0\tcmp\tx24, x1\n00000000000000c4\tb.hs\t0xcf8\n00000000000000c8\tmov\tx25, #0x0\n00000000000000cc\tmov\tx26, #0x0\n00000000000000d0\tldr\tx17, [sp, #0x20]\n00000000000000d4\tadd\tx17, x17, #0x1\n00000000000000d8\tstr\tx17, [sp, #0x20]\n00000000000000dc\tadd\tx27, x12, x24\n00000000000000e0\tadd\tx28, x24, #0x2\n00000000000000e4\tmov\tx30, x0\n00000000000000e8\tldrb\tw17, [x30, x24]\n00000000000000ec\tcmp\tw17, #0x20\n00000000000000f0\tb.eq\t0x12c\n00000000000000f4\tsub\tw17, w17, #0x7f\n00000000000000f8\tcmn\tw17, #0x5e\n00000000000000fc\tb.lo\t0x17c\n0000000000000100\tadd\tx30, x30, #0x1\n0000000000000104\tsub\tx26, x26, #0x1\n0000000000000108\tadd\tx28, x28, #0x1\n000000000000010c\tadd\tx25, x25, #0x1\n0000000000000110\tcmp\tx27, x26\n0000000000000114\tb.ne\t0xe8\n0000000000000118\tmov\tx17, #0x0\n000000000000011c\tldr\tx3, [sp, #0x30]\n0000000000000120\tadd\tx3, x3, #0x1\n0000000000000124\tstr\tx3, [sp, #0x30]\n0000000000000128\tb\t0xc7c\n000000000000012c\tcbz\tx26, 0xc48\n0000000000000130\tsub\tx17, x24, x26\n0000000000000134\tadd\tx26, x17, #0x1\n0000000000000138\tcmp\tx26, x1\n000000000000013c\tb.hs\t0xc4c\n0000000000000140\tmov\tx27, #0x0\n0000000000000144\tadd\tx17, x15, x28\n0000000000000148\tldurb\tw17, [x17, #-0x2]\n000000000000014c\tcmp\tw17, #0x20\n0000000000000150\tb.eq\t0x184\n0000000000000154\tsub\tw17, w17, #0x7f\n0000000000000158\tcmn\tw17, #0x5e\n000000000000015c\tb.lo\t0x1d0\n0000000000000160\tsub\tx27, x27, #0x1\n0000000000000164\tadd\tx28, x28, #0x1\n0000000000000168\tadd\tx17, x14, x28\n000000000000016c\tadd\tx25, x25, #0x1\n0000000000000170\tcmp\tx17, #0x2\n0000000000000174\tb.ne\t0x144\n0000000000000178\tb\t0x118\n000000000000017c\tsub\tx26, x24, x26\n0000000000000180\tb\t0xc4c\n0000000000000184\tcbz\tx27, 0xc4c\n0000000000000188\tcmp\tx28, x1\n000000000000018c\tb.hs\t0x1d8\n0000000000000190\tmov\tx30, #0x0\n0000000000000194\tsub\tx27, x1, x24\n0000000000000198\tsub\tx26, x27, #0x2\n000000000000019c\tadd\tx17, x16, x24\n00000000000001a0\tadd\tx3, x17, x25\n00000000000001a4\tldurb\tw3, [x3, #-0x10]\n00000000000001a8\tcmp\tw3, #0x20\n00000000000001ac\tb.eq\t0x1e0\n00000000000001b0\tsub\tw3, w3, #0x7f\n00000000000001b4\tcmn\tw3, #0x5e\n00000000000001b8\tb.lo\t0x3bc\n00000000000001bc\tsub\tx30, x30, #0x1\n00000000000001c0\tadd\tx25, x25, #0x1\n00000000000001c4\tcmp\tx26, x25\n00000000000001c8\tb.ne\t0x1a0\n00000000000001cc\tb\t0x118\n00000000000001d0\tsub\tx26, x28, #0x1\n00000000000001d4\tb\t0xc4c\n00000000000001d8\tmov\tx26, x28\n00000000000001dc\tb\t0xc4c\n00000000000001e0\tmov\tx26, x28\n00000000000001e4\tcbz\tx30, 0xc4c\n00000000000001e8\tadd\tx17, x24, x25\n00000000000001ec\tadd\tx26, x17, #0x3\n00000000000001f0\tcmp\tx26, x1\n00000000000001f4\tb.hs\t0xc4c\n00000000000001f8\tadd\tx17, x16, x24\n00000000000001fc\tadd\tx17, x17, x25\n0000000000000200\tldurb\tw17, [x17, #-0xf]\n0000000000000204\tcmp\tw17, #0x5b\n0000000000000208\tb.ne\t0xc4c\n000000000000020c\tadd\tx17, x24, x25\n0000000000000210\tadd\tx26, x17, #0x4\n0000000000000214\tcmp\tx26, x1\n0000000000000218\tb.hs\t0xc4c\n000000000000021c\tadd\tx17, x16, x24\n0000000000000220\tadd\tx17, x17, x25\n0000000000000224\tldurb\tw17, [x17, #-0xe]\n0000000000000228\tsub\tw3, w17, #0x3a\n000000000000022c\tcmn\tw3, #0xa\n0000000000000230\tb.lo\t0xc4c\n0000000000000234\tadd\tx3, x24, x25\n0000000000000238\tadd\tx26, x3, #0x5\n000000000000023c\tcmp\tx26, x1\n0000000000000240\tb.hs\t0xc4c\n0000000000000244\tadd\tx3, x16, x24\n0000000000000248\tadd\tx3, x3, x25\n000000000000024c\tldurb\tw28, [x3, #-0xd]\n0000000000000250\tsub\tw3, w28, #0x3a\n0000000000000254\tcmn\tw3, #0xa\n0000000000000258\tb.lo\t0xc4c\n000000000000025c\tadd\tx3, x24, x25\n0000000000000260\tadd\tx26, x3, #0x6\n0000000000000264\tmov\tw3, #0xa\n0000000000000268\tmadd\tw17, w17, w3, w28\n000000000000026c\tsub\tw17, w17, #0x211\n0000000000000270\tcmp\tw17, #0x1e\n0000000000000274\tccmp\tx26, x1, #0x2, ls\n0000000000000278\tb.hs\t0xc4c\n000000000000027c\tadd\tx17, x16, x24\n0000000000000280\tadd\tx17, x17, x25\n0000000000000284\tldurb\tw17, [x17, #-0xc]\n0000000000000288\tcmp\tw17, #0x2f\n000000000000028c\tb.ne\t0xc4c\n0000000000000290\tadd\tx17, x24, x25\n0000000000000294\tadd\tx26, x17, #0x7\n0000000000000298\tsub\tx17, x27, #0x7\n000000000000029c\tcmp\tx17, x25\n00000000000002a0\tb.eq\t0xc4c\n00000000000002a4\tadd\tx17, x16, x24\n00000000000002a8\tadd\tx17, x17, x25\n00000000000002ac\tldurb\tw28, [x17, #-0xb]\n00000000000002b0\tand\tw17, w28, #0xffffffdf\n00000000000002b4\tsub\tw17, w17, #0x41\n00000000000002b8\tcmp\tw17, #0x19\n00000000000002bc\tb.hi\t0xc4c\n00000000000002c0\tsub\tx17, x27, #0x8\n00000000000002c4\tadd\tx3, x24, x25\n00000000000002c8\tadd\tx26, x3, #0x8\n00000000000002cc\tcmp\tx17, x25\n00000000000002d0\tb.eq\t0xc4c\n00000000000002d4\tadd\tx17, x16, x24\n00000000000002d8\tadd\tx17, x17, x25\n00000000000002dc\tldurb\tw30, [x17, #-0xa]\n00000000000002e0\tand\tw17, w30, #0xffffffdf\n00000000000002e4\tsub\tw17, w17, #0x41\n00000000000002e8\tcmp\tw17, #0x19\n00000000000002ec\tb.hi\t0xc4c\n00000000000002f0\tsub\tx17, x27, #0x9\n00000000000002f4\tadd\tx3, x24, x25\n00000000000002f8\tadd\tx26, x3, #0x9\n00000000000002fc\tcmp\tx17, x25\n0000000000000300\tb.eq\t0xc4c\n0000000000000304\tadd\tx17, x16, x24\n0000000000000308\tadd\tx17, x17, x25\n000000000000030c\tldurb\tw3, [x17, #-0x9]\n0000000000000310\tand\tw17, w3, #0xffffffdf\n0000000000000314\tsub\tw17, w17, #0x41\n0000000000000318\tcmp\tw17, #0x19\n000000000000031c\tb.hi\t0xc4c\n0000000000000320\tadd\tx17, x24, x25\n0000000000000324\tadd\tx26, x17, #0xa\n0000000000000328\tcmp\tw28, #0x4a\n000000000000032c\tb.ne\t0x340\n0000000000000330\tcmp\tw30, #0x61\n0000000000000334\tb.ne\t0x340\n0000000000000338\tcmp\tw3, #0x6e\n000000000000033c\tb.eq\t0x370\n0000000000000340\tcmp\tw30, #0x65\n0000000000000344\tb.ne\t0x358\n0000000000000348\tcmp\tw28, #0x46\n000000000000034c\tb.ne\t0x358\n0000000000000350\tcmp\tw3, #0x62\n0000000000000354\tb.eq\t0x370\n0000000000000358\tcmp\tw28, #0x4d\n000000000000035c\tccmp\tw30, w20, #0x0, eq\n0000000000000360\tcset\tw17, eq\n0000000000000364\tb.ne\t0x3c8\n0000000000000368\tcmp\tw3, #0x72\n000000000000036c\tb.ne\t0x3c8\n0000000000000370\tcmp\tx26, x1\n0000000000000374\tb.hs\t0xc4c\n0000000000000378\tadd\tx17, x16, x24\n000000000000037c\tadd\tx17, x17, x25\n0000000000000380\tldurb\tw17, [x17, #-0x8]\n0000000000000384\tcmp\tw17, #0x2f\n0000000000000388\tb.ne\t0xc4c\n000000000000038c\tsub\tx17, x27, #0xb\n0000000000000390\tcmp\tx17, x25\n0000000000000394\tb.eq\t0x118\n0000000000000398\tadd\tx17, x16, x24\n000000000000039c\tadd\tx17, x17, x25\n00000000000003a0\tldurb\tw17, [x17, #-0x7]\n00000000000003a4\tsub\tw17, w17, #0x3a\n00000000000003a8\tcmn\tw17, #0xa\n00000000000003ac\tb.hs\t0x480\n00000000000003b0\tadd\tx17, x24, x25\n00000000000003b4\tadd\tx26, x17, #0xb\n00000000000003b8\tb\t0xc4c\n00000000000003bc\tadd\tx17, x24, x25\n00000000000003c0\tadd\tx26, x17, #0x2\n00000000000003c4\tb\t0xc4c\n00000000000003c8\tcmp\tw3, #0x79\n00000000000003cc\tcsel\tw17, wzr, w17, ne\n00000000000003d0\tcmp\tw3, #0x72\n00000000000003d4\tccmp\tw30, w21, #0x0, eq\n00000000000003d8\tccmp\tw28, w22, #0x0, eq\n00000000000003dc\tb.eq\t0x370\n00000000000003e0\ttbnz\tw17, #0x0, 0x370\n00000000000003e4\tcmp\tw3, #0x6e\n00000000000003e8\tccmp\tw3, w23, #0x4, ne\n00000000000003ec\tcset\tw17, eq\n00000000000003f0\tcmp\tw28, #0x4a\n00000000000003f4\tb.ne\t0x404\n00000000000003f8\tcmp\tw30, #0x75\n00000000000003fc\tb.ne\t0x404\n0000000000000400\ttbnz\tw17, #0x0, 0x370\n0000000000000404\tcmp\tw28, #0x41\n0000000000000408\tb.ne\t0x41c\n000000000000040c\tcmp\tw30, #0x75\n0000000000000410\tb.ne\t0x41c\n0000000000000414\tcmp\tw3, #0x67\n0000000000000418\tb.eq\t0x370\n000000000000041c\tcmp\tw30, #0x65\n0000000000000420\tb.ne\t0x434\n0000000000000424\tcmp\tw28, #0x53\n0000000000000428\tb.ne\t0x434\n000000000000042c\tcmp\tw3, #0x70\n0000000000000430\tb.eq\t0x370\n0000000000000434\tcmp\tw28, #0x4f\n0000000000000438\tb.ne\t0x44c\n000000000000043c\tcmp\tw30, #0x63\n0000000000000440\tb.ne\t0x44c\n0000000000000444\tcmp\tw3, #0x74\n0000000000000448\tb.eq\t0x370\n000000000000044c\tcmp\tw28, #0x4e\n0000000000000450\tb.ne\t0x464\n0000000000000454\tcmp\tw30, #0x6f\n0000000000000458\tb.ne\t0x464\n000000000000045c\tcmp\tw3, #0x76\n0000000000000460\tb.eq\t0x370\n0000000000000464\tcmp\tw30, #0x65\n0000000000000468\tb.ne\t0xc4c\n000000000000046c\tcmp\tw28, #0x44\n0000000000000470\tb.ne\t0xc4c\n0000000000000474\tcmp\tw3, #0x63\n0000000000000478\tb.eq\t0x370\n000000000000047c\tb\t0xc4c\n0000000000000480\tsub\tx17, x27, #0xc\n0000000000000484\tcmp\tx17, x25\n0000000000000488\tb.eq\t0x118\n000000000000048c\tadd\tx17, x16, x24\n0000000000000490\tadd\tx17, x17, x25\n0000000000000494\tldurb\tw17, [x17, #-0x6]\n0000000000000498\tsub\tw17, w17, #0x3a\n000000000000049c\tcmn\tw17, #0xa\n00000000000004a0\tb.hs\t0x4b0\n00000000000004a4\tadd\tx17, x24, x25\n00000000000004a8\tadd\tx26, x17, #0xc\n00000000000004ac\tb\t0xc4c\n00000000000004b0\tsub\tx17, x27, #0xd\n00000000000004b4\tcmp\tx17, x25\n00000000000004b8\tb.eq\t0x118\n00000000000004bc\tadd\tx17, x16, x24\n00000000000004c0\tadd\tx17, x17, x25\n00000000000004c4\tldurb\tw17, [x17, #-0x5]\n00000000000004c8\tsub\tw17, w17, #0x3a\n00000000000004cc\tcmn\tw17, #0xa\n00000000000004d0\tb.hs\t0x4e0\n00000000000004d4\tadd\tx17, x24, x25\n00000000000004d8\tadd\tx26, x17, #0xd\n00000000000004dc\tb\t0xc4c\n00000000000004e0\tsub\tx17, x27, #0xe\n00000000000004e4\tcmp\tx17, x25\n00000000000004e8\tb.eq\t0x118\n00000000000004ec\tadd\tx17, x16, x24\n00000000000004f0\tadd\tx17, x17, x25\n00000000000004f4\tldurb\tw17, [x17, #-0x4]\n00000000000004f8\tsub\tw17, w17, #0x3a\n00000000000004fc\tcmn\tw17, #0xa\n0000000000000500\tb.hs\t0x510\n0000000000000504\tadd\tx17, x24, x25\n0000000000000508\tadd\tx26, x17, #0xe\n000000000000050c\tb\t0xc4c\n0000000000000510\tadd\tx17, x24, x25\n0000000000000514\tadd\tx26, x17, #0xf\n0000000000000518\tcmp\tx26, x1\n000000000000051c\tb.hs\t0xc4c\n0000000000000520\tadd\tx17, x16, x24\n0000000000000524\tadd\tx17, x17, x25\n0000000000000528\tldurb\tw17, [x17, #-0x3]\n000000000000052c\tcmp\tw17, #0x3a\n0000000000000530\tb.ne\t0xc4c\n0000000000000534\tadd\tx17, x24, x25\n0000000000000538\tadd\tx26, x17, #0x10\n000000000000053c\tcmp\tx26, x1\n0000000000000540\tb.hs\t0xc4c\n0000000000000544\tadd\tx17, x16, x24\n0000000000000548\tadd\tx17, x17, x25\n000000000000054c\tldurb\tw17, [x17, #-0x2]\n0000000000000550\tsub\tw3, w17, #0x3a\n0000000000000554\tcmn\tw3, #0xa\n0000000000000558\tb.lo\t0xc4c\n000000000000055c\tadd\tx3, x24, x25\n0000000000000560\tadd\tx26, x3, #0x11\n0000000000000564\tcmp\tx26, x1\n0000000000000568\tb.hs\t0xc4c\n000000000000056c\tadd\tx3, x16, x24\n0000000000000570\tadd\tx3, x3, x25\n0000000000000574\tldurb\tw27, [x3, #-0x1]\n0000000000000578\tsub\tw3, w27, #0x3a\n000000000000057c\tcmn\tw3, #0xa\n0000000000000580\tb.lo\t0xc4c\n0000000000000584\tmov\tw3, #0xa\n0000000000000588\tmadd\tw17, w17, w3, w27\n000000000000058c\tsub\tw17, w17, #0x210\n0000000000000590\tadd\tx3, x24, x25\n0000000000000594\tadd\tx26, x3, #0x12\n0000000000000598\tcmp\tw17, #0x17\n000000000000059c\tb.hi\t0xc4c\n00000000000005a0\tcmp\tx26, x1\n00000000000005a4\tb.hs\t0xc4c\n00000000000005a8\tadd\tx17, x16, x24\n00000000000005ac\tldrb\tw17, [x17, x25]\n00000000000005b0\tcmp\tw17, #0x3a\n00000000000005b4\tb.ne\t0xc4c\n00000000000005b8\tadd\tx17, x24, x25\n00000000000005bc\tadd\tx26, x17, #0x13\n00000000000005c0\tcmp\tx26, x1\n00000000000005c4\tb.hs\t0xc4c\n00000000000005c8\tadd\tx17, x16, x24\n00000000000005cc\tadd\tx17, x17, x25\n00000000000005d0\tldrb\tw17, [x17, #0x1]\n00000000000005d4\tsub\tw3, w17, #0x3a\n00000000000005d8\tcmn\tw3, #0xa\n00000000000005dc\tb.lo\t0xc4c\n00000000000005e0\tadd\tx3, x24, x25\n00000000000005e4\tadd\tx26, x3, #0x14\n00000000000005e8\tcmp\tx26, x1\n00000000000005ec\tb.hs\t0xc4c\n00000000000005f0\tadd\tx3, x16, x24\n00000000000005f4\tadd\tx3, x3, x25\n00000000000005f8\tldrb\tw27, [x3, #0x2]\n00000000000005fc\tsub\tw3, w27, #0x3a\n0000000000000600\tcmn\tw3, #0xa\n0000000000000604\tb.lo\t0xc4c\n0000000000000608\tmov\tw3, #0xa\n000000000000060c\tmadd\tw17, w17, w3, w27\n0000000000000610\tsub\tw17, w17, #0x210\n0000000000000614\tadd\tx3, x24, x25\n0000000000000618\tadd\tx26, x3, #0x15\n000000000000061c\tcmp\tw17, #0x3b\n0000000000000620\tb.hi\t0xc4c\n0000000000000624\tcmp\tx26, x1\n0000000000000628\tb.hs\t0xc4c\n000000000000062c\tadd\tx17, x16, x24\n0000000000000630\tadd\tx17, x17, x25\n0000000000000634\tldrb\tw17, [x17, #0x3]\n0000000000000638\tcmp\tw17, #0x3a\n000000000000063c\tb.ne\t0xc4c\n0000000000000640\tadd\tx17, x24, x25\n0000000000000644\tadd\tx26, x17, #0x16\n0000000000000648\tcmp\tx26, x1\n000000000000064c\tb.hs\t0xc4c\n0000000000000650\tadd\tx17, x16, x24\n0000000000000654\tadd\tx17, x17, x25\n0000000000000658\tldrb\tw17, [x17, #0x4]\n000000000000065c\tsub\tw3, w17, #0x3a\n0000000000000660\tcmn\tw3, #0xa\n0000000000000664\tb.lo\t0xc4c\n0000000000000668\tadd\tx3, x24, x25\n000000000000066c\tadd\tx26, x3, #0x17\n0000000000000670\tcmp\tx26, x1\n0000000000000674\tb.hs\t0xc4c\n0000000000000678\tadd\tx3, x16, x24\n000000000000067c\tadd\tx3, x3, x25\n0000000000000680\tldrb\tw27, [x3, #0x5]\n0000000000000684\tsub\tw3, w27, #0x3a\n0000000000000688\tcmn\tw3, #0xa\n000000000000068c\tb.lo\t0xc4c\n0000000000000690\tmov\tw3, #0xa\n0000000000000694\tmadd\tw17, w17, w3, w27\n0000000000000698\tsub\tw17, w17, #0x210\n000000000000069c\tadd\tx3, x24, x25\n00000000000006a0\tadd\tx26, x3, #0x18\n00000000000006a4\tcmp\tw17, #0x3c\n00000000000006a8\tb.hi\t0xc4c\n00000000000006ac\tcmp\tx26, x1\n00000000000006b0\tb.hs\t0xc4c\n00000000000006b4\tadd\tx17, x16, x24\n00000000000006b8\tadd\tx17, x17, x25\n00000000000006bc\tldrb\tw17, [x17, #0x6]\n00000000000006c0\tcmp\tw17, #0x20\n00000000000006c4\tb.ne\t0xc4c\n00000000000006c8\tadd\tx17, x24, x25\n00000000000006cc\tadd\tx26, x17, #0x19\n00000000000006d0\tcmp\tx26, x1\n00000000000006d4\tb.hs\t0xc4c\n00000000000006d8\tadd\tx17, x16, x24\n00000000000006dc\tadd\tx17, x17, x25\n00000000000006e0\tldrb\tw17, [x17, #0x7]\n00000000000006e4\tcmp\tw17, #0x2d\n00000000000006e8\tb.eq\t0x6f4\n00000000000006ec\tcmp\tw17, #0x2b\n00000000000006f0\tb.ne\t0xc4c\n00000000000006f4\tadd\tx17, x24, x25\n00000000000006f8\tadd\tx26, x17, #0x1a\n00000000000006fc\tcmp\tx26, x1\n0000000000000700\tb.hs\t0xc4c\n0000000000000704\tadd\tx17, x16, x24\n0000000000000708\tadd\tx17, x17, x25\n000000000000070c\tldrb\tw17, [x17, #0x8]\n0000000000000710\tsub\tw3, w17, #0x3a\n0000000000000714\tcmn\tw3, #0xa\n0000000000000718\tb.lo\t0xc4c\n000000000000071c\tadd\tx3, x24, x25\n0000000000000720\tadd\tx26, x3, #0x1b\n0000000000000724\tcmp\tx26, x1\n0000000000000728\tb.hs\t0xc4c\n000000000000072c\tadd\tx3, x16, x24\n0000000000000730\tadd\tx3, x3, x25\n0000000000000734\tldrb\tw27, [x3, #0x9]\n0000000000000738\tsub\tw3, w27, #0x3a\n000000000000073c\tcmn\tw3, #0xa\n0000000000000740\tb.lo\t0xc4c\n0000000000000744\tmov\tw3, #0xa\n0000000000000748\tmadd\tw17, w17, w3, w27\n000000000000074c\tsub\tw17, w17, #0x210\n0000000000000750\tadd\tx3, x24, x25\n0000000000000754\tadd\tx26, x3, #0x1c\n0000000000000758\tcmp\tw17, #0x17\n000000000000075c\tb.hi\t0xc4c\n0000000000000760\tcmp\tx26, x1\n0000000000000764\tb.hs\t0xc4c\n0000000000000768\tadd\tx17, x16, x24\n000000000000076c\tadd\tx17, x17, x25\n0000000000000770\tldrb\tw17, [x17, #0xa]\n0000000000000774\tsub\tw3, w17, #0x3a\n0000000000000778\tcmn\tw3, #0xa\n000000000000077c\tb.lo\t0xc4c\n0000000000000780\tadd\tx3, x24, x25\n0000000000000784\tadd\tx26, x3, #0x1d\n0000000000000788\tcmp\tx26, x1\n000000000000078c\tb.hs\t0xc4c\n0000000000000790\tadd\tx3, x16, x24\n0000000000000794\tadd\tx3, x3, x25\n0000000000000798\tldrb\tw27, [x3, #0xb]\n000000000000079c\tsub\tw3, w27, #0x3a\n00000000000007a0\tcmn\tw3, #0xa\n00000000000007a4\tb.lo\t0xc4c\n00000000000007a8\tmov\tw3, #0xa\n00000000000007ac\tmadd\tw17, w17, w3, w27\n00000000000007b0\tsub\tw17, w17, #0x210\n00000000000007b4\tadd\tx3, x24, x25\n00000000000007b8\tadd\tx26, x3, #0x1e\n00000000000007bc\tcmp\tw17, #0x3b\n00000000000007c0\tb.hi\t0xc4c\n00000000000007c4\tcmp\tx26, x1\n00000000000007c8\tb.hs\t0xc4c\n00000000000007cc\tadd\tx17, x16, x24\n00000000000007d0\tadd\tx17, x17, x25\n00000000000007d4\tldrb\tw17, [x17, #0xc]\n00000000000007d8\tcmp\tw17, #0x5d\n00000000000007dc\tb.ne\t0xc4c\n00000000000007e0\tadd\tx17, x24, x25\n00000000000007e4\tadd\tx26, x17, #0x1f\n00000000000007e8\tcmp\tx26, x1\n00000000000007ec\tb.hs\t0xc4c\n00000000000007f0\tadd\tx17, x16, x24\n00000000000007f4\tadd\tx17, x17, x25\n00000000000007f8\tldrb\tw17, [x17, #0xd]\n00000000000007fc\tcmp\tw17, #0x20\n0000000000000800\tb.ne\t0xc4c\n0000000000000804\tadd\tx17, x24, x25\n0000000000000808\tadd\tx26, x17, #0x20\n000000000000080c\tcmp\tx26, x1\n0000000000000810\tb.hs\t0xc4c\n0000000000000814\tadd\tx17, x16, x24\n0000000000000818\tadd\tx17, x17, x25\n000000000000081c\tldrb\tw17, [x17, #0xe]\n0000000000000820\tcmp\tw17, #0x22\n0000000000000824\tb.ne\t0xc4c\n0000000000000828\tadd\tx17, x24, x25\n000000000000082c\tadd\tx17, x17, #0x21\n0000000000000830\tstr\tx17, [sp, #0x10]\n0000000000000834\tcmp\tx17, x1\n0000000000000838\tb.hs\t0x958\n000000000000083c\tmov\tx17, #-0x1\n0000000000000840\tstr\tx17, [sp, #0x18]\n0000000000000844\tldr\tx27, [sp, #0x10]\n0000000000000848\tadd\tx17, x0, x27\n000000000000084c\tstr\tx17, [sp, #0x8]\n0000000000000850\tldrb\tw17, [x17]\n0000000000000854\tcmp\tw17, #0x5c\n0000000000000858\tb.eq\t0x88c\n000000000000085c\tcmp\tw17, #0x22\n0000000000000860\tb.eq\t0x960\n0000000000000864\tsub\tw3, w17, #0x7f\n0000000000000868\tcmn\tw3, #0x5f\n000000000000086c\tb.lo\t0x950\n0000000000000870\tldr\tx3, [sp, #0x18]\n0000000000000874\tcmn\tx3, #0x1\n0000000000000878\tccmp\tw17, w19, #0x0, eq\n000000000000087c\tcsel\tx3, x27, x3, eq\n0000000000000880\tstr\tx3, [sp, #0x18]\n0000000000000884\tmov\tw30, #0x1\n0000000000000888\tb\t0x93c\n000000000000088c\tsub\tx17, x1, x27\n0000000000000890\tcmp\tx17, #0x2\n0000000000000894\tb.lo\t0x950\n0000000000000898\tldr\tx3, [sp, #0x8]\n000000000000089c\tldrb\tw3, [x3, #0x1]\n00000000000008a0\tmov\tw30, #0x2\n00000000000008a4\tstr\tw3, [sp, #0x4]\n00000000000008a8\tsub\tw28, w3, #0x5c\n00000000000008ac\tcmp\tw28, #0x1c\n00000000000008b0\tb.hi\t0x928\n00000000000008b4\tlsl\tw3, w13, w28\n00000000000008b8\tmov\tw26, #0x441\n00000000000008bc\tmovk\tw26, #0x544, lsl #16\n00000000000008c0\ttst\tw3, w26\n00000000000008c4\tb.ne\t0x93c\n00000000000008c8\tcmp\tw28, #0x1c\n00000000000008cc\tb.ne\t0x928\n00000000000008d0\tcmp\tx17, #0x4\n00000000000008d4\tb.lo\t0x950\n00000000000008d8\tldr\tx17, [sp, #0x8]\n00000000000008dc\tldrb\tw17, [x17, #0x2]\n00000000000008e0\tsub\tw3, w17, #0x3a\n00000000000008e4\tcmn\tw3, #0xb\n00000000000008e8\tb.hi\t0x8fc\n00000000000008ec\tand\tw17, w17, #0xffffffdf\n00000000000008f0\tsub\tw17, w17, #0x47\n00000000000008f4\tcmn\tw17, #0x6\n00000000000008f8\tb.lo\t0x950\n00000000000008fc\tldr\tx17, [sp, #0x8]\n0000000000000900\tldrb\tw17, [x17, #0x3]\n0000000000000904\tsub\tw3, w17, #0x3a\n0000000000000908\tcmn\tw3, #0xb\n000000000000090c\tb.hi\t0x938\n0000000000000910\tand\tw17, w17, #0xffffffdf\n0000000000000914\tsub\tw17, w17, #0x47\n0000000000000918\tmov\tw30, #0x4\n000000000000091c\tcmn\tw17, #0x6\n0000000000000920\tb.hs\t0x93c\n0000000000000924\tb\t0x950\n0000000000000928\tldr\tw17, [sp, #0x4]\n000000000000092c\tcmp\tw17, #0x22\n0000000000000930\tb.eq\t0x93c\n0000000000000934\tb\t0x950\n0000000000000938\tmov\tw30, #0x4\n000000000000093c\tadd\tx27, x30, x27\n0000000000000940\tcmp\tx27, x1\n0000000000000944\tmov\tx26, x27\n0000000000000948\tb.lo\t0x848\n000000000000094c\tb\t0xc4c\n0000000000000950\tmov\tx26, x27\n0000000000000954\tb\t0xc4c\n0000000000000958\tldr\tx26, [sp, #0x10]\n000000000000095c\tb\t0xc4c\n0000000000000960\tsub\tx17, x27, x24\n0000000000000964\tsub\tx17, x17, #0x21\n0000000000000968\tldr\tx26, [sp, #0x10]\n000000000000096c\tcmp\tx17, x25\n0000000000000970\tb.eq\t0xc4c\n0000000000000974\tadd\tx26, x27, #0x1\n0000000000000978\tcmp\tx26, x1\n000000000000097c\tb.hs\t0xc4c\n0000000000000980\tldrb\tw17, [x0, x26]\n0000000000000984\tcmp\tw17, #0x20\n0000000000000988\tb.ne\t0xc4c\n000000000000098c\tldr\tx17, [sp, #0x18]\n0000000000000990\tcmn\tx17, #0x1\n0000000000000994\tcsel\tx17, x27, x17, eq\n0000000000000998\tsub\tx17, x17, x24\n000000000000099c\tsub\tx17, x17, x25\n00000000000009a0\tsub\tx17, x17, #0x21\n00000000000009a4\tcmp\tx17, #0x4\n00000000000009a8\tb.eq\t0x9f4\n00000000000009ac\tmov\tx28, x8\n00000000000009b0\tcmp\tx17, #0x3\n00000000000009b4\tb.ne\t0xa94\n00000000000009b8\tadd\tx17, x16, x24\n00000000000009bc\tadd\tx17, x17, x25\n00000000000009c0\tldrb\tw3, [x17, #0xf]\n00000000000009c4\tmov\tx28, x8\n00000000000009c8\tcmp\tw3, #0x47\n00000000000009cc\tb.ne\t0xa94\n00000000000009d0\tldrb\tw17, [x17, #0x10]\n00000000000009d4\tmov\tx28, x8\n00000000000009d8\tcmp\tw17, #0x45\n00000000000009dc\tb.ne\t0xa94\n00000000000009e0\tadd\tx17, x16, x24\n00000000000009e4\tadd\tx17, x17, x25\n00000000000009e8\tldrb\tw17, [x17, #0x11]\n00000000000009ec\tmov\tx28, x9\n00000000000009f0\tb\t0xa88\n00000000000009f4\tadd\tx17, x16, x24\n00000000000009f8\tadd\tx26, x17, x25\n00000000000009fc\tldrb\tw17, [x26, #0xf]\n0000000000000a00\tcmp\tw17, #0x50\n0000000000000a04\tb.eq\t0xa58\n0000000000000a08\tmov\tx28, x8\n0000000000000a0c\tcmp\tw17, #0x48\n0000000000000a10\tb.ne\t0xa94\n0000000000000a14\tadd\tx17, x16, x24\n0000000000000a18\tadd\tx17, x17, x25\n0000000000000a1c\tldrb\tw3, [x17, #0x10]\n0000000000000a20\tmov\tx28, x8\n0000000000000a24\tcmp\tw3, #0x45\n0000000000000a28\tb.ne\t0xa94\n0000000000000a2c\tldrb\tw17, [x17, #0x11]\n0000000000000a30\tmov\tx28, x8\n0000000000000a34\tcmp\tw17, #0x41\n0000000000000a38\tb.ne\t0xa94\n0000000000000a3c\tadd\tx17, x16, x24\n0000000000000a40\tadd\tx17, x17, x25\n0000000000000a44\tldrb\tw17, [x17, #0x12]\n0000000000000a48\tmov\tx28, x10\n0000000000000a4c\tcmp\tw17, #0x44\n0000000000000a50\tb.ne\t0xa90\n0000000000000a54\tb\t0xa94\n0000000000000a58\tldrb\tw17, [x26, #0x10]\n0000000000000a5c\tmov\tx28, x8\n0000000000000a60\tcmp\tw17, #0x4f\n0000000000000a64\tb.ne\t0xa94\n0000000000000a68\tadd\tx17, x16, x24\n0000000000000a6c\tadd\tx17, x17, x25\n0000000000000a70\tldrb\tw3, [x17, #0x11]\n0000000000000a74\tmov\tx28, x8\n0000000000000a78\tcmp\tw3, #0x53\n0000000000000a7c\tb.ne\t0xa94\n0000000000000a80\tldrb\tw17, [x17, #0x12]\n0000000000000a84\tmov\tx28, x11\n0000000000000a88\tcmp\tw17, #0x54\n0000000000000a8c\tb.eq\t0xa94\n0000000000000a90\tmov\tx28, x8\n0000000000000a94\tadd\tx26, x27, #0x2\n0000000000000a98\tcmp\tx26, x1\n0000000000000a9c\tb.hs\t0xc4c\n0000000000000aa0\tldrb\tw24, [x0, x26]\n0000000000000aa4\tcmp\tw24, #0x2d\n0000000000000aa8\tb.ne\t0xad0\n0000000000000aac\tadd\tx26, x27, #0x3\n0000000000000ab0\tcmp\tx26, x1\n0000000000000ab4\tb.hs\t0xc4c\n0000000000000ab8\tldrb\tw17, [x0, x26]\n0000000000000abc\tcmp\tw17, #0x20\n0000000000000ac0\tb.ne\t0xc4c\n0000000000000ac4\tadd\tx26, x27, #0x4\n0000000000000ac8\tmov\tw25, #0xb\n0000000000000acc\tb\t0xb44\n0000000000000ad0\tsub\tw17, w24, #0x3a\n0000000000000ad4\tcmn\tw17, #0xa\n0000000000000ad8\tb.lo\t0xc4c\n0000000000000adc\tadd\tx26, x27, #0x3\n0000000000000ae0\tcmp\tx1, x26\n0000000000000ae4\tb.eq\t0x118\n0000000000000ae8\tldrb\tw17, [x0, x26]\n0000000000000aec\tsub\tw17, w17, #0x3a\n0000000000000af0\tcmn\tw17, #0xa\n0000000000000af4\tb.lo\t0xc4c\n0000000000000af8\tadd\tx26, x27, #0x4\n0000000000000afc\tcmp\tx1, x26\n0000000000000b00\tb.eq\t0x118\n0000000000000b04\tldrb\tw17, [x0, x26]\n0000000000000b08\tsub\tw17, w17, #0x3a\n0000000000000b0c\tcmn\tw17, #0xa\n0000000000000b10\tb.lo\t0xc4c\n0000000000000b14\tadd\tx26, x27, #0x5\n0000000000000b18\tcmp\tx26, x1\n0000000000000b1c\tb.hs\t0xc4c\n0000000000000b20\tldrb\tw17, [x0, x26]\n0000000000000b24\tcmp\tw17, #0x20\n0000000000000b28\tb.ne\t0xc4c\n0000000000000b2c\tadd\tx26, x27, #0x6\n0000000000000b30\tsub\tw17, w24, #0x31\n0000000000000b34\tadd\tw3, w24, #0x15\n0000000000000b38\tand\tw3, w3, #0x1f\n0000000000000b3c\tcmp\tw17, #0x5\n0000000000000b40\tcsel\tw25, w3, w4, lo\n0000000000000b44\tcmp\tx26, x1\n0000000000000b48\tb.hs\t0xc4c\n0000000000000b4c\tldrb\tw27, [x0, x26]\n0000000000000b50\tcmp\tw27, #0x2d\n0000000000000b54\tb.ne\t0xb70\n0000000000000b58\tadd\tx24, x26, #0x1\n0000000000000b5c\tcmp\tx24, x1\n0000000000000b60\tb.ne\t0xbd8\n0000000000000b64\tmov\tx30, #0x0\n0000000000000b68\tmov\tx24, x1\n0000000000000b6c\tb\t0xca4\n0000000000000b70\tmov\tx30, #0x0\n0000000000000b74\tmov\tx24, x26\n0000000000000b78\tldrb\tw17, [x0, x24]\n0000000000000b7c\tcmp\tw17, #0xa\n0000000000000b80\tccmp\tw17, #0xd, #0x4, ne\n0000000000000b84\tb.eq\t0xbc0\n0000000000000b88\tsub\tw3, w17, #0x3a\n0000000000000b8c\tcmn\tw3, #0xa\n0000000000000b90\tb.lo\t0xc48\n0000000000000b94\tsub\tx3, x6, x17\n0000000000000b98\tumulh\tx3, x3, x7\n0000000000000b9c\tcmp\tx30, x3, lsr #3\n0000000000000ba0\tb.hi\t0xc48\n0000000000000ba4\tmov\tw3, #0xa\n0000000000000ba8\tmadd\tx17, x30, x3, x17\n0000000000000bac\tsub\tx30, x17, #0x30\n0000000000000bb0\tadd\tx24, x24, #0x1\n0000000000000bb4\tcmp\tx1, x24\n0000000000000bb8\tb.ne\t0xb78\n0000000000000bbc\tmov\tx24, x1\n0000000000000bc0\tcmp\tx24, x26\n0000000000000bc4\tb.eq\t0xc4c\n0000000000000bc8\tcmp\tx24, x1\n0000000000000bcc\tb.ne\t0xc14\n0000000000000bd0\tmov\tx24, x1\n0000000000000bd4\tb\t0xca4\n0000000000000bd8\tldrb\tw17, [x0, x24]\n0000000000000bdc\tcmp\tw17, #0xa\n0000000000000be0\tb.eq\t0xc90\n0000000000000be4\tcmp\tw17, #0xd\n0000000000000be8\tb.ne\t0xc48\n0000000000000bec\tadd\tx17, x26, #0x2\n0000000000000bf0\tcmp\tx17, x1\n0000000000000bf4\tb.hs\t0xc48\n0000000000000bf8\tldrb\tw17, [x0, x17]\n0000000000000bfc\tmov\tx26, x24\n0000000000000c00\tcmp\tw17, #0xa\n0000000000000c04\tb.ne\t0xc4c\n0000000000000c08\tmov\tw17, #0x2\n0000000000000c0c\tmov\tx30, #0x0\n0000000000000c10\tb\t0xca0\n0000000000000c14\tldrb\tw17, [x0, x24]\n0000000000000c18\tcmp\tw17, #0xa\n0000000000000c1c\tb.eq\t0xc9c\n0000000000000c20\tcmp\tw17, #0xd\n0000000000000c24\tb.ne\t0xc48\n0000000000000c28\tadd\tx17, x24, #0x1\n0000000000000c2c\tcmp\tx17, x1\n0000000000000c30\tb.hs\t0xc48\n0000000000000c34\tldrb\tw17, [x0, x17]\n0000000000000c38\tcmp\tw17, #0xa\n0000000000000c3c\tb.ne\t0xc48\n0000000000000c40\tmov\tw17, #0x2\n0000000000000c44\tb\t0xca0\n0000000000000c48\tmov\tx26, x24\n0000000000000c4c\tldr\tx17, [sp, #0x30]\n0000000000000c50\tadd\tx17, x17, #0x1\n0000000000000c54\tstr\tx17, [sp, #0x30]\n0000000000000c58\tcmp\tx26, x1\n0000000000000c5c\tb.hs\t0xbc\n0000000000000c60\tldrb\tw17, [x0, x26]\n0000000000000c64\tcmp\tw17, #0xa\n0000000000000c68\tb.eq\t0xc84\n0000000000000c6c\tadd\tx26, x26, #0x1\n0000000000000c70\tcmp\tx1, x26\n0000000000000c74\tb.ne\t0xc60\n0000000000000c78\tmov\tx17, #0x0\n0000000000000c7c\tadd\tx24, x17, x1\n0000000000000c80\tb\t0xc0\n0000000000000c84\tmov\tw17, #0x1\n0000000000000c88\tadd\tx24, x17, x26\n0000000000000c8c\tb\t0xc0\n0000000000000c90\tmov\tw17, #0x1\n0000000000000c94\tmov\tx30, #0x0\n0000000000000c98\tb\t0xca0\n0000000000000c9c\tmov\tw17, #0x1\n0000000000000ca0\tadd\tx24, x17, x24\n0000000000000ca4\tldr\tx17, [sp, #0x28]\n0000000000000ca8\tadd\tx17, x17, #0x1\n0000000000000cac\tstr\tx17, [sp, #0x28]\n0000000000000cb0\tldr\tx17, [x28]\n0000000000000cb4\tadd\tx17, x17, #0x1\n0000000000000cb8\tstr\tx17, [x28]\n0000000000000cbc\tldr\tx17, [x5, x25, lsl #3]\n0000000000000cc0\tadd\tx17, x17, #0x1\n0000000000000cc4\tstr\tx17, [x5, x25, lsl #3]\n0000000000000cc8\tcmp\tw27, #0x2d\n0000000000000ccc\tb.ne\t0xce0\n0000000000000cd0\tldr\tx17, [sp, #0x48]\n0000000000000cd4\tadd\tx17, x17, #0x1\n0000000000000cd8\tstr\tx17, [sp, #0x48]\n0000000000000cdc\tb\t0xc0\n0000000000000ce0\tldr\tx17, [sp, #0x38]\n0000000000000ce4\tadds\tx17, x17, x30\n0000000000000ce8\tstr\tx17, [sp, #0x38]\n0000000000000cec\tb.lo\t0xc0\n0000000000000cf0\tstr\tx13, [sp, #0x40]\n0000000000000cf4\tb\t0xc0\n0000000000000cf8\tldp\tq0, q1, [sp, #0x60]\n0000000000000cfc\tstp\tq0, q1, [x2, #0x40]\n0000000000000d00\tldp\tq0, q1, [sp, #0x80]\n0000000000000d04\tstp\tq0, q1, [x2, #0x60]\n0000000000000d08\tldp\tq0, q1, [sp, #0x20]\n0000000000000d0c\tstp\tq0, q1, [x2]\n0000000000000d10\tldp\tq0, q1, [sp, #0x40]\n0000000000000d14\tstp\tq0, q1, [x2, #0x20]\n0000000000000d18\tldur\tx8, [x29, #-0x60]\n0000000000000d1c\tadrp\tx9, 0 ; 0x0\n0000000000000d20\tldr\tx9, [x9]\n0000000000000d24\tldr\tx9, [x9]\n0000000000000d28\tcmp\tx9, x8\n0000000000000d2c\tb.ne\t0xd54\n0000000000000d30\tldp\tx29, x30, [sp, #0x100]\n0000000000000d34\tldp\tx20, x19, [sp, #0xf0]\n0000000000000d38\tldp\tx22, x21, [sp, #0xe0]\n0000000000000d3c\tldp\tx24, x23, [sp, #0xd0]\n0000000000000d40\tldp\tx26, x25, [sp, #0xc0]\n0000000000000d44\tldp\tx28, x27, [sp, #0xb0]\n0000000000000d48\tadd\tsp, sp, #0x110\n0000000000000d4c\tret\n0000000000000d50\tbrk\t#0x1\n0000000000000d54\tbl\t0xd54\n"
+      },
+      "label": "Femtobun CLF",
+      "median_input_bytes_per_second": 1143636374.4564197,
+      "memory_ns_per_call": {
+        "mad": 2299624.0,
+        "max": 241574667.0,
+        "median": 179464708.0,
+        "min": 176209084.0,
+        "p05": 176592708.0,
+        "p95": 214342021.0
+      },
+      "memory_process_elapsed_ns": {
+        "mad": 3298750,
+        "max": 467161334,
+        "median": 374583125,
+        "min": 368918000,
+        "p05": 369836354.0,
+        "p95": 412748979.5
+      },
+      "peak_rss_bytes": {
+        "samples": [
+          207011840,
+          207011840,
+          207011840,
+          207011840,
+          207011840
+        ],
+        "summary": {
+          "mad": 0,
+          "max": 207011840,
+          "median": 207011840,
+          "min": 207011840,
+          "p05": 207011840.0,
+          "p95": 207011840.0
+        }
+      },
+      "reps_per_memory_trial": 1,
+      "speedup_vs_c": 1.1195255893988918
+    },
+    "rust": {
+      "artifacts": {
+        "authored_source": {
+          "bytes": 9729,
+          "path": "$REPO/bench/clf/rust/kernel.rs",
+          "sha256": "6e480bae418378bda05aecca6cdb4ee698be5ad8f306b7a02a5f20d368222e31"
+        },
+        "compiled_source": {
+          "bytes": 9729,
+          "path": "$REPO/bench/clf/rust/kernel.rs",
+          "sha256": "6e480bae418378bda05aecca6cdb4ee698be5ad8f306b7a02a5f20d368222e31"
+        },
+        "executable": {
+          "bytes": 34712,
+          "path": "$RUN_DIR/bin/rust",
+          "sha256": "af329f3354868d72742ed8ae0ef8d99b77b08ef15da0722b65875750585b7026"
+        },
+        "kernel_object": {
+          "bytes": 5880,
+          "path": "$RUN_DIR/objects/rust.o",
+          "sha256": "f696792363e31e9e648d4b9a08334b1068df7f92abb7a9b7fd383d7b28dfd852"
+        },
+        "object_sections": "Segment : 3912\n\tSection (__TEXT, __text): 3796\n\tSection (__TEXT, __const): 41\n\tSection (__TEXT, __literal4): 8\n\tSection (__LD, __compact_unwind): 64\n\ttotal 3909\ntotal 3912\n"
+      },
+      "file_kernel_elapsed_ns": {
+        "mad": 2529584,
+        "max": 233593334,
+        "median": 217871416,
+        "min": 211870375,
+        "p05": 213970667.0,
+        "p95": 227050604.5
+      },
+      "file_process_elapsed_ns": {
+        "mad": 2774125,
+        "max": 241013042,
+        "median": 224592625,
+        "min": 217745000,
+        "p05": 220817541.5,
+        "p95": 234329687.5
+      },
+      "inspection": {
+        "disassembly": "$RUN_DIR/objects/rust.o:\n(__TEXT,__text) section\n__ZN6kernel10parse_size17hf17708e98bf0fe23E:\n0000000000000000\tldr\tx8, [x2]\n0000000000000004\tcmp\tx8, x1\n0000000000000008\tb.hs\t0x84\n000000000000000c\tldrb\tw9, [x0, x8]\n0000000000000010\tcmp\tw9, #0x2d\n0000000000000014\tb.ne\t0x2c\n0000000000000018\tmov\tx9, #0x0\n000000000000001c\tadd\tx8, x8, #0x1\n0000000000000020\tstr\tx8, [x2]\n0000000000000024\tmov\tw11, #0x1\n0000000000000028\tb\t0x8c\n000000000000002c\tmov\tx9, #0x0\n0000000000000030\tmov\tw11, #0xa\n0000000000000034\tmov\tx10, x8\n0000000000000038\tldrb\tw12, [x0, x10]\n000000000000003c\tsub\tw12, w12, #0x30\n0000000000000040\tcmp\tw12, #0xa\n0000000000000044\tb.hs\t0x78\n0000000000000048\tumulh\tx13, x9, x11\n000000000000004c\tcmp\txzr, x13\n0000000000000050\tb.ne\t0x84\n0000000000000054\tadd\tx9, x9, x9, lsl #2\n0000000000000058\tlsl\tx9, x9, #1\n000000000000005c\tadds\tx9, x9, w12, uxtb\n0000000000000060\tb.hs\t0x84\n0000000000000064\tadd\tx10, x10, #0x1\n0000000000000068\tstr\tx10, [x2]\n000000000000006c\tcmp\tx1, x10\n0000000000000070\tb.ne\t0x38\n0000000000000074\tmov\tx10, x1\n0000000000000078\tmov\tw11, #0x0\n000000000000007c\tcmp\tx10, x8\n0000000000000080\tb.ne\t0x8c\n0000000000000084\tmov\tw0, #0x0\n0000000000000088\tret\n000000000000008c\tstr\tx9, [x3]\n0000000000000090\tstrb\tw11, [x4]\n0000000000000094\tmov\tw0, #0x1\n0000000000000098\tret\n__ZN6kernel12parse_status17h1c9b40117bc02e3fE:\n000000000000009c\tldr\tx9, [x2]\n00000000000000a0\tcmp\tx9, x1\n00000000000000a4\tb.hs\t0xcc\n00000000000000a8\tldrb\tw8, [x0, x9]\n00000000000000ac\tcmp\tw8, #0x2d\n00000000000000b0\tb.ne\t0xcc\n00000000000000b4\tadd\tx8, x9, #0x1\n00000000000000b8\tstr\tx8, [x2]\n00000000000000bc\tmov\tw8, #0xb\n00000000000000c0\tstr\tx8, [x3]\n00000000000000c4\tmov\tw0, #0x1\n00000000000000c8\tret\n00000000000000cc\tadd\tx8, x9, #0x3\n00000000000000d0\tcmn\tx9, #0x4\n00000000000000d4\tccmp\tx8, x1, #0x2, ls\n00000000000000d8\tb.ls\t0xe4\n00000000000000dc\tmov\tw0, #0x0\n00000000000000e0\tret\n00000000000000e4\tadd\tx10, x0, x9\n00000000000000e8\tldrb\tw9, [x10]\n00000000000000ec\tsub\tw11, w9, #0x3a\n00000000000000f0\tand\tw11, w11, #0xff\n00000000000000f4\tcmp\tw11, #0xf6\n00000000000000f8\tb.hs\t0x104\n00000000000000fc\tmov\tw0, #0x0\n0000000000000100\tret\n0000000000000104\tldrb\tw11, [x10, #0x1]\n0000000000000108\tsub\tw11, w11, #0x3a\n000000000000010c\tcmn\tw11, #0xa\n0000000000000110\tb.hs\t0x11c\n0000000000000114\tmov\tw0, #0x0\n0000000000000118\tret\n000000000000011c\tldrb\tw10, [x10, #0x2]\n0000000000000120\tsub\tw10, w10, #0x3a\n0000000000000124\tcmn\tw10, #0xa\n0000000000000128\tb.hs\t0x134\n000000000000012c\tmov\tw0, #0x0\n0000000000000130\tret\n0000000000000134\tsubs\tw10, w9, #0x31\n0000000000000138\tand\tx10, x10, #0xff\n000000000000013c\tadd\tx10, x10, #0x6\n0000000000000140\tcmp\tw9, #0x36\n0000000000000144\tmov\tw11, #0xb\n0000000000000148\tcsel\tx10, x10, x11, lo\n000000000000014c\tcmp\tw9, #0x31\n0000000000000150\tcsel\tx9, x11, x10, lo\n0000000000000154\tstr\tx9, [x3]\n0000000000000158\tstr\tx8, [x2]\n000000000000015c\tmov\tw0, #0x1\n0000000000000160\tret\n__ZN6kernel13parse_request17h01787f02ee6a32c3E:\n0000000000000164\tldr\tx10, [x2]\n0000000000000168\tcmp\tx10, x1\n000000000000016c\tb.hs\t0x3e0\n0000000000000170\tldrb\tw8, [x0, x10]\n0000000000000174\tcmp\tw8, #0x22\n0000000000000178\tb.ne\t0x3e0\n000000000000017c\tadd\tx11, x10, #0x1\n0000000000000180\tstr\tx11, [x2]\n0000000000000184\tcmp\tx11, x1\n0000000000000188\tb.hs\t0x3e0\n000000000000018c\tmov\tx12, #0x0\n0000000000000190\tmov\tw16, #0x0\n0000000000000194\tmov\tw14, #0x1\n0000000000000198\tmov\tw15, #0x441\n000000000000019c\tmovk\tw15, #0x544, lsl #16\n00000000000001a0\tmov\tx9, x11\n00000000000001a4\tldrb\tw17, [x0, x9]\n00000000000001a8\tcmp\tw17, #0x5c\n00000000000001ac\tb.eq\t0x1f0\n00000000000001b0\tcmp\tw17, #0x22\n00000000000001b4\tb.eq\t0x378\n00000000000001b8\tsub\tw8, w17, #0x20\n00000000000001bc\tcmp\tw8, #0x5f\n00000000000001c0\tb.hs\t0x3e0\n00000000000001c4\tmov\tw8, #0x0\n00000000000001c8\tcmp\tw17, #0x20\n00000000000001cc\tccmp\tx12, #0x0, #0x0, eq\n00000000000001d0\tcsel\tx13, x13, x9, ne\n00000000000001d4\tcsinc\tx12, x12, xzr, ne\n00000000000001d8\tadd\tx9, x9, #0x1\n00000000000001dc\tstr\tx9, [x2]\n00000000000001e0\tmov\tw16, #0x1\n00000000000001e4\tcmp\tx9, x1\n00000000000001e8\tb.lo\t0x1a4\n00000000000001ec\tb\t0x370\n00000000000001f0\tadd\tx8, x9, #0x1\n00000000000001f4\tcmp\tx8, x1\n00000000000001f8\tb.hs\t0x3e0\n00000000000001fc\tldrb\tw8, [x0, x8]\n0000000000000200\tsub\tw16, w8, #0x5c\n0000000000000204\tcmp\tw16, #0x1c\n0000000000000208\tb.hi\t0x364\n000000000000020c\tlsl\tw17, w14, w16\n0000000000000210\ttst\tw17, w15\n0000000000000214\tb.eq\t0x2f8\n0000000000000218\tadd\tx9, x9, #0x2\n000000000000021c\tstr\tx9, [x2]\n0000000000000220\tcmp\tx9, x1\n0000000000000224\tb.hs\t0x3e0\n0000000000000228\tldrb\tw17, [x0, x9]\n000000000000022c\tcmp\tw17, #0x5c\n0000000000000230\tb.ne\t0x2ec\n0000000000000234\tadd\tx8, x9, #0x1\n0000000000000238\tcmp\tx8, x1\n000000000000023c\tb.hs\t0x3e0\n0000000000000240\tldrb\tw8, [x0, x8]\n0000000000000244\tsub\tw16, w8, #0x5c\n0000000000000248\tcmp\tw16, #0x1c\n000000000000024c\tb.hi\t0x2e0\n0000000000000250\tlsl\tw17, w14, w16\n0000000000000254\ttst\tw17, w15\n0000000000000258\tb.eq\t0x274\n000000000000025c\tadd\tx9, x9, #0x2\n0000000000000260\tmov\tw8, #0x0\n0000000000000264\tstr\tx9, [x2]\n0000000000000268\tcmp\tx9, x1\n000000000000026c\tb.lo\t0x228\n0000000000000270\tb\t0x370\n0000000000000274\tcmp\tw16, #0x1c\n0000000000000278\tb.ne\t0x2e0\n000000000000027c\tmov\tw8, #0x0\n0000000000000280\tadd\tx16, x9, #0x2\n0000000000000284\tadd\tx9, x9, #0x4\n0000000000000288\tcmp\tx9, x16\n000000000000028c\tb.lo\t0x370\n0000000000000290\tcmp\tx9, x1\n0000000000000294\tb.hi\t0x370\n0000000000000298\tadd\tx8, x0, x16\n000000000000029c\tldrb\tw16, [x8]\n00000000000002a0\tsub\tw17, w16, #0x30\n00000000000002a4\tcmp\tw17, #0xa\n00000000000002a8\tb.lo\t0x2bc\n00000000000002ac\tand\tw16, w16, #0xffffffdf\n00000000000002b0\tsub\tw16, w16, #0x41\n00000000000002b4\tcmp\tw16, #0x5\n00000000000002b8\tb.hi\t0x3e0\n00000000000002bc\tldrb\tw8, [x8, #0x1]\n00000000000002c0\tsub\tw16, w8, #0x30\n00000000000002c4\tcmp\tw16, #0xa\n00000000000002c8\tb.lo\t0x260\n00000000000002cc\tand\tw8, w8, #0xffffffdf\n00000000000002d0\tsub\tw8, w8, #0x41\n00000000000002d4\tcmp\tw8, #0x5\n00000000000002d8\tb.ls\t0x260\n00000000000002dc\tb\t0x3e0\n00000000000002e0\tcmp\tw8, #0x22\n00000000000002e4\tb.eq\t0x25c\n00000000000002e8\tb\t0x3e0\n00000000000002ec\tcmp\tw17, #0x22\n00000000000002f0\tb.eq\t0x37c\n00000000000002f4\tb\t0x1b8\n00000000000002f8\tcmp\tw16, #0x1c\n00000000000002fc\tb.ne\t0x364\n0000000000000300\tmov\tw8, #0x0\n0000000000000304\tadd\tx16, x9, #0x2\n0000000000000308\tadd\tx9, x9, #0x4\n000000000000030c\tcmp\tx9, x16\n0000000000000310\tb.lo\t0x370\n0000000000000314\tcmp\tx9, x1\n0000000000000318\tb.hi\t0x370\n000000000000031c\tadd\tx8, x0, x16\n0000000000000320\tldrb\tw16, [x8]\n0000000000000324\tsub\tw17, w16, #0x30\n0000000000000328\tcmp\tw17, #0xa\n000000000000032c\tb.lo\t0x340\n0000000000000330\tand\tw16, w16, #0xffffffdf\n0000000000000334\tsub\tw16, w16, #0x41\n0000000000000338\tcmp\tw16, #0x5\n000000000000033c\tb.hi\t0x3e0\n0000000000000340\tldrb\tw8, [x8, #0x1]\n0000000000000344\tsub\tw16, w8, #0x30\n0000000000000348\tcmp\tw16, #0xa\n000000000000034c\tb.lo\t0x21c\n0000000000000350\tand\tw8, w8, #0xffffffdf\n0000000000000354\tsub\tw8, w8, #0x41\n0000000000000358\tcmp\tw8, #0x5\n000000000000035c\tb.ls\t0x21c\n0000000000000360\tb\t0x3e0\n0000000000000364\tcmp\tw8, #0x22\n0000000000000368\tb.eq\t0x218\n000000000000036c\tb\t0x3e0\n0000000000000370\tmov\tx0, x8\n0000000000000374\tret\n0000000000000378\ttbz\tw16, #0x0, 0x3e0\n000000000000037c\ttst\tw12, #0x1\n0000000000000380\tcsel\tx8, x13, x9, ne\n0000000000000384\tcmp\tx8, x10\n0000000000000388\tb.ls\t0x3c8\n000000000000038c\tcmp\tx8, x1\n0000000000000390\tb.hi\t0x3c8\n0000000000000394\tsub\tx10, x8, x11\n0000000000000398\tadd\tx8, x0, x11\n000000000000039c\tcmp\tx10, #0x4\n00000000000003a0\tb.eq\t0x3e8\n00000000000003a4\tcmp\tx10, #0x3\n00000000000003a8\tb.ne\t0x3c8\n00000000000003ac\tldrh\tw10, [x8]\n00000000000003b0\tldrb\tw8, [x8, #0x2]\n00000000000003b4\tmov\tw11, #0x4547\n00000000000003b8\tcmp\tw10, w11\n00000000000003bc\tmov\tw10, #0x54\n00000000000003c0\tccmp\tw8, w10, #0x0, eq\n00000000000003c4\tb.eq\t0x428\n00000000000003c8\tmov\tw8, #0xf\n00000000000003cc\tstr\tx8, [x3]\n00000000000003d0\tadd\tx8, x9, #0x1\n00000000000003d4\tstr\tx8, [x2]\n00000000000003d8\tmov\tw0, #0x1\n00000000000003dc\tret\n00000000000003e0\tmov\tw0, #0x0\n00000000000003e4\tret\n00000000000003e8\tldr\tw10, [x8]\n00000000000003ec\tmov\tw11, #0x4548\n00000000000003f0\tmovk\tw11, #0x4441, lsl #16\n00000000000003f4\tcmp\tw10, w11\n00000000000003f8\tb.eq\t0x440\n00000000000003fc\tldr\tw8, [x8]\n0000000000000400\tmov\tw10, #0x4f50\n0000000000000404\tmovk\tw10, #0x5453, lsl #16\n0000000000000408\tcmp\tw8, w10\n000000000000040c\tmov\tw8, #0xe\n0000000000000410\tcinc\tx8, x8, ne\n0000000000000414\tstr\tx8, [x3]\n0000000000000418\tadd\tx8, x9, #0x1\n000000000000041c\tstr\tx8, [x2]\n0000000000000420\tmov\tw0, #0x1\n0000000000000424\tret\n0000000000000428\tmov\tw8, #0xc\n000000000000042c\tstr\tx8, [x3]\n0000000000000430\tadd\tx8, x9, #0x1\n0000000000000434\tstr\tx8, [x2]\n0000000000000438\tmov\tw0, #0x1\n000000000000043c\tret\n0000000000000440\tmov\tw8, #0xd\n0000000000000444\tstr\tx8, [x3]\n0000000000000448\tadd\tx8, x9, #0x1\n000000000000044c\tstr\tx8, [x2]\n0000000000000450\tmov\tw0, #0x1\n0000000000000454\tret\n__ZN6kernel16parse_two_digits17hf38c29fd2cab7858E:\n0000000000000458\tldr\tx9, [x2]\n000000000000045c\tadd\tx8, x9, #0x2\n0000000000000460\tcmn\tx9, #0x3\n0000000000000464\tccmp\tx8, x1, #0x2, ls\n0000000000000468\tb.ls\t0x474\n000000000000046c\tmov\tw0, #0x0\n0000000000000470\tret\n0000000000000474\tadd\tx10, x0, x9\n0000000000000478\tldrb\tw9, [x10]\n000000000000047c\tldrb\tw10, [x10, #0x1]\n0000000000000480\tsub\tw11, w9, #0x30\n0000000000000484\tsub\tw12, w10, #0x30\n0000000000000488\tcmp\tw11, #0x9\n000000000000048c\tand\tw11, w12, #0xff\n0000000000000490\tmov\tw0, #0x0\n0000000000000494\tccmp\tw11, #0x9, #0x2, ls\n0000000000000498\tb.hi\t0x4c4\n000000000000049c\tmov\tw11, #0xa\n00000000000004a0\tmadd\tw9, w9, w11, w10\n00000000000004a4\tsub\tw9, w9, #0x10\n00000000000004a8\tand\tw9, w9, #0xff\n00000000000004ac\tcmp\tw9, w3, uxtb\n00000000000004b0\tb.lo\t0x4c4\n00000000000004b4\tcmp\tw9, w4, uxtb\n00000000000004b8\tb.hi\t0x4c4\n00000000000004bc\tstr\tx8, [x2]\n00000000000004c0\tmov\tw0, #0x1\n00000000000004c4\tret\n_bench_kernel:\n00000000000004c8\tsub\tsp, sp, #0x130\n00000000000004cc\tstp\tx22, x21, [sp, #0x100]\n00000000000004d0\tstp\tx20, x19, [sp, #0x110]\n00000000000004d4\tstp\tx29, x30, [sp, #0x120]\n00000000000004d8\tadd\tx29, sp, #0x120\n00000000000004dc\tmov\tw8, #0x10000000\n00000000000004e0\tcmp\tx1, x8\n00000000000004e4\tccmp\tx2, #0x0, #0x4, ls\n00000000000004e8\tb.eq\t0xed0\n00000000000004ec\tcbnz\tx0, 0x4f4\n00000000000004f0\tcbnz\tx1, 0xed0\n00000000000004f4\tcmp\tx1, #0x0\n00000000000004f8\tcsinc\tx8, x0, xzr, ne\n00000000000004fc\tmovi.2d\tv0, #0000000000000000\n0000000000000500\tstp\tq0, q0, [sp, #0xb0]\n0000000000000504\tstp\tq0, q0, [sp, #0x90]\n0000000000000508\tstp\tq0, q0, [sp, #0x70]\n000000000000050c\tstp\tq0, q0, [sp, #0x50]\n0000000000000510\tcbz\tx1, 0xe9c\n0000000000000514\tmov\tx9, #0x0\n0000000000000518\tadd\tx12, x8, #0x1\n000000000000051c\tmov\tw10, #0x1\n0000000000000520\tsub\tx11, x10, x1\n0000000000000524\tadd\tx10, x8, #0x2\n0000000000000528\tmov\tw13, #0x2\n000000000000052c\tsub\tx13, x13, x1\n0000000000000530\tmov\tw14, #0x3\n0000000000000534\tsub\tx14, x14, x1\n0000000000000538\tadd\tx15, x8, #0x3\n000000000000053c\tsub\tx16, x1, #0x1\n0000000000000540\tmov\tw3, #0xf\n0000000000000544\tmov\tw4, #0xb\n0000000000000548\tmov\tw17, #0xa\n000000000000054c\tb\t0x570\n0000000000000550\tmov\tx8, x1\n0000000000000554\tstur\tx8, [x29, #-0x48]\n0000000000000558\tldr\tx9, [sp, #0x60]\n000000000000055c\tadd\tx9, x9, #0x1\n0000000000000560\tstr\tx9, [sp, #0x60]\n0000000000000564\tmov\tx9, x8\n0000000000000568\tcmp\tx8, x1\n000000000000056c\tb.hs\t0xe9c\n0000000000000570\tldr\tx8, [sp, #0x50]\n0000000000000574\tadd\tx8, x8, #0x1\n0000000000000578\tstr\tx8, [sp, #0x50]\n000000000000057c\tstp\tx3, x4, [x29, #-0x40]\n0000000000000580\tstur\txzr, [x29, #-0x30]\n0000000000000584\tsturb\twzr, [x29, #-0x21]\n0000000000000588\tldrb\tw8, [x0, x9]\n000000000000058c\tsub\tw8, w8, #0x21\n0000000000000590\tcmp\tw8, #0x5d\n0000000000000594\tb.hi\t0x7b4\n0000000000000598\tmov\tx6, #0x0\n000000000000059c\tadd\tx8, x12, x9\n00000000000005a0\tadd\tx5, x11, x9\n00000000000005a4\tmov\tw19, #0x2\n00000000000005a8\tcmn\tx5, x6\n00000000000005ac\tb.eq\t0x550\n00000000000005b0\tmov\tx7, x19\n00000000000005b4\tldrb\tw19, [x8, x6]\n00000000000005b8\tsub\tw20, w19, #0x21\n00000000000005bc\tadd\tx6, x6, #0x1\n00000000000005c0\tadd\tx19, x7, #0x1\n00000000000005c4\tcmp\tw20, #0x5d\n00000000000005c8\tb.ls\t0x5a8\n00000000000005cc\tadd\tx8, x9, x6\n00000000000005d0\tcbz\tx6, 0x7bc\n00000000000005d4\tcmp\tx8, x1\n00000000000005d8\tb.hs\t0x7bc\n00000000000005dc\tadd\tx5, x0, x9\n00000000000005e0\tldrb\tw5, [x5, x6]\n00000000000005e4\tcmp\tw5, #0x20\n00000000000005e8\tb.ne\t0x7bc\n00000000000005ec\tadd\tx8, x9, x6\n00000000000005f0\tadd\tx8, x8, #0x1\n00000000000005f4\tcmp\tx8, x1\n00000000000005f8\tb.hs\t0x7bc\n00000000000005fc\tadd\tx5, x0, x9\n0000000000000600\tadd\tx5, x5, x6\n0000000000000604\tldrb\tw5, [x5, #0x1]\n0000000000000608\tsub\tw5, w5, #0x21\n000000000000060c\tcmp\tw5, #0x5d\n0000000000000610\tb.hi\t0x808\n0000000000000614\tmov\tx19, #0x0\n0000000000000618\tadd\tx8, x10, x9\n000000000000061c\tadd\tx8, x8, x6\n0000000000000620\tadd\tx5, x13, x9\n0000000000000624\tadd\tx20, x5, x6\n0000000000000628\tcmn\tx20, x19\n000000000000062c\tb.eq\t0x550\n0000000000000630\tmov\tx5, x7\n0000000000000634\tldrb\tw7, [x8, x19]\n0000000000000638\tsub\tw21, w7, #0x21\n000000000000063c\tadd\tx19, x19, #0x1\n0000000000000640\tadd\tx7, x5, #0x1\n0000000000000644\tcmp\tw21, #0x5d\n0000000000000648\tb.ls\t0x628\n000000000000064c\tadd\tx8, x9, x6\n0000000000000650\tadd\tx8, x8, x19\n0000000000000654\tadd\tx8, x8, #0x1\n0000000000000658\tcbz\tx19, 0x7bc\n000000000000065c\tcmp\tx8, x1\n0000000000000660\tb.hs\t0x7bc\n0000000000000664\tadd\tx7, x0, x9\n0000000000000668\tadd\tx7, x7, x6\n000000000000066c\tadd\tx7, x7, x19\n0000000000000670\tldrb\tw7, [x7, #0x1]\n0000000000000674\tcmp\tw7, #0x20\n0000000000000678\tb.ne\t0x7bc\n000000000000067c\tadd\tx8, x9, x6\n0000000000000680\tadd\tx8, x8, x19\n0000000000000684\tadd\tx8, x8, #0x2\n0000000000000688\tcmp\tx8, x1\n000000000000068c\tb.hs\t0x7bc\n0000000000000690\tadd\tx7, x0, x9\n0000000000000694\tadd\tx6, x7, x6\n0000000000000698\tadd\tx6, x6, x19\n000000000000069c\tldrb\tw6, [x6, #0x2]\n00000000000006a0\tsub\tw6, w6, #0x21\n00000000000006a4\tcmp\tw6, #0x5d\n00000000000006a8\tb.hi\t0x808\n00000000000006ac\tmov\tx7, #0x0\n00000000000006b0\tadd\tx6, x9, #0x10\n00000000000006b4\tadd\tx8, x14, x6\n00000000000006b8\tadd\tx19, x15, x9\n00000000000006bc\tadd\tx20, x8, x5\n00000000000006c0\tcmp\tx20, #0x10\n00000000000006c4\tb.eq\t0x550\n00000000000006c8\tldrb\tw20, [x19, x5]\n00000000000006cc\tsub\tw20, w20, #0x21\n00000000000006d0\tadd\tx5, x5, #0x1\n00000000000006d4\tsub\tx7, x7, #0x1\n00000000000006d8\tcmp\tw20, #0x5d\n00000000000006dc\tb.ls\t0x6bc\n00000000000006e0\tadd\tx8, x9, x5\n00000000000006e4\tadd\tx8, x8, #0x2\n00000000000006e8\tstur\tx8, [x29, #-0x48]\n00000000000006ec\tcbz\tx7, 0x7bc\n00000000000006f0\tcmp\tx8, x1\n00000000000006f4\tb.hs\t0x7bc\n00000000000006f8\tadd\tx7, x0, x9\n00000000000006fc\tadd\tx7, x7, x5\n0000000000000700\tldrb\tw7, [x7, #0x2]\n0000000000000704\tcmp\tw7, #0x20\n0000000000000708\tb.ne\t0x7bc\n000000000000070c\tadd\tx8, x6, x5\n0000000000000710\tsub\tx8, x8, #0xd\n0000000000000714\tcmp\tx8, x1\n0000000000000718\tb.hs\t0x7bc\n000000000000071c\tadd\tx7, x0, x9\n0000000000000720\tadd\tx7, x7, x5\n0000000000000724\tldrb\tw7, [x7, #0x3]\n0000000000000728\tcmp\tw7, #0x5b\n000000000000072c\tb.ne\t0x7bc\n0000000000000730\tadd\tx8, x6, x5\n0000000000000734\tsub\tx8, x8, #0xc\n0000000000000738\tadd\tx6, x9, x5\n000000000000073c\tadd\tx19, x6, #0x6\n0000000000000740\tcmp\tx19, x1\n0000000000000744\tb.hi\t0x7bc\n0000000000000748\tadd\tx6, x0, x9\n000000000000074c\tadd\tx7, x6, x5\n0000000000000750\tldrb\tw6, [x7, #0x4]\n0000000000000754\tsub\tw20, w6, #0x30\n0000000000000758\tcmp\tw20, #0x9\n000000000000075c\tb.hi\t0x7bc\n0000000000000760\tldrb\tw21, [x7, #0x5]\n0000000000000764\tsub\tw7, w21, #0x30\n0000000000000768\tand\tw7, w7, #0xff\n000000000000076c\tcmp\tw7, #0x9\n0000000000000770\tb.hi\t0x7bc\n0000000000000774\tmov\tw4, #0x72\n0000000000000778\tmov\tw7, #0x62\n000000000000077c\tmov\tw3, #0x6546\n0000000000000780\tmov\tw20, #0x614a\n0000000000000784\tstp\tx15, x16, [sp, #0x38]\n0000000000000788\tstp\tx12, x14, [sp, #0x28]\n000000000000078c\tstp\tx11, x13, [sp, #0x18]\n0000000000000790\tstp\tx2, x10, [sp, #0x8]\n0000000000000794\tstr\tx0, [sp, #0x48]\n0000000000000798\tmadd\tw10, w6, w17, w21\n000000000000079c\tsub\tw10, w10, #0x30\n00000000000007a0\tand\tw10, w10, #0xff\n00000000000007a4\tcmp\tw10, #0xe1\n00000000000007a8\tb.hs\t0x810\n00000000000007ac\tldr\tx2, [sp, #0x8]\n00000000000007b0\tb\t0xd48\n00000000000007b4\tstur\tx9, [x29, #-0x48]\n00000000000007b8\tmov\tx8, x9\n00000000000007bc\tcbz\tx0, 0x7f8\n00000000000007c0\tcmp\tx8, x1\n00000000000007c4\tb.hs\t0x7f8\n00000000000007c8\tldrb\tw5, [x0, x8]\n00000000000007cc\tmov\tx9, x8\n00000000000007d0\tcmp\tw5, #0xa\n00000000000007d4\tb.eq\t0x800\n00000000000007d8\tcmp\tx16, x9\n00000000000007dc\tb.eq\t0x550\n00000000000007e0\tadd\tx8, x9, #0x1\n00000000000007e4\tldrb\tw5, [x12, x9]\n00000000000007e8\tmov\tx9, x8\n00000000000007ec\tcmp\tw5, #0xa\n00000000000007f0\tb.ne\t0x7d8\n00000000000007f4\tb\t0x800\n00000000000007f8\tcmp\tx8, x1\n00000000000007fc\tb.hs\t0x554\n0000000000000800\tadd\tx8, x8, #0x1\n0000000000000804\tb\t0x554\n0000000000000808\tstur\tx8, [x29, #-0x48]\n000000000000080c\tb\t0x7bc\n0000000000000810\tstr\tx1, [sp]\n0000000000000814\tcmp\tx19, x1\n0000000000000818\tb.hs\t0xd40\n000000000000081c\tldr\tx8, [sp, #0x48]\n0000000000000820\tadd\tx8, x8, x9\n0000000000000824\tadd\tx8, x8, x5\n0000000000000828\tldrb\tw8, [x8, #0x6]\n000000000000082c\tcmp\tw8, #0x2f\n0000000000000830\tb.ne\t0xd40\n0000000000000834\tadd\tx10, x9, x5\n0000000000000838\tadd\tx8, x10, #0x7\n000000000000083c\tadd\tx10, x10, #0xa\n0000000000000840\tldr\tx11, [sp]\n0000000000000844\tcmp\tx10, x11\n0000000000000848\tb.hi\t0xd44\n000000000000084c\tldr\tx11, [sp, #0x48]\n0000000000000850\tadd\tx11, x11, x9\n0000000000000854\tadd\tx11, x11, x5\n0000000000000858\tldurh\tw12, [x11, #0x7]\n000000000000085c\tldrb\tw13, [x11, #0x9]\n0000000000000860\tcmp\tw12, w20\n0000000000000864\tmov\tw12, #0x6e\n0000000000000868\tccmp\tw13, w12, #0x0, eq\n000000000000086c\tb.eq\t0x994\n0000000000000870\tldurh\tw12, [x11, #0x7]\n0000000000000874\tldrb\tw13, [x11, #0x9]\n0000000000000878\tcmp\tw12, w3\n000000000000087c\tccmp\tw13, w7, #0x0, eq\n0000000000000880\tb.eq\t0x994\n0000000000000884\tldurh\tw13, [x11, #0x7]\n0000000000000888\tldrb\tw14, [x11, #0x9]\n000000000000088c\tmov\tw12, #0x614d\n0000000000000890\tcmp\tw13, w12\n0000000000000894\tccmp\tw14, w4, #0x0, eq\n0000000000000898\tb.eq\t0x994\n000000000000089c\tldurh\tw13, [x11, #0x7]\n00000000000008a0\tldrb\tw14, [x11, #0x9]\n00000000000008a4\tmov\tw12, #0x7041\n00000000000008a8\tcmp\tw13, w12\n00000000000008ac\tccmp\tw14, w4, #0x0, eq\n00000000000008b0\tb.eq\t0x994\n00000000000008b4\tldurh\tw13, [x11, #0x7]\n00000000000008b8\tldrb\tw14, [x11, #0x9]\n00000000000008bc\tmov\tw12, #0x614d\n00000000000008c0\tcmp\tw13, w12\n00000000000008c4\tmov\tw12, #0x79\n00000000000008c8\tccmp\tw14, w12, #0x0, eq\n00000000000008cc\tb.eq\t0x994\n00000000000008d0\tldurh\tw13, [x11, #0x7]\n00000000000008d4\tldrb\tw14, [x11, #0x9]\n00000000000008d8\tmov\tw12, #0x754a\n00000000000008dc\tcmp\tw13, w12\n00000000000008e0\tmov\tw12, #0x6e\n00000000000008e4\tccmp\tw14, w12, #0x0, eq\n00000000000008e8\tb.eq\t0x994\n00000000000008ec\tldurh\tw13, [x11, #0x7]\n00000000000008f0\tldrb\tw14, [x11, #0x9]\n00000000000008f4\tmov\tw12, #0x754a\n00000000000008f8\tcmp\tw13, w12\n00000000000008fc\tmov\tw12, #0x6c\n0000000000000900\tccmp\tw14, w12, #0x0, eq\n0000000000000904\tb.eq\t0x994\n0000000000000908\tldurh\tw13, [x11, #0x7]\n000000000000090c\tldrb\tw14, [x11, #0x9]\n0000000000000910\tmov\tw12, #0x7541\n0000000000000914\tcmp\tw13, w12\n0000000000000918\tmov\tw12, #0x67\n000000000000091c\tccmp\tw14, w12, #0x0, eq\n0000000000000920\tb.eq\t0x994\n0000000000000924\tldurh\tw13, [x11, #0x7]\n0000000000000928\tldrb\tw14, [x11, #0x9]\n000000000000092c\tmov\tw12, #0x6553\n0000000000000930\tcmp\tw13, w12\n0000000000000934\tmov\tw12, #0x70\n0000000000000938\tccmp\tw14, w12, #0x0, eq\n000000000000093c\tb.eq\t0x994\n0000000000000940\tldurh\tw13, [x11, #0x7]\n0000000000000944\tldrb\tw14, [x11, #0x9]\n0000000000000948\tmov\tw12, #0x634f\n000000000000094c\tcmp\tw13, w12\n0000000000000950\tmov\tw12, #0x74\n0000000000000954\tccmp\tw14, w12, #0x0, eq\n0000000000000958\tb.eq\t0x994\n000000000000095c\tldurh\tw13, [x11, #0x7]\n0000000000000960\tldrb\tw14, [x11, #0x9]\n0000000000000964\tmov\tw12, #0x6f4e\n0000000000000968\tcmp\tw13, w12\n000000000000096c\tmov\tw12, #0x76\n0000000000000970\tccmp\tw14, w12, #0x0, eq\n0000000000000974\tb.eq\t0x994\n0000000000000978\tldurh\tw12, [x11, #0x7]\n000000000000097c\tldrb\tw13, [x11, #0x9]\n0000000000000980\tmov\tw11, #0x6544\n0000000000000984\tcmp\tw12, w11\n0000000000000988\tmov\tw11, #0x63\n000000000000098c\tccmp\tw13, w11, #0x0, eq\n0000000000000990\tb.ne\t0xd44\n0000000000000994\tldr\tx8, [sp]\n0000000000000998\tcmp\tx10, x8\n000000000000099c\tb.hs\t0xd68\n00000000000009a0\tldr\tx8, [sp, #0x48]\n00000000000009a4\tadd\tx8, x8, x9\n00000000000009a8\tadd\tx8, x8, x5\n00000000000009ac\tldrb\tw8, [x8, #0xa]\n00000000000009b0\tcmp\tw8, #0x2f\n00000000000009b4\tb.ne\t0xd68\n00000000000009b8\tadd\tx10, x9, x5\n00000000000009bc\tadd\tx8, x10, #0xb\n00000000000009c0\tadd\tx10, x10, #0xf\n00000000000009c4\tldr\tx11, [sp]\n00000000000009c8\tcmp\tx10, x11\n00000000000009cc\tb.hi\t0xd44\n00000000000009d0\tldr\tx11, [sp, #0x48]\n00000000000009d4\tadd\tx11, x11, x9\n00000000000009d8\tadd\tx11, x11, x5\n00000000000009dc\tldrb\tw12, [x11, #0xb]\n00000000000009e0\tsub\tw12, w12, #0x3a\n00000000000009e4\tcmn\tw12, #0xa\n00000000000009e8\tb.lo\t0xd44\n00000000000009ec\tldrb\tw11, [x11, #0xc]\n00000000000009f0\tsub\tw11, w11, #0x3a\n00000000000009f4\tcmn\tw11, #0xa\n00000000000009f8\tb.lo\t0xd44\n00000000000009fc\tldr\tx11, [sp, #0x48]\n0000000000000a00\tadd\tx11, x11, x9\n0000000000000a04\tadd\tx11, x11, x5\n0000000000000a08\tldrb\tw12, [x11, #0xd]\n0000000000000a0c\tsub\tw12, w12, #0x3a\n0000000000000a10\tcmn\tw12, #0xa\n0000000000000a14\tb.lo\t0xd44\n0000000000000a18\tldrb\tw11, [x11, #0xe]\n0000000000000a1c\tsub\tw11, w11, #0x3a\n0000000000000a20\tcmn\tw11, #0xa\n0000000000000a24\tb.lo\t0xd44\n0000000000000a28\tldr\tx8, [sp]\n0000000000000a2c\tcmp\tx10, x8\n0000000000000a30\tb.hs\t0xd68\n0000000000000a34\tldr\tx8, [sp, #0x48]\n0000000000000a38\tadd\tx8, x8, x9\n0000000000000a3c\tadd\tx8, x8, x5\n0000000000000a40\tldrb\tw8, [x8, #0xf]\n0000000000000a44\tcmp\tw8, #0x3a\n0000000000000a48\tb.ne\t0xd68\n0000000000000a4c\tadd\tx8, x9, x5\n0000000000000a50\tadd\tx8, x8, #0x10\n0000000000000a54\tstur\tx8, [x29, #-0x48]\n0000000000000a58\tsub\tx2, x29, #0x48\n0000000000000a5c\tldr\tx0, [sp, #0x48]\n0000000000000a60\tldr\tx1, [sp]\n0000000000000a64\tmov\tw3, #0x0\n0000000000000a68\tmov\tw4, #0x17\n0000000000000a6c\tbl\t0xa6c\n0000000000000a70\tldur\tx8, [x29, #-0x48]\n0000000000000a74\tcbz\tw0, 0xd44\n0000000000000a78\tldr\tx9, [sp]\n0000000000000a7c\tcmp\tx8, x9\n0000000000000a80\tb.hs\t0xd44\n0000000000000a84\tldp\tx16, x0, [sp, #0x40]\n0000000000000a88\tldrb\tw9, [x0, x8]\n0000000000000a8c\tcmp\tw9, #0x3a\n0000000000000a90\tldp\tx1, x2, [sp]\n0000000000000a94\tldp\tx13, x12, [sp, #0x20]\n0000000000000a98\tldp\tx10, x11, [sp, #0x10]\n0000000000000a9c\tldp\tx14, x15, [sp, #0x30]\n0000000000000aa0\tmov\tw3, #0xf\n0000000000000aa4\tmov\tw4, #0xb\n0000000000000aa8\tmov\tw17, #0xa\n0000000000000aac\tb.ne\t0x7bc\n0000000000000ab0\tadd\tx8, x8, #0x1\n0000000000000ab4\tstur\tx8, [x29, #-0x48]\n0000000000000ab8\tsub\tx2, x29, #0x48\n0000000000000abc\tmov\tw3, #0x0\n0000000000000ac0\tmov\tw4, #0x3b\n0000000000000ac4\tbl\t0xac4\n0000000000000ac8\tldur\tx8, [x29, #-0x48]\n0000000000000acc\tcbz\tw0, 0xd44\n0000000000000ad0\tldr\tx9, [sp]\n0000000000000ad4\tcmp\tx8, x9\n0000000000000ad8\tb.hs\t0xd44\n0000000000000adc\tldp\tx16, x0, [sp, #0x40]\n0000000000000ae0\tldrb\tw9, [x0, x8]\n0000000000000ae4\tcmp\tw9, #0x3a\n0000000000000ae8\tldp\tx1, x2, [sp]\n0000000000000aec\tldp\tx13, x12, [sp, #0x20]\n0000000000000af0\tldp\tx10, x11, [sp, #0x10]\n0000000000000af4\tldp\tx14, x15, [sp, #0x30]\n0000000000000af8\tmov\tw3, #0xf\n0000000000000afc\tmov\tw4, #0xb\n0000000000000b00\tmov\tw17, #0xa\n0000000000000b04\tb.ne\t0x7bc\n0000000000000b08\tadd\tx8, x8, #0x1\n0000000000000b0c\tstur\tx8, [x29, #-0x48]\n0000000000000b10\tsub\tx2, x29, #0x48\n0000000000000b14\tmov\tw3, #0x0\n0000000000000b18\tmov\tw4, #0x3c\n0000000000000b1c\tbl\t0xb1c\n0000000000000b20\tldur\tx9, [x29, #-0x48]\n0000000000000b24\tcbz\tw0, 0xd70\n0000000000000b28\tldr\tx8, [sp]\n0000000000000b2c\tcmp\tx9, x8\n0000000000000b30\tb.hs\t0xd70\n0000000000000b34\tldp\tx16, x0, [sp, #0x40]\n0000000000000b38\tldrb\tw10, [x0, x9]\n0000000000000b3c\tmov\tx8, x9\n0000000000000b40\tcmp\tw10, #0x20\n0000000000000b44\tldp\tx1, x2, [sp]\n0000000000000b48\tldp\tx13, x12, [sp, #0x20]\n0000000000000b4c\tldp\tx10, x11, [sp, #0x10]\n0000000000000b50\tldp\tx14, x15, [sp, #0x30]\n0000000000000b54\tmov\tw3, #0xf\n0000000000000b58\tmov\tw4, #0xb\n0000000000000b5c\tmov\tw17, #0xa\n0000000000000b60\tb.ne\t0x7bc\n0000000000000b64\tadd\tx8, x9, #0x1\n0000000000000b68\tcmp\tx8, x1\n0000000000000b6c\tb.hs\t0xd78\n0000000000000b70\tldp\tx16, x0, [sp, #0x40]\n0000000000000b74\tldrb\tw5, [x0, x8]\n0000000000000b78\tcmp\tw5, #0x2d\n0000000000000b7c\tldp\tx1, x2, [sp]\n0000000000000b80\tldp\tx13, x12, [sp, #0x20]\n0000000000000b84\tldp\tx10, x11, [sp, #0x10]\n0000000000000b88\tldp\tx14, x15, [sp, #0x30]\n0000000000000b8c\tmov\tw3, #0xf\n0000000000000b90\tmov\tw4, #0xb\n0000000000000b94\tb.eq\t0xba0\n0000000000000b98\tcmp\tw5, #0x2b\n0000000000000b9c\tb.ne\t0x7bc\n0000000000000ba0\tadd\tx8, x9, #0x2\n0000000000000ba4\tstur\tx8, [x29, #-0x48]\n0000000000000ba8\tsub\tx2, x29, #0x48\n0000000000000bac\tmov\tw3, #0x0\n0000000000000bb0\tmov\tw4, #0x17\n0000000000000bb4\tbl\t0xbb4\n0000000000000bb8\ttbz\tw0, #0x0, 0xd98\n0000000000000bbc\tsub\tx2, x29, #0x48\n0000000000000bc0\tldr\tx0, [sp, #0x48]\n0000000000000bc4\tldr\tx1, [sp]\n0000000000000bc8\tmov\tw3, #0x0\n0000000000000bcc\tmov\tw4, #0x3b\n0000000000000bd0\tbl\t0xbd0\n0000000000000bd4\tldur\tx9, [x29, #-0x48]\n0000000000000bd8\tcbz\tw0, 0xd70\n0000000000000bdc\tldr\tx8, [sp]\n0000000000000be0\tcmp\tx9, x8\n0000000000000be4\tb.hs\t0xd70\n0000000000000be8\tldp\tx16, x0, [sp, #0x40]\n0000000000000bec\tldrb\tw10, [x0, x9]\n0000000000000bf0\tmov\tx8, x9\n0000000000000bf4\tcmp\tw10, #0x5d\n0000000000000bf8\tldp\tx1, x2, [sp]\n0000000000000bfc\tldp\tx13, x12, [sp, #0x20]\n0000000000000c00\tldp\tx10, x11, [sp, #0x10]\n0000000000000c04\tldp\tx14, x15, [sp, #0x30]\n0000000000000c08\tmov\tw3, #0xf\n0000000000000c0c\tmov\tw4, #0xb\n0000000000000c10\tmov\tw17, #0xa\n0000000000000c14\tb.ne\t0x7bc\n0000000000000c18\tadd\tx8, x9, #0x1\n0000000000000c1c\tcmp\tx8, x1\n0000000000000c20\tb.hs\t0xd78\n0000000000000c24\tldp\tx16, x0, [sp, #0x40]\n0000000000000c28\tldrb\tw10, [x0, x8]\n0000000000000c2c\tcmp\tw10, #0x20\n0000000000000c30\tldp\tx1, x2, [sp]\n0000000000000c34\tldp\tx13, x12, [sp, #0x20]\n0000000000000c38\tldp\tx10, x11, [sp, #0x10]\n0000000000000c3c\tldp\tx14, x15, [sp, #0x30]\n0000000000000c40\tmov\tw3, #0xf\n0000000000000c44\tmov\tw4, #0xb\n0000000000000c48\tb.ne\t0x7bc\n0000000000000c4c\tadd\tx8, x9, #0x2\n0000000000000c50\tstur\tx8, [x29, #-0x48]\n0000000000000c54\tsub\tx2, x29, #0x48\n0000000000000c58\tsub\tx3, x29, #0x40\n0000000000000c5c\tbl\t0xc5c\n0000000000000c60\tldur\tx8, [x29, #-0x48]\n0000000000000c64\tcbz\tw0, 0xd44\n0000000000000c68\tldr\tx9, [sp]\n0000000000000c6c\tcmp\tx8, x9\n0000000000000c70\tb.hs\t0xd44\n0000000000000c74\tldp\tx16, x0, [sp, #0x40]\n0000000000000c78\tldrb\tw9, [x0, x8]\n0000000000000c7c\tcmp\tw9, #0x20\n0000000000000c80\tldp\tx1, x2, [sp]\n0000000000000c84\tldp\tx13, x12, [sp, #0x20]\n0000000000000c88\tldp\tx10, x11, [sp, #0x10]\n0000000000000c8c\tldp\tx14, x15, [sp, #0x30]\n0000000000000c90\tmov\tw3, #0xf\n0000000000000c94\tmov\tw4, #0xb\n0000000000000c98\tmov\tw17, #0xa\n0000000000000c9c\tb.ne\t0x7bc\n0000000000000ca0\tadd\tx8, x8, #0x1\n0000000000000ca4\tstur\tx8, [x29, #-0x48]\n0000000000000ca8\tsub\tx2, x29, #0x48\n0000000000000cac\tsub\tx3, x29, #0x38\n0000000000000cb0\tbl\t0xcb0\n0000000000000cb4\tldur\tx8, [x29, #-0x48]\n0000000000000cb8\tcbz\tw0, 0xd44\n0000000000000cbc\tldr\tx9, [sp]\n0000000000000cc0\tcmp\tx8, x9\n0000000000000cc4\tb.hs\t0xd44\n0000000000000cc8\tldp\tx16, x0, [sp, #0x40]\n0000000000000ccc\tldrb\tw9, [x0, x8]\n0000000000000cd0\tcmp\tw9, #0x20\n0000000000000cd4\tldp\tx1, x2, [sp]\n0000000000000cd8\tldp\tx13, x12, [sp, #0x20]\n0000000000000cdc\tldp\tx10, x11, [sp, #0x10]\n0000000000000ce0\tldp\tx14, x15, [sp, #0x30]\n0000000000000ce4\tmov\tw3, #0xf\n0000000000000ce8\tmov\tw4, #0xb\n0000000000000cec\tmov\tw17, #0xa\n0000000000000cf0\tb.ne\t0x7bc\n0000000000000cf4\tadd\tx8, x8, #0x1\n0000000000000cf8\tstur\tx8, [x29, #-0x48]\n0000000000000cfc\tsub\tx2, x29, #0x48\n0000000000000d00\tsub\tx3, x29, #0x30\n0000000000000d04\tsub\tx4, x29, #0x21\n0000000000000d08\tbl\t0xd08\n0000000000000d0c\tldur\tx8, [x29, #-0x48]\n0000000000000d10\ttbz\tw0, #0x0, 0xd44\n0000000000000d14\tldr\tx10, [sp]\n0000000000000d18\tmov\tx9, x10\n0000000000000d1c\tcmp\tx8, x10\n0000000000000d20\tb.eq\t0xde8\n0000000000000d24\tb.hs\t0xda0\n0000000000000d28\tldr\tx9, [sp, #0x48]\n0000000000000d2c\tldrb\tw9, [x9, x8]\n0000000000000d30\tcmp\tw9, #0xa\n0000000000000d34\tb.ne\t0xda0\n0000000000000d38\tadd\tx9, x8, #0x1\n0000000000000d3c\tb\t0xde4\n0000000000000d40\tmov\tx8, x19\n0000000000000d44\tldp\tx1, x2, [sp]\n0000000000000d48\tldp\tx16, x0, [sp, #0x40]\n0000000000000d4c\tldp\tx13, x12, [sp, #0x20]\n0000000000000d50\tldp\tx10, x11, [sp, #0x10]\n0000000000000d54\tldp\tx14, x15, [sp, #0x30]\n0000000000000d58\tmov\tw3, #0xf\n0000000000000d5c\tmov\tw4, #0xb\n0000000000000d60\tmov\tw17, #0xa\n0000000000000d64\tb\t0x7bc\n0000000000000d68\tmov\tx8, x10\n0000000000000d6c\tb\t0xd44\n0000000000000d70\tmov\tx8, x9\n0000000000000d74\tb\t0xd44\n0000000000000d78\tldp\tx1, x2, [sp]\n0000000000000d7c\tldp\tx16, x0, [sp, #0x40]\n0000000000000d80\tldp\tx13, x12, [sp, #0x20]\n0000000000000d84\tldp\tx10, x11, [sp, #0x10]\n0000000000000d88\tldp\tx14, x15, [sp, #0x30]\n0000000000000d8c\tmov\tw3, #0xf\n0000000000000d90\tmov\tw4, #0xb\n0000000000000d94\tb\t0x7bc\n0000000000000d98\tldur\tx8, [x29, #-0x48]\n0000000000000d9c\tb\t0xd44\n0000000000000da0\tcmn\tx8, #0x3\n0000000000000da4\tb.hi\t0xd44\n0000000000000da8\tadd\tx9, x8, #0x2\n0000000000000dac\tldr\tx10, [sp]\n0000000000000db0\tcmp\tx9, x10\n0000000000000db4\tb.hi\t0xd44\n0000000000000db8\tldp\tx16, x0, [sp, #0x40]\n0000000000000dbc\tldrh\tw10, [x0, x8]\n0000000000000dc0\tcmp\tw10, #0xa0d\n0000000000000dc4\tldp\tx1, x2, [sp]\n0000000000000dc8\tldp\tx13, x12, [sp, #0x20]\n0000000000000dcc\tldp\tx10, x11, [sp, #0x10]\n0000000000000dd0\tldp\tx14, x15, [sp, #0x30]\n0000000000000dd4\tmov\tw3, #0xf\n0000000000000dd8\tmov\tw4, #0xb\n0000000000000ddc\tmov\tw17, #0xa\n0000000000000de0\tb.ne\t0x7bc\n0000000000000de4\tstur\tx9, [x29, #-0x48]\n0000000000000de8\tldr\tx8, [sp, #0x58]\n0000000000000dec\tadd\tx8, x8, #0x1\n0000000000000df0\tstr\tx8, [sp, #0x58]\n0000000000000df4\tldur\tx8, [x29, #-0x40]\n0000000000000df8\tcmp\tx8, #0xf\n0000000000000dfc\tb.ls\t0xe24\n0000000000000e00\tldur\tx8, [x29, #-0x38]\n0000000000000e04\tcmp\tx8, #0xf\n0000000000000e08\tb.ls\t0xe40\n0000000000000e0c\tldurb\tw8, [x29, #-0x21]\n0000000000000e10\ttbz\tw8, #0x0, 0xe58\n0000000000000e14\tldr\tx8, [sp, #0x78]\n0000000000000e18\tadd\tx8, x8, #0x1\n0000000000000e1c\tstr\tx8, [sp, #0x78]\n0000000000000e20\tb\t0xe74\n0000000000000e24\tadd\tx10, sp, #0x50\n0000000000000e28\tldr\tx11, [x10, x8, lsl #3]\n0000000000000e2c\tadd\tx11, x11, #0x1\n0000000000000e30\tstr\tx11, [x10, x8, lsl #3]\n0000000000000e34\tldur\tx8, [x29, #-0x38]\n0000000000000e38\tcmp\tx8, #0xf\n0000000000000e3c\tb.hi\t0xe0c\n0000000000000e40\tadd\tx10, sp, #0x50\n0000000000000e44\tldr\tx11, [x10, x8, lsl #3]\n0000000000000e48\tadd\tx11, x11, #0x1\n0000000000000e4c\tstr\tx11, [x10, x8, lsl #3]\n0000000000000e50\tldurb\tw8, [x29, #-0x21]\n0000000000000e54\ttbnz\tw8, #0x0, 0xe14\n0000000000000e58\tldr\tx8, [sp, #0x68]\n0000000000000e5c\tldur\tx10, [x29, #-0x30]\n0000000000000e60\tadds\tx8, x10, x8\n0000000000000e64\tstr\tx8, [sp, #0x68]\n0000000000000e68\tb.lo\t0xe74\n0000000000000e6c\tmov\tw8, #0x1\n0000000000000e70\tstr\tx8, [sp, #0x70]\n0000000000000e74\tldp\tx1, x2, [sp]\n0000000000000e78\tldp\tx16, x0, [sp, #0x40]\n0000000000000e7c\tldp\tx13, x12, [sp, #0x20]\n0000000000000e80\tldp\tx10, x11, [sp, #0x10]\n0000000000000e84\tldp\tx14, x15, [sp, #0x30]\n0000000000000e88\tmov\tw3, #0xf\n0000000000000e8c\tmov\tw4, #0xb\n0000000000000e90\tmov\tw17, #0xa\n0000000000000e94\tcmp\tx9, x1\n0000000000000e98\tb.lo\t0x570\n0000000000000e9c\tldp\tq0, q1, [sp, #0x90]\n0000000000000ea0\tstp\tq0, q1, [x2, #0x40]\n0000000000000ea4\tldp\tq0, q1, [sp, #0xb0]\n0000000000000ea8\tstp\tq0, q1, [x2, #0x60]\n0000000000000eac\tldp\tq0, q1, [sp, #0x50]\n0000000000000eb0\tstp\tq0, q1, [x2]\n0000000000000eb4\tldp\tq0, q1, [sp, #0x70]\n0000000000000eb8\tstp\tq0, q1, [x2, #0x20]\n0000000000000ebc\tldp\tx29, x30, [sp, #0x120]\n0000000000000ec0\tldp\tx20, x19, [sp, #0x110]\n0000000000000ec4\tldp\tx22, x21, [sp, #0x100]\n0000000000000ec8\tadd\tsp, sp, #0x130\n0000000000000ecc\tret\n0000000000000ed0\tbl\t0xed0\n"
+      },
+      "label": "Rust CLF",
+      "median_input_bytes_per_second": 985942061.8629521,
+      "memory_ns_per_call": {
+        "mad": 2550501.0,
+        "max": 216694125.0,
+        "median": 208168792.0,
+        "min": 204032291.0,
+        "p05": 204786708.5,
+        "p95": 215542458.0
+      },
+      "memory_process_elapsed_ns": {
+        "mad": 5047917,
+        "max": 444136167,
+        "median": 434330042,
+        "min": 422786375,
+        "p05": 426152458.0,
+        "p95": 443743291.5
+      },
+      "peak_rss_bytes": {
+        "samples": [
+          207011840,
+          207011840,
+          207011840,
+          207028224,
+          207011840
+        ],
+        "summary": {
+          "mad": 0,
+          "max": 207028224,
+          "median": 207011840,
+          "min": 207011840,
+          "p05": 207011840.0,
+          "p95": 207024947.2
+        }
+      },
+      "reps_per_memory_trial": 1,
+      "speedup_vs_c": 0.9651558769673795
+    }
+  },
+  "warning": "One historical CLF trace on one host. Input bytes per second is parser throughput, not measured memory bandwidth or evidence of general language superiority.",
+  "workload": {
+    "file_cache_condition": "integrity and oracle passes warm the filesystem cache; this is not a cold-cache measurement",
+    "file_checksum": 18231318472553737859,
+    "file_kernel_timed_scope": "one kernel call, summary validation, checksum mixing, and loop control; open, fstat, and mmap are outside the internal timer",
+    "file_process_timed_scope": "fresh process launch, open, fstat, mmap, one kernel call, JSON output, unmap, and exit",
+    "file_trials": 31,
+    "max_input_bytes": 268435456,
+    "memory_cache_condition": "page sampling and one full untimed warmup precede every timed process",
+    "memory_checksum": 18231318472553737859,
+    "memory_kernel_timed_scope": "kernel calls, summary validation, checksum mixing, and loop control; mapping, prefault, and warmup are outside the internal timer",
+    "memory_process_timed_scope": "fresh process launch, open, fstat, mmap, prefault, warmup, timed calls, JSON output, unmap, and exit",
+    "memory_trials": 31,
+    "oracle_elapsed_ns": 11610895375,
+    "order_seed": 203366438,
+    "output_slots": 16,
+    "profile": "clf_summary/0",
+    "summary": [
+      1891715,
+      1891674,
+      41,
+      38695973491,
+      0,
+      19686,
+      0,
+      1701534,
+      179200,
+      10864,
+      76,
+      0,
+      1887609,
+      3952,
+      111,
+      2
+    ],
+    "target_memory_trial_ms": 200.0
+  }
+}

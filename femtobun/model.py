@@ -8,14 +8,28 @@ from typing import Any, Dict, Iterable, List, Mapping, Sequence, Tuple, Union
 
 SCHEMA_V0 = "femtobun.ir/0"
 SCHEMA_V1 = "femtobun.ir/1"
+SCHEMA_V2 = "femtobun.ir/2"
 SCHEMA = SCHEMA_V0
-SCHEMAS = {SCHEMA_V0, SCHEMA_V1}
+SCHEMAS = {SCHEMA_V0, SCHEMA_V1, SCHEMA_V2}
 PATCH_SCHEMA = "femtobun.patch/0"
 MAX_U32_ID = (1 << 32) - 1
 MAX_RANGE_END = 1 << 32
 MAX_BUFFER_ITEMS = 1 << 24
+MAX_BYTE_BUFFER_BYTES = 1 << 29
 MAX_NODES = 5
-OPS = {"range", "elements", "parity", "square", "filter", "sum"}
+CLF_NODE_COUNT = 2
+OPS = {
+    "range",
+    "elements",
+    "parity",
+    "square",
+    "filter",
+    "sum",
+    "clf_parse",
+    "clf_reduce",
+}
+CLF_OPS = {"clf_parse", "clf_reduce"}
+LEGACY_OPS = OPS - CLF_OPS
 
 
 class FbuError(ValueError):
@@ -122,7 +136,37 @@ class BufferInput:
         }
 
 
-ProgramInput = Union[ScalarInput, BufferInput]
+@dataclass(frozen=True)
+class ByteBufferInput:
+    id: int
+    name: str
+    maximum_bytes: int
+
+    @classmethod
+    def from_dict(cls, raw: Mapping[str, Any]) -> "ByteBufferInput":
+        if raw.get("kind") != "buffer" or raw.get("type") != "u8":
+            raise FbuError("E_INPUT_TYPE", "v2 accepts one u8 buffer input")
+        input_id = _require_id(raw.get("id"), "input.id")
+        name = _require_short_utf8(raw.get("name"), "input.name", "E_INPUT_NAME")
+        maximum_bytes = _require_int(raw.get("max_bytes"), "input.max_bytes")
+        if not 0 <= maximum_bytes <= MAX_BYTE_BUFFER_BYTES:
+            raise FbuError(
+                "E_INPUT_BOUND",
+                f"v2 requires 0 <= max_bytes <= {MAX_BYTE_BUFFER_BYTES}",
+            )
+        return cls(input_id, name, maximum_bytes)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "id": self.id,
+            "name": self.name,
+            "kind": "buffer",
+            "type": "u8",
+            "max_bytes": self.maximum_bytes,
+        }
+
+
+ProgramInput = Union[ScalarInput, BufferInput, ByteBufferInput]
 
 
 @dataclass(frozen=True)
@@ -133,10 +177,12 @@ class Node:
     attrs: Mapping[str, Any]
 
     @classmethod
-    def from_dict(cls, raw: Mapping[str, Any]) -> "Node":
+    def from_dict(
+        cls, raw: Mapping[str, Any], *, allowed_ops: set[str] = OPS
+    ) -> "Node":
         node_id = _require_id(raw.get("id"), "node.id")
         op = raw.get("op")
-        if not isinstance(op, str) or op not in OPS:
+        if not isinstance(op, str) or op not in allowed_ops:
             raise FbuError("E_OPCODE", f"unsupported opcode {op!r}", node_id=node_id)
         args_raw = raw.get("args", [])
         if not isinstance(args_raw, list):
@@ -191,17 +237,35 @@ class Program:
         program_input: ProgramInput
         if schema == SCHEMA_V0:
             program_input = ScalarInput.from_dict(inputs[0])
-        else:
+        elif schema == SCHEMA_V1:
             program_input = BufferInput.from_dict(inputs[0])
+        else:
+            program_input = ByteBufferInput.from_dict(inputs[0])
 
         nodes_raw = raw.get("nodes")
         if not isinstance(nodes_raw, list) or not nodes_raw:
             raise FbuError("E_NODE_COUNT", "nodes must be a nonempty list")
-        if len(nodes_raw) != MAX_NODES:
-            raise FbuError("E_NODE_COUNT", f"Femtobun requires exactly {MAX_NODES} nodes")
+        expected_node_count = CLF_NODE_COUNT if schema == SCHEMA_V2 else MAX_NODES
+        if len(nodes_raw) != expected_node_count:
+            message = (
+                f"v2 requires exactly {CLF_NODE_COUNT} nodes"
+                if schema == SCHEMA_V2
+                else f"Femtobun requires exactly {MAX_NODES} nodes"
+            )
+            raise FbuError(
+                "E_NODE_COUNT",
+                message,
+            )
         nodes = tuple(
             sorted(
-                (Node.from_dict(item) for item in nodes_raw if isinstance(item, dict)),
+                (
+                    Node.from_dict(
+                        item,
+                        allowed_ops=CLF_OPS if schema == SCHEMA_V2 else LEGACY_OPS,
+                    )
+                    for item in nodes_raw
+                    if isinstance(item, dict)
+                ),
                 key=lambda node: node.id,
             )
         )
@@ -274,7 +338,7 @@ class Program:
                     "E_INPUT_BOUND",
                     f"v0 requires min=0 and 0 <= max <= {MAX_RANGE_END}",
                 )
-        else:
+        elif self.schema == SCHEMA_V1:
             if not isinstance(self.input, BufferInput):
                 raise FbuError("E_INPUT_TYPE", "v1 accepts one u64 buffer input")
             if (
@@ -286,14 +350,39 @@ class Program:
                     "E_INPUT_BOUND",
                     f"v1 requires 0 <= max_items <= {MAX_BUFFER_ITEMS}",
                 )
-        if len(self.nodes) != MAX_NODES:
-            raise FbuError("E_NODE_COUNT", f"Femtobun requires exactly {MAX_NODES} nodes")
+        else:
+            if not isinstance(self.input, ByteBufferInput):
+                raise FbuError("E_INPUT_TYPE", "v2 accepts one u8 buffer input")
+            if (
+                isinstance(self.input.maximum_bytes, bool)
+                or not isinstance(self.input.maximum_bytes, int)
+                or not 0 <= self.input.maximum_bytes <= MAX_BYTE_BUFFER_BYTES
+            ):
+                raise FbuError(
+                    "E_INPUT_BOUND",
+                    f"v2 requires 0 <= max_bytes <= {MAX_BYTE_BUFFER_BYTES}",
+                )
+        expected_node_count = CLF_NODE_COUNT if self.schema == SCHEMA_V2 else MAX_NODES
+        if len(self.nodes) != expected_node_count:
+            message = (
+                f"v2 requires exactly {CLF_NODE_COUNT} nodes"
+                if self.schema == SCHEMA_V2
+                else f"Femtobun requires exactly {MAX_NODES} nodes"
+            )
+            raise FbuError(
+                "E_NODE_COUNT",
+                message,
+            )
         if [node.id for node in self.nodes] != sorted(node.id for node in self.nodes):
             raise FbuError("E_NODE_ORDER", "program nodes must have increasing IDs")
         _require_id(self.output, "output")
         for node in self.nodes:
             _require_id(node.id, "node.id")
             if not isinstance(node.op, str) or node.op not in OPS:
+                raise FbuError("E_OPCODE", f"unsupported opcode {node.op!r}", node_id=node.id)
+            if self.schema != SCHEMA_V2 and node.op in CLF_OPS:
+                raise FbuError("E_OPCODE", f"unsupported opcode {node.op!r}", node_id=node.id)
+            if self.schema == SCHEMA_V2 and node.op not in CLF_OPS:
                 raise FbuError("E_OPCODE", f"unsupported opcode {node.op!r}", node_id=node.id)
             for arg in node.args:
                 _require_id(arg, "node.args[]")
@@ -322,7 +411,12 @@ class Program:
             raise FbuError("E_OUTPUT", "output must refer to a node")
 
         state: Dict[int, int] = {}
-        input_kind = "scalar_u64" if isinstance(self.input, ScalarInput) else "buffer_u64"
+        if isinstance(self.input, ScalarInput):
+            input_kind = "scalar_u64"
+        elif isinstance(self.input, BufferInput):
+            input_kind = "buffer_u64"
+        else:
+            input_kind = "buffer_u8"
         derived: Dict[int, Tuple[str, int | None]] = {self.input.id: (input_kind, None)}
 
         def infer(node_id: int) -> Tuple[str, int | None]:
@@ -368,6 +462,18 @@ class Program:
             elif node.op == "sum":
                 self._stream_signature(node, arg_types, ["stream_u64"])
                 result = ("scalar_u64", None)
+            elif node.op == "clf_parse":
+                self._signature(node, arg_types, [("buffer_u8", None)])
+                if node.args[0] != self.input.id:
+                    raise FbuError(
+                        "E_BUFFER_INPUT",
+                        "clf_parse must consume the program input",
+                        node_id=node.id,
+                    )
+                result = ("stream_clf_event", node.id)
+            elif node.op == "clf_reduce":
+                self._stream_signature(node, arg_types, ["stream_clf_event"])
+                result = ("clf_summary_v0", None)
             else:  # pragma: no cover, guarded by construction
                 raise FbuError("E_OPCODE", f"unsupported opcode {node.op!r}", node_id=node.id)
 
@@ -376,8 +482,14 @@ class Program:
             return result
 
         output_type = infer(self.output)
-        if output_type != ("scalar_u64", None):
-            raise FbuError("E_OUTPUT_TYPE", "output must be scalar u64")
+        expected_output_type = (
+            ("clf_summary_v0", None)
+            if self.schema == SCHEMA_V2
+            else ("scalar_u64", None)
+        )
+        if output_type != expected_output_type:
+            expected_name = "clf_summary_v0" if self.schema == SCHEMA_V2 else "scalar u64"
+            raise FbuError("E_OUTPUT_TYPE", f"output must be {expected_name}")
 
         reachable: set[int] = set()
 
@@ -395,8 +507,10 @@ class Program:
             raise FbuError("E_DEAD_NODE", f"unreachable nodes are forbidden: {dead}")
         if self.schema == SCHEMA_V0:
             self._verify_shape(nodes, "range", "v0")
-        else:
+        elif self.schema == SCHEMA_V1:
             self._verify_shape(nodes, "elements", "v1")
+        else:
+            self._verify_clf_shape(nodes)
 
     def _verify_shape(self, nodes: Mapping[int, Node], source_op: str, version: str) -> None:
         error_code = "E_V0_SHAPE" if version == "v0" else "E_V1_SHAPE"
@@ -426,6 +540,18 @@ class Program:
                 error_code,
                 f"{version} square and parity must consume the same input {source_op}",
             )
+
+    def _verify_clf_shape(self, nodes: Mapping[int, Node]) -> None:
+        reduced = nodes.get(self.output)
+        if reduced is None or reduced.op != "clf_reduce" or len(reduced.args) != 1:
+            raise FbuError("E_V2_SHAPE", "v2 output must be clf_reduce(clf_parse(input))")
+        parsed = nodes.get(reduced.args[0])
+        if (
+            parsed is None
+            or parsed.op != "clf_parse"
+            or parsed.args != (self.input.id,)
+        ):
+            raise FbuError("E_V2_SHAPE", "v2 clf_reduce must consume clf_parse(input)")
 
     @staticmethod
     def _signature(

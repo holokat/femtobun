@@ -80,10 +80,18 @@ The historical v0 comparison includes C and Rust loop baselines, Swift and Pytho
 - Raw samples, commands, first-line compiler versions, sanitized paths, correctness outputs, and summary measurements are retained.
 - Machine code was inspected during the original run to confirm a loop remained in the loop baseline and no loop remained in the specialized output. The disassembly was not retained.
 
-Future results should add x86-64, a stable nonbeta operating system, GNU GCC, Zig, parser workloads, cache and instruction counters, and a calibrated energy setup. Kalibera and Jones give a rigorous treatment of repetition levels and effect-size confidence intervals in their [benchmarking methodology paper](https://kar.kent.ac.uk/33611/45/p63-kaliber.pdf).
+Future results should add x86-64, a stable nonbeta operating system, GNU GCC, Zig, more parser and transaction workloads, cache and instruction counters, and a calibrated energy setup. Kalibera and Jones give a rigorous treatment of repetition levels and effect-size confidence intervals in their [benchmarking methodology paper](https://kar.kent.ac.uk/33611/45/p63-kaliber.pdf).
 
 ## Buffer evidence in v0.2
 
 Version 0.2 adds the planned runtime-buffer workload. Femtobun, C, and Rust receive the same caller-owned `u64` buffer through one C ABI and one shared driver. Input generation, allocation, validation, and page touching occur before the internal timer. One repetition count is calibrated from C and reused for all variants. An independent Python implementation checks the data digest, every shifted view, and the final checksum.
 
 On the recorded Apple M2 Max run, the Femtobun and C kernels compiled to identical object bytes. Their median times differed by 0.44%, with overlapping empirical sample ranges. This supports C-level code generation for that one fused reduction. It does not support a general speed ranking. The 69-byte module is smaller than the kernel-only C and Rust source files, but canonical IR, authored source, object code, executable size, and deployed dependencies remain separate measurements. See [bench/buffer/README.md](bench/buffer/README.md) and [bench/buffer/results.json](bench/buffer/results.json).
+
+## Parser evidence in v0.3
+
+Version 0.3 adds a real-data Common Log Format parser and reduction workload. Femtobun, C, Rust, and an independent Python oracle produce the same sixteen-value aggregate for the 205,242,368-byte NASA trace. All three native variants scan the complete runtime input and allocate no kernel heap memory.
+
+On the recorded Apple M2 Max run, median in-memory times were 179.465 ms for Femtobun, 200.915 ms for C, and 208.169 ms for Rust. Femtobun's observed median was 10.68% lower than C, but the empirical ranges overlap and no effect-size confidence interval was computed. The fixed Femtobun module was 38 bytes, and its 4,064-byte kernel object was smaller than the C and Rust controls. These are results for one parser, trace, toolchain, and beta operating-system host, not a general language ranking.
+
+The retained result does not isolate which machine-code differences caused the timing gap. Femtobun's implementation strategy is equally available to C and Rust. Bunlog exposes the same kernel as a loopback-only application so a user can analyze a real log and run a calibrated local comparison. Its displayed timings are diagnostic for that input and are not a replacement for the retained benchmark procedure. See [bench/clf/README.md](bench/clf/README.md), [bench/clf/results.json](bench/clf/results.json), and [app/README.md](app/README.md).

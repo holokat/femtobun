@@ -34,4 +34,4 @@ For short commands, `sandbox/run` applies the same wrapper with the repository a
 sandbox/run ./fbu verify examples/sum_even_squares.fbu
 ```
 
-Set `FBU_SANDBOX_WORK_DIR` to choose another child of `.sandbox-work`. Set `FBU_ALLOWED_WORK_ROOT` as well when an external disposable root is required. `FBU_PYTHON` and `FBU_DEVELOPER_DIR` select non-default Python and Xcode installations.
+Set `FBU_SANDBOX_WORK_DIR` to choose another child of `.sandbox-work`. Set `FBU_ALLOWED_WORK_ROOT` as well when an external disposable root is required. `FBU_SANDBOX_TIMEOUT` selects a finite positive wall timeout in seconds. `FBU_PYTHON` and `FBU_DEVELOPER_DIR` select non-default Python and Xcode installations.

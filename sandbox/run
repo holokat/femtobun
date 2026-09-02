@@ -3,6 +3,7 @@ set -e
 
 fbu_project_dir=${0:A:h:h}
 fbu_work_dir=${FBU_SANDBOX_WORK_DIR:-$fbu_project_dir/.sandbox-work/run}
+fbu_timeout=${FBU_SANDBOX_TIMEOUT:-300}
 
 if [[ -n ${FBU_PYTHON:-} ]]; then
   fbu_python=$FBU_PYTHON
@@ -30,5 +31,6 @@ exec "$fbu_python" \
   "$fbu_project_dir/sandbox/safe_exec.py" \
   --work-dir "$fbu_work_dir" \
   --cwd "$fbu_project_dir" \
+  --timeout "$fbu_timeout" \
   -- \
   "$@"

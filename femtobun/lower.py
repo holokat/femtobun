@@ -7,8 +7,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Dict
 
+from .clf import ClfSummary, SUMMARY_BYTES, emit_clf_c, summarize_clf
 from .codec import content_hash
-from .model import BufferInput, FbuError, Program, ScalarInput
+from .model import BufferInput, ByteBufferInput, FbuError, Program, ScalarInput
 
 
 MASK64 = (1 << 64) - 1
@@ -23,7 +24,15 @@ class ReductionShape:
     input_kind: str
 
 
+@dataclass(frozen=True)
+class ClfSummaryShape:
+    input_id: int
+    parse_id: int
+
+
 def match_even_or_odd_square_sum(program: Program) -> ReductionShape | None:
+    if not isinstance(program.input, (ScalarInput, BufferInput)):
+        return None
     nodes = program.node_map
     total = nodes.get(program.output)
     if total is None or total.op != "sum" or len(total.args) != 1:
@@ -52,8 +61,30 @@ def match_even_or_odd_square_sum(program: Program) -> ReductionShape | None:
     return ReductionShape(int(parity.attrs["value"]), program.input.id, source_a.id, input_kind)
 
 
-def interpret(program: Program, input_value: Any) -> int:
+def match_clf_summary(program: Program) -> ClfSummaryShape | None:
+    if not isinstance(program.input, ByteBufferInput):
+        return None
+    nodes = program.node_map
+    reduced = nodes.get(program.output)
+    if reduced is None or reduced.op != "clf_reduce" or len(reduced.args) != 1:
+        return None
+    parsed = nodes.get(reduced.args[0])
+    if parsed is None or parsed.op != "clf_parse" or parsed.args != (program.input.id,):
+        return None
+    return ClfSummaryShape(program.input.id, parsed.id)
+
+
+def interpret(program: Program, input_value: Any) -> int | ClfSummary:
     """Execute verified semantics directly as a correctness oracle."""
+
+    if isinstance(program.input, ByteBufferInput):
+        if match_clf_summary(program) is None:
+            raise FbuError("E_INTERPRETER", "interpreter only accepts a verified CLF summary pipeline")
+        if not isinstance(input_value, (bytes, bytearray)):
+            raise FbuError("E_TYPE", "byte buffer input must be bytes or bytearray")
+        if len(input_value) > program.input.maximum_bytes:
+            raise FbuError("E_PRECONDITION", "byte buffer length is outside the declared bound")
+        return summarize_clf(input_value)
 
     shape = match_even_or_odd_square_sum(program)
     if shape is None:
@@ -115,9 +146,12 @@ def analyze(program: Program, *, specialize: bool = True) -> Dict[str, Any]:
             "max": program.input.maximum,
         }
         abi = "u64(u64)"
-    else:
+    elif isinstance(program.input, BufferInput):
         input_contract = {"kind": "buffer_u64", "max_items": program.input.maximum_items}
         abi = "u64(const u64 *, u64)"
+    else:
+        input_contract = {"kind": "buffer_u8", "max_bytes": program.input.maximum_bytes}
+        abi = "void(const u8 *, u64, u64 *)"
     contract = {
         "deterministic": True,
         "effects": [],
@@ -126,8 +160,17 @@ def analyze(program: Program, *, specialize: bool = True) -> Dict[str, Any]:
     }
     if isinstance(program.input, ScalarInput):
         contract["input_max"] = program.input.maximum
-    else:
+    elif isinstance(program.input, BufferInput):
         contract["input_max_items"] = program.input.maximum_items
+    else:
+        contract["input_max_bytes"] = program.input.maximum_bytes
+        contract["output"] = "clf_summary_v0"
+        contract["output_buffer"] = {
+            "alignment_bytes": 8,
+            "caller_owned": True,
+            "writable_bytes": SUMMARY_BYTES,
+        }
+        contract["response_bytes_overflow"] = "sticky_carry"
     static = {
         "heap_bytes": 0,
         "dynamic_allocations": 0,
@@ -137,6 +180,10 @@ def analyze(program: Program, *, specialize: bool = True) -> Dict[str, Any]:
     if isinstance(program.input, BufferInput):
         static["input_elements_max"] = program.input.maximum_items
         static["external_input_bytes_max"] = program.input.maximum_items * 8
+    elif isinstance(program.input, ByteBufferInput):
+        static["external_input_bytes_max"] = program.input.maximum_bytes
+        static["abi_result_write_bytes"] = SUMMARY_BYTES
+        static["output_bytes"] = SUMMARY_BYTES
     return {
         "ok": True,
         "program_id": program.program_id,
@@ -158,12 +205,20 @@ def emit_c(program: Program, *, specialize: bool = True, symbol: str = "fbu_kern
 
     if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", symbol) is None:
         raise FbuError("E_SYMBOL", "symbol must be a C identifier")
+    if isinstance(program.input, ByteBufferInput):
+        if match_clf_summary(program) is None:
+            raise FbuError("E_LOWERING", "backend only accepts the CLF summary shape")
+        return emit_clf_c(
+            symbol=symbol,
+            maximum_bytes=program.input.maximum_bytes,
+            module_hash=content_hash(program),
+        )
     shape = match_even_or_odd_square_sum(program)
     if shape is None:
         raise FbuError("E_LOWERING", "backend only accepts the square-sum reduction shape")
 
     if isinstance(program.input, BufferInput):
-        return f"""/* Generated by Femtobun 0.2.0. Module sha256: {content_hash(program)} */
+        return f"""/* Generated by Femtobun 0.3.0. Module sha256: {content_hash(program)} */
 #include <stdint.h>
 
 __attribute__((visibility("default"), noinline))
@@ -183,7 +238,7 @@ uint64_t {symbol}(const uint64_t *data, uint64_t len) {{
 
     if not isinstance(program.input, ScalarInput):  # pragma: no cover
         raise FbuError("E_INPUT_TYPE", "unsupported program input")
-    header = f"""/* Generated by Femtobun 0.1.0. Module sha256: {content_hash(program)} */
+    header = f"""/* Generated by Femtobun 0.3.0. Module sha256: {content_hash(program)} */
 #include <stdint.h>
 
 __attribute__((visibility(\"default\"), noinline))

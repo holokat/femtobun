@@ -4,12 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "femtobun"
-version = "0.2.0"
+version = "0.3.0"
 description = "A compact typed-graph language experiment for checked agent edits and native lowering"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
 dependencies = []
+
+[project.urls]
+Repository = "https://github.com/holokat/femtobun"
+Documentation = "https://github.com/holokat/femtobun#readme"
 
 [project.scripts]
 fbu = "femtobun.cli:main"

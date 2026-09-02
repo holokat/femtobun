@@ -129,11 +129,12 @@ def apply_transaction(program: Program, patch: Mapping[str, Any]) -> Program:
         elif kind == "set_input_bound":
             field = operation["field"]
             input_document = document["inputs"][0]
-            allowed_fields = (
-                {"min", "max"}
-                if input_document.get("kind") == "scalar"
-                else {"max_items"}
-            )
+            if input_document.get("kind") == "scalar":
+                allowed_fields = {"min", "max"}
+            elif input_document.get("type") == "u64":
+                allowed_fields = {"max_items"}
+            else:
+                allowed_fields = {"max_bytes"}
             if not isinstance(field, str) or field not in allowed_fields:
                 raise FbuError("E_PATCH_FIELD", f"invalid input bound field in operation {index}")
             if any(
