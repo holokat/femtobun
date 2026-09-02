@@ -8,6 +8,8 @@ let package = Package(
     products: [
         .executable(name: "BoulderbunFemtobun", targets: ["BoulderbunFemtobun"]),
         .executable(name: "BoulderbunSwift", targets: ["BoulderbunSwift"]),
+        .executable(name: "BoulderbunCompare", targets: ["BoulderbunCompare"]),
+        .executable(name: "BoulderbunBenchmark", targets: ["BoulderbunBenchmark"]),
     ],
     targets: [
         .target(name: "BoulderbunShared"),
@@ -26,6 +28,15 @@ let package = Package(
         .executableTarget(
             name: "BoulderbunSwift",
             dependencies: ["BoulderbunShared"]
+        ),
+        .executableTarget(
+            name: "BoulderbunCompare",
+            dependencies: ["BoulderbunShared", "BoulderbunFBUCore"]
+        ),
+        .executableTarget(
+            name: "BoulderbunBenchmark",
+            dependencies: ["BoulderbunShared", "BoulderbunFBUCore"],
+            path: "Tools/BoulderbunBenchmark"
         ),
         .testTarget(
             name: "BoulderbunTests",

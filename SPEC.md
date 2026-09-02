@@ -324,7 +324,7 @@ The v1 backend does not use a closed form. Arbitrary caller memory can change at
 
 The v2 backend fuses `clf_parse` and `clf_reduce` into one monotonic byte scan. It does not call `strlen`, `sscanf`, `strtoull`, locale-sensitive character functions, or an allocator. It validates fields in place, commits a line atomically only after complete validation, and writes the fixed output after scanning. The interpreter and generated C use independent implementations and are checked against a third regex-based benchmark oracle.
 
-The v3 interpreter and backend process elements in increasing index order with the same wrapping-addition and sticky-carry rules. The backend fuses `elements` and `checked_sum` into one direct loop, retains the aggregate in scalar locals, and delays both output writes until the scan completes. It performs one input pass, uses `O(len)` time, requests zero kernel heap bytes, and performs zero dynamic allocations.
+The v3 interpreter and backend process elements in increasing index order with the same wrapping-addition and sticky-carry rules. The backend fuses `elements` and `checked_sum` into one direct loop, retains the aggregate in local state, and delays both output writes until the scan completes. It places the rare carry update in a cold helper so normal inputs do not carry an overflow-flag dependency through every iteration. It performs one input pass, uses `O(len)` time, requests zero kernel heap bytes, and performs zero dynamic allocations.
 
 ## Agent manipulation protocol
 

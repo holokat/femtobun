@@ -16,7 +16,7 @@ void kernel(const uint64_t *data, uint64_t len, uint64_t *out);
 
 This program powers [Dustbun](apps/dustbun/README.md), a consumer folder-size viewer that runs a 417-byte WebAssembly module in the browser. Dustbun reads file metadata but never opens file contents, uploads a selection, or launches native code at runtime.
 
-The same program also powers [Boulderbun](apps/boulderbun/README.md), a read-only native macOS large-file scanner. Two matching SwiftUI applications place generated Femtobun C and a checked Swift loop behind the same folder scanner and benchmark harness.
+The same program also powers [Boulderbun](apps/boulderbun/README.md), a read-only native macOS large-file scanner. Its comparison build runs generated Femtobun C and a checked Swift loop in one process against the same file-size array, ABI, semantics, iteration counts, and alternating measurement rounds.
 
 Version 0.3 added a practical access-log program. It accepts caller-owned bytes in Apache Common Log Format and produces a fixed summary of request volume, response bytes, malformed records, status classes, and HTTP methods:
 
@@ -46,7 +46,7 @@ The canonical module is 38 bytes. Its generated parser source is 11,914 bytes, i
 
 [bench/clf/README.md](bench/clf/README.md) explains the grammar, dataset restrictions, method, and limitations. [bench/clf/results.json](bench/clf/results.json) contains 31 in-memory and 31 fresh-process samples per variant, five RSS observations, build commands, hashes, section sizes, and retained disassembly.
 
-Version 0.2 remains as a controlled runtime-buffer comparison. Its Femtobun and C paths compile to the same object bytes and have no meaningful observed speed difference. Version 0 remains as a historical algorithmic-specialization experiment that replaced a range traversal with a closed form. See [bench/buffer/README.md](bench/buffer/README.md) and [REPORT.md](REPORT.md). Version 0.4 preserves the earlier canonical module bytes, hashes, semantics, and generated C.
+Version 0.2 remains as a controlled runtime-buffer comparison. Its Femtobun and C paths compile to the same object bytes and have no meaningful observed speed difference. Version 0 remains as a historical algorithmic-specialization experiment that replaced a range traversal with a closed form. See [bench/buffer/README.md](bench/buffer/README.md) and [REPORT.md](REPORT.md). Version 0.4 preserves the earlier canonical module bytes, hashes, and semantics.
 
 ## Try the Dustbun consumer application
 
@@ -59,18 +59,17 @@ python3 apps/dustbun/server.py
 
 Open `http://127.0.0.1:8766`, then choose a folder. The checked-in WebAssembly kernel needs no compiler at runtime. See [apps/dustbun/README.md](apps/dustbun/README.md) for the exact Femtobun boundary, artifact hashes, build command, privacy model, and measurement limits.
 
-## Compare the native Boulderbun applications
+## Compare the native Boulderbun engines
 
-Boulderbun scans any chosen folder, reports its logical size, and ranks the twelve largest regular files. It does not open file contents or offer deletion. The two builds share one interface and one scanner; only their checked size-summing engine differs.
+Boulderbun scans any chosen folder, reports its logical size, and ranks the twelve largest regular files. It does not open file contents or offer deletion. The comparison build measures both engines in one process after one folder scan.
 
 ```sh
 cd apps/boulderbun
 ./build-apps.sh
-open ".build/apps/Boulderbun Femtobun.app"
-open ".build/apps/Boulderbun Swift.app"
+open ".build/apps/Boulderbun Compare.app"
 ```
 
-Choose the same folder in both applications. Compare the separately reported engine rate. Scan time is dominated by macOS directory enumeration on many folders and is sensitive to filesystem caching. See [apps/boulderbun/README.md](apps/boulderbun/README.md) for the exact boundary and interpretation.
+Choose one folder. The app verifies that both engines return the same checked result, calibrates one shared iteration count, alternates which engine runs first, and reports the median and empirical p05-to-p95 range across nine rounds. See [apps/boulderbun/README.md](apps/boulderbun/README.md) for the exact boundary and interpretation.
 
 ## Try the Bunlog application
 

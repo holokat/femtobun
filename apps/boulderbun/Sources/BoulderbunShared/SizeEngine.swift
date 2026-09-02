@@ -1,8 +1,34 @@
 import Foundation
 
+public let checkedSumMaximumItemsPerCall = 4_194_304
+
+public struct CheckedSizeSum: Sendable, Equatable {
+    public let wrappingSum: UInt64
+    public let overflow: UInt64
+
+    public init(wrappingSum: UInt64, overflow: UInt64) {
+        self.wrappingSum = wrappingSum
+        self.overflow = overflow
+    }
+}
+
+public typealias CheckedSumKernel = @convention(c) (
+    UnsafePointer<UInt64>?,
+    UInt64,
+    UnsafeMutablePointer<UInt64>?
+) -> Void
+
 public protocol SizeSummingEngine: Sendable {
     var name: String { get }
-    func sum(_ values: [UInt64]) throws -> UInt64
+    func checkedSum(_ values: [UInt64]) throws -> CheckedSizeSum
+}
+
+public extension SizeSummingEngine {
+    func sum(_ values: [UInt64]) throws -> UInt64 {
+        let result = try checkedSum(values)
+        if result.overflow != 0 { throw SizeSumError.overflow }
+        return result.wrappingSum
+    }
 }
 
 public enum SizeSumError: Error, LocalizedError, Equatable {
@@ -16,71 +42,31 @@ public enum SizeSumError: Error, LocalizedError, Equatable {
     }
 }
 
-public struct SwiftSizeEngine: SizeSummingEngine {
-    public let name = "Swift checked loop"
+public func invokeCheckedSumKernel(
+    _ values: [UInt64],
+    kernel: CheckedSumKernel
+) throws -> CheckedSizeSum {
+    var total: UInt64 = 0
+    var overflow: UInt64 = 0
 
-    public init() {}
-
-    @inline(never)
-    public func sum(_ values: [UInt64]) throws -> UInt64 {
-        var total: UInt64 = 0
-        for value in values {
-            let result = total.addingReportingOverflow(value)
-            if result.overflow {
-                throw SizeSumError.overflow
-            }
-            total = result.partialValue
-        }
-        return total
-    }
-}
-
-public struct EngineBenchmark: Sendable, Equatable {
-    public let iterations: Int
-    public let elapsedNanoseconds: UInt64
-    public let valuesPerSecond: Double
-    public let checksum: UInt64
-}
-
-public enum EngineBenchmarker {
-    public static func measure(
-        values: [UInt64],
-        engine: any SizeSummingEngine,
-        minimumNanoseconds: UInt64 = 150_000_000,
-        maximumIterations: Int = 1_000_000
-    ) throws -> EngineBenchmark {
-        guard !values.isEmpty else {
-            return EngineBenchmark(
-                iterations: 0,
-                elapsedNanoseconds: 0,
-                valuesPerSecond: 0,
-                checksum: 0
-            )
-        }
-
-        _ = try engine.sum(values)
-        let batchSize = max(1, min(4_096, 1_000_000 / values.count))
-        var iterations = 0
-        var checksum: UInt64 = 0
-        let started = DispatchTime.now().uptimeNanoseconds
-
+    values.withUnsafeBufferPointer { buffer in
+        var offset = 0
         repeat {
-            let remaining = maximumIterations - iterations
-            let batch = min(batchSize, remaining)
-            for _ in 0..<batch {
-                checksum &+= try engine.sum(values)
+            let count = min(checkedSumMaximumItemsPerCall, buffer.count - offset)
+            let chunk = UnsafeBufferPointer(
+                start: buffer.baseAddress?.advanced(by: offset),
+                count: count
+            )
+            let partial = withUnsafeTemporaryAllocation(of: UInt64.self, capacity: 2) { output in
+                kernel(chunk.baseAddress, UInt64(chunk.count), output.baseAddress)
+                return CheckedSizeSum(wrappingSum: output[0], overflow: output[1])
             }
-            iterations += batch
-        } while iterations < maximumIterations
-            && DispatchTime.now().uptimeNanoseconds - started < minimumNanoseconds
-
-        let elapsed = max(1, DispatchTime.now().uptimeNanoseconds - started)
-        let processed = Double(values.count) * Double(iterations)
-        return EngineBenchmark(
-            iterations: iterations,
-            elapsedNanoseconds: elapsed,
-            valuesPerSecond: processed / (Double(elapsed) / 1_000_000_000),
-            checksum: checksum
-        )
+            let merged = total.addingReportingOverflow(partial.wrappingSum)
+            total = merged.partialValue
+            if partial.overflow != 0 || merged.overflow { overflow = 1 }
+            offset += count
+        } while offset < buffer.count
     }
+
+    return CheckedSizeSum(wrappingSum: total, overflow: overflow)
 }

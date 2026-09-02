@@ -232,9 +232,11 @@ class CheckedSumPipelineTests(unittest.TestCase):
         self.assertIn("len > UINT64_C(4194304)", text)
         self.assertIn("out == (uint64_t *)0", text)
         self.assertIn("data == (const uint64_t *)0", text)
-        self.assertEqual(1, text.count("for ("))
+        self.assertIn("__builtin_expect(next_total < total, 0)", text)
+        self.assertIn("checked_sum_kernel_mark_overflow(&overflow)", text)
+        self.assertEqual(1, text.count("while ("))
         self.assertNotIn("malloc", text)
-        loop = text.index("for (")
+        loop = text.index("while (")
         self.assertGreater(text.index("out[0] = total"), loop)
         self.assertGreater(text.index("out[1] = overflow"), loop)
         self.assertEqual(

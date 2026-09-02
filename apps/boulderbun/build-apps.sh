@@ -24,3 +24,4 @@ package_app() {
 
 package_app "BoulderbunFemtobun" "Boulderbun Femtobun" "BoulderbunFemtobun-Info.plist"
 package_app "BoulderbunSwift" "Boulderbun Swift" "BoulderbunSwift-Info.plist"
+package_app "BoulderbunCompare" "Boulderbun Compare" "BoulderbunCompare-Info.plist"

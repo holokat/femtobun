@@ -14,12 +14,17 @@ public final class ScanModel: ObservableObject {
     @Published public private(set) var state: State = .idle
     public let engineName: String
 
-    private let engine: any SizeSummingEngine
+    private let engines: [any SizeSummingEngine]
     private var scanTask: Task<Void, Never>?
 
     public init(engine: any SizeSummingEngine) {
-        self.engine = engine
+        engines = [engine]
         engineName = engine.name
+    }
+
+    public init(engines: [any SizeSummingEngine]) {
+        self.engines = engines
+        engineName = engines.count == 1 ? (engines.first?.name ?? "No engine") : "Matched comparison"
     }
 
     deinit {
@@ -39,11 +44,11 @@ public final class ScanModel: ObservableObject {
         guard panel.runModal() == .OK, let folder = panel.url else { return }
         scanTask?.cancel()
         state = .scanning(folder.lastPathComponent)
-        let selectedEngine = engine
+        let selectedEngines = engines
         scanTask = Task {
             do {
                 let result = try await Task.detached(priority: .userInitiated) {
-                    try FolderScanner.scan(folder: folder, engine: selectedEngine)
+                    try FolderScanner.scan(folder: folder, engines: selectedEngines)
                 }.value
                 guard !Task.isCancelled else { return }
                 state = .finished(result)

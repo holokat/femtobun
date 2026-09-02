@@ -14,6 +14,10 @@ public struct BoulderbunView: View {
         _model = StateObject(wrappedValue: ScanModel(engine: engine))
     }
 
+    public init(engines: [any SizeSummingEngine]) {
+        _model = StateObject(wrappedValue: ScanModel(engines: engines))
+    }
+
     public var body: some View {
         ZStack {
             paper.ignoresSafeArea()
@@ -143,22 +147,45 @@ public struct BoulderbunView: View {
                 }
             }
 
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
                 metric("Total size", formatBytes(result.totalBytes))
                 metric("Files", result.fileCount.formatted())
-                metric("Scan time", formatNanoseconds(result.scanNanoseconds))
-                metric("Engine rate", formatRate(result.benchmark.valuesPerSecond))
+                metric("Folder scan", formatNanoseconds(result.scanNanoseconds))
             }
             .padding(.top, 18)
+
+            HStack(alignment: .firstTextBaseline) {
+                Text(result.benchmarks.count > 1 ? "Engine comparison" : "Engine performance")
+                    .font(.system(size: 15, weight: .semibold))
+                Spacer()
+                if let benchmark = result.benchmarks.first {
+                    Text(
+                        result.benchmarks.count > 1
+                            ? "Median of \(benchmark.rounds) alternating rounds"
+                            : "Median of \(benchmark.rounds) rounds"
+                    )
+                        .font(.system(size: 12))
+                        .foregroundStyle(inkSoft)
+                }
+            }
+            .padding(.top, 28)
+
+            LazyVGrid(
+                columns: Array(
+                    repeating: GridItem(.flexible(), spacing: 12),
+                    count: max(1, min(2, result.benchmarks.count))
+                ),
+                spacing: 12
+            ) {
+                ForEach(Array(result.benchmarks.enumerated()), id: \.offset) { _, benchmark in
+                    benchmarkCard(benchmark)
+                }
+            }
+            .padding(.top, 10)
 
             HStack {
                 Text("Largest files")
                     .font(.system(size: 15, weight: .semibold))
-                Spacer()
-                Text("Engine pass: \(formatNanoseconds(result.engineNanoseconds))")
-                    .font(.system(size: 12))
-                    .foregroundStyle(inkSoft)
-                    .monospacedDigit()
             }
             .padding(.top, 28)
 
@@ -205,6 +232,32 @@ public struct BoulderbunView: View {
             .background(cardBackground(radius: 18))
             .padding(.top, 10)
         }
+    }
+
+    private func benchmarkCard(_ benchmark: EngineBenchmark) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(benchmark.engineName)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(inkSoft)
+                .lineLimit(1)
+            Text(formatRate(benchmark.medianValuesPerSecond))
+                .font(.system(size: 22, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .padding(.top, 8)
+            Text("Range: \(formatRate(benchmark.p05ValuesPerSecond)) to \(formatRate(benchmark.p95ValuesPerSecond))")
+                .font(.system(size: 11))
+                .foregroundStyle(inkSoft)
+                .monospacedDigit()
+                .padding(.top, 4)
+            Text("\(benchmark.iterationsPerRound.formatted()) passes per round")
+                .font(.system(size: 11))
+                .foregroundStyle(inkSoft)
+                .monospacedDigit()
+                .padding(.top, 2)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, minHeight: 108, alignment: .leading)
+        .background(cardBackground(radius: 16))
     }
 
     private func metric(_ label: String, _ value: String) -> some View {

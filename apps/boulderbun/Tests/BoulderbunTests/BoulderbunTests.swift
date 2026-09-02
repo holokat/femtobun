@@ -24,6 +24,33 @@ final class BoulderbunTests: XCTestCase {
         XCTAssertThrowsError(try FemtobunSizeEngine().sum(values))
     }
 
+    func testEnginesUseTheSameStickyOverflowSemantics() throws {
+        let values = [UInt64.max, 1, UInt64.max, 1]
+        let expected = CheckedSizeSum(wrappingSum: 0, overflow: 1)
+        XCTAssertEqual(try SwiftSizeEngine().checkedSum(values), expected)
+        XCTAssertEqual(try FemtobunSizeEngine().checkedSum(values), expected)
+    }
+
+    func testComparisonUsesMatchedRoundsAndReportsAStableRange() throws {
+        let values = Array(0..<256).map(UInt64.init)
+        let results = try EngineBenchmarker.compare(
+            values: values,
+            engines: [FemtobunSizeEngine(), SwiftSizeEngine()],
+            rounds: 3,
+            minimumRoundNanoseconds: 100_000,
+            maximumIterations: 1_024
+        )
+
+        XCTAssertEqual(results.count, 2)
+        XCTAssertEqual(results.map(\.rounds), [3, 3])
+        XCTAssertEqual(Set(results.map(\.iterationsPerRound)).count, 1)
+        for result in results {
+            XCTAssertGreaterThan(result.iterationsPerRound, 0)
+            XCTAssertLessThanOrEqual(result.p05ValuesPerSecond, result.medianValuesPerSecond)
+            XCTAssertLessThanOrEqual(result.medianValuesPerSecond, result.p95ValuesPerSecond)
+        }
+    }
+
     func testFolderScanFindsEveryRegularFileAndRanksLargest() throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("boulderbun-tests-\(UUID().uuidString)", isDirectory: true)

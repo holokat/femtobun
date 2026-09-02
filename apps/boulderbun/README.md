@@ -1,27 +1,33 @@
 # Boulderbun
 
-Boulderbun is a read-only macOS large-file scanner with two builds:
+Boulderbun is a read-only macOS large-file scanner with three builds:
 
 - **Boulderbun Femtobun** sums file sizes with C generated from the 40-byte Femtobun `checked_sum` module.
-- **Boulderbun Swift** uses a checked Swift loop.
+- **Boulderbun Swift** sums file sizes with a checked Swift loop.
+- **Boulderbun Compare** runs both engines in one process against one collected file-size array.
 
-Both builds use the same SwiftUI view, folder enumeration, ranking code, timing code, and release optimization settings. Only the size-summing engine changes.
+Both kernels use the same pointer, length, and two-word output ABI. They return the same wrapping sum and sticky overflow flag, then pass through the same Swift wrapper. The comparison build rejects a result mismatch before reporting performance.
 
 ## Build and run
 
 ```sh
 cd apps/boulderbun
 ./build-apps.sh
-open ".build/apps/Boulderbun Femtobun.app"
-open ".build/apps/Boulderbun Swift.app"
+open ".build/apps/Boulderbun Compare.app"
 ```
 
-Choose the same folder in each app. Compare the engine rate, not only scan time. Total scan time includes macOS directory enumeration and metadata access, which often costs much more than summing the collected sizes.
+The two single-engine builds remain available for inspection. Use Boulderbun Compare for performance comparisons because separate applications cannot control filesystem caching, scheduling, or measurement order.
 
 Run the tests with:
 
 ```sh
 swift test -c release
+```
+
+Run the same comparison without the UI with:
+
+```sh
+swift run -c release BoulderbunBenchmark /path/to/folder
 ```
 
 Regenerate the checked-in C kernel from the canonical Femtobun module with:
@@ -36,10 +42,11 @@ Boulderbun asks the user to choose one folder. It reads directory entries and fi
 
 ## Measurement boundary
 
-The app reports three different measurements:
+The comparison app reports two kinds of measurements:
 
-- **Scan time** includes folder enumeration, metadata reads, ranking, and one checked sum.
-- **Engine pass** times one checked sum over the collected file sizes.
-- **Engine rate** repeats that checked sum over the real selected sizes for at least 150 milliseconds and reports processed size values per second.
+- **Folder scan** includes directory enumeration, file-size metadata reads, and largest-file ranking. Engine benchmarks are excluded.
+- **Engine performance** reports the median and empirical p05-to-p95 throughput range across nine rounds. Each engine processes the same collected values for the same number of passes. Round order alternates to reduce first-run and thermal bias.
 
-This design can reveal a compute difference without presenting disk or operating-system time as language performance. Results remain machine, folder, cache, compiler, and thermal-state specific.
+The benchmark first warms both engines and doubles the shared pass count until each measured round takes at least 50 milliseconds, up to one million passes. It includes each engine's shared Swift wrapper and kernel call, but excludes folder enumeration and UI work. Results remain specific to the machine, input length, compiler, and system load.
+
+The generated Femtobun kernel keeps sticky-overflow semantics while moving the rare carry update to a cold path. On normal file-size data, its hot loop performs a load, a checked addition, a predicted carry branch, and loop control. The Swift kernel retains its compiler-selected branchless sticky-overflow loop.

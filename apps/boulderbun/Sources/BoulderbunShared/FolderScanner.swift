@@ -16,8 +16,7 @@ public struct FolderScanResult: Sendable, Equatable {
     public let unreadableCount: Int
     public let largestFiles: [LargeFile]
     public let scanNanoseconds: UInt64
-    public let engineNanoseconds: UInt64
-    public let benchmark: EngineBenchmark
+    public let benchmarks: [EngineBenchmark]
 }
 
 public enum FolderScanError: Error, LocalizedError {
@@ -38,6 +37,14 @@ public enum FolderScanner {
     public static func scan(
         folder: URL,
         engine: any SizeSummingEngine,
+        largestLimit: Int = 12
+    ) throws -> FolderScanResult {
+        try scan(folder: folder, engines: [engine], largestLimit: largestLimit)
+    }
+
+    public static func scan(
+        folder: URL,
+        engines: [any SizeSummingEngine],
         largestLimit: Int = 12
     ) throws -> FolderScanResult {
         let started = DispatchTime.now().uptimeNanoseconds
@@ -91,11 +98,10 @@ public enum FolderScanner {
             }
         }
 
-        let engineStarted = DispatchTime.now().uptimeNanoseconds
-        let total = try engine.sum(sizes)
-        let engineElapsed = DispatchTime.now().uptimeNanoseconds - engineStarted
         let scanElapsed = DispatchTime.now().uptimeNanoseconds - started
-        let benchmark = try EngineBenchmarker.measure(values: sizes, engine: engine)
+        guard let primaryEngine = engines.first else { throw EngineBenchmarkError.noEngines }
+        let total = try primaryEngine.sum(sizes)
+        let benchmarks = try EngineBenchmarker.compare(values: sizes, engines: engines)
 
         return FolderScanResult(
             folderName: folder.lastPathComponent,
@@ -105,8 +111,7 @@ public enum FolderScanner {
             unreadableCount: unreadableCount,
             largestFiles: largest,
             scanNanoseconds: scanElapsed,
-            engineNanoseconds: engineElapsed,
-            benchmark: benchmark
+            benchmarks: benchmarks
         )
     }
 
