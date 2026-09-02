@@ -1,0 +1,1961 @@
+{
+  "build": {
+    "commands": [
+      [
+        "/Applications/Xcode-26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "-std=c11",
+        "-O3",
+        "-DNDEBUG",
+        "-c",
+        "$REPO/bench/c/driver.c",
+        "-o",
+        "$RUN_DIR/objects/driver.o"
+      ],
+      [
+        "/Applications/Xcode-26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "-std=c11",
+        "-O3",
+        "-DNDEBUG",
+        "-c",
+        "$RUN_DIR/generated/femtobun_specialized.c",
+        "-o",
+        "$RUN_DIR/objects/femtobun.o"
+      ],
+      [
+        "/Applications/Xcode-26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "-O3",
+        "$RUN_DIR/objects/driver.o",
+        "$RUN_DIR/objects/femtobun.o",
+        "-o",
+        "$RUN_DIR/bin/femtobun"
+      ],
+      [
+        "/Applications/Xcode-26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "-std=c11",
+        "-O3",
+        "-DNDEBUG",
+        "-c",
+        "$RUN_DIR/generated/femtobun_generic.c",
+        "-o",
+        "$RUN_DIR/objects/femtobun_generic.o"
+      ],
+      [
+        "/Applications/Xcode-26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "-O3",
+        "$RUN_DIR/objects/driver.o",
+        "$RUN_DIR/objects/femtobun_generic.o",
+        "-o",
+        "$RUN_DIR/bin/femtobun_generic"
+      ],
+      [
+        "/Applications/Xcode-26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "-std=c11",
+        "-O3",
+        "-DNDEBUG",
+        "-c",
+        "$REPO/bench/c/loop.c",
+        "-o",
+        "$RUN_DIR/objects/c_loop.o"
+      ],
+      [
+        "/Applications/Xcode-26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "-O3",
+        "$RUN_DIR/objects/driver.o",
+        "$RUN_DIR/objects/c_loop.o",
+        "-o",
+        "$RUN_DIR/bin/c_loop"
+      ],
+      [
+        "/Applications/Xcode-26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "-std=c11",
+        "-O3",
+        "-DNDEBUG",
+        "-c",
+        "$REPO/bench/c/formula.c",
+        "-o",
+        "$RUN_DIR/objects/c_formula.o"
+      ],
+      [
+        "/Applications/Xcode-26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "-O3",
+        "$RUN_DIR/objects/driver.o",
+        "$RUN_DIR/objects/c_formula.o",
+        "-o",
+        "$RUN_DIR/bin/c_formula"
+      ],
+      [
+        "$RUSTC",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "overflow-checks=off",
+        "-C",
+        "panic=abort",
+        "-C",
+        "codegen-units=1",
+        "-C",
+        "strip=symbols",
+        "$REPO/bench/rust/main.rs",
+        "-o",
+        "$RUN_DIR/bin/rust_loop"
+      ],
+      [
+        "/Applications/Xcode-26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+        "-Ounchecked",
+        "$REPO/bench/swift/main.swift",
+        "-o",
+        "$RUN_DIR/bin/swift_loop"
+      ]
+    ],
+    "timings_ms": {
+      "c_formula_link": 29.666208,
+      "c_formula_object": 21.292083,
+      "c_loop_link": 30.054,
+      "c_loop_object": 20.473583,
+      "femtobun_frontend_generic": 0.0275,
+      "femtobun_frontend_specialized": 0.216792,
+      "femtobun_generic_link": 29.419583,
+      "femtobun_generic_object": 21.016584,
+      "femtobun_link": 28.888375,
+      "femtobun_object": 22.912709,
+      "rust_build": 891.73675,
+      "shared_c_driver_object": 30.789,
+      "swift_build": 570.33025
+    },
+    "toolchain": {
+      "clang": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+      "developer_dir": "/Applications/Xcode-26.6.app/Contents/Developer",
+      "python": "Python 3.13.14",
+      "rust": "rustc 1.91.1 (ed61e7d7e 2025-11-07)",
+      "swift": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)"
+    }
+  },
+  "correctness": {
+    "c_formula": {
+      "0": 0,
+      "1": 0,
+      "10": 120,
+      "1000": 166167000,
+      "2": 0,
+      "2000000": 1333331333334000000,
+      "3": 4
+    },
+    "c_loop": {
+      "0": 0,
+      "1": 0,
+      "10": 120,
+      "1000": 166167000,
+      "2": 0,
+      "2000000": 1333331333334000000,
+      "3": 4
+    },
+    "femtobun": {
+      "0": 0,
+      "1": 0,
+      "10": 120,
+      "1000": 166167000,
+      "2": 0,
+      "2000000": 1333331333334000000,
+      "3": 4
+    },
+    "femtobun_generic": {
+      "0": 0,
+      "1": 0,
+      "10": 120,
+      "1000": 166167000,
+      "2": 0,
+      "2000000": 1333331333334000000,
+      "3": 4
+    },
+    "python_loop": {
+      "0": 0,
+      "1": 0,
+      "10": 120,
+      "1000": 166167000,
+      "2": 0,
+      "2000000": 1333331333334000000,
+      "3": 4
+    },
+    "rust_loop": {
+      "0": 0,
+      "1": 0,
+      "10": 120,
+      "1000": 166167000,
+      "2": 0,
+      "2000000": 1333331333334000000,
+      "3": 4
+    },
+    "swift_loop": {
+      "0": 0,
+      "1": 0,
+      "10": 120,
+      "1000": 166167000,
+      "2": 0,
+      "2000000": 1333331333334000000,
+      "3": 4
+    }
+  },
+  "generated_at_utc": "2026-09-02T02:21:36Z",
+  "host": {
+    "cpu": "Apple M2 Max",
+    "hardware_model": "Mac14,13",
+    "logical_cpus": "12",
+    "machine": "arm64",
+    "macos": "ProductName:\t\tmacOS\nProductVersion:\t\t27.0\nBuildVersion:\t\t26A5416b",
+    "memory_bytes": "68719476736",
+    "platform": "macOS-27.0-arm64-arm-64bit-Mach-O"
+  },
+  "raw_samples": {
+    "c_formula": [
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 147936333,
+        "external_elapsed_ns": 151495667,
+        "reps": 64000000,
+        "trial": 0
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 148998000,
+        "external_elapsed_ns": 152632958,
+        "reps": 64000000,
+        "trial": 1
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 146661916,
+        "external_elapsed_ns": 150274875,
+        "reps": 64000000,
+        "trial": 2
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 146724208,
+        "external_elapsed_ns": 150250417,
+        "reps": 64000000,
+        "trial": 3
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 146462542,
+        "external_elapsed_ns": 150221875,
+        "reps": 64000000,
+        "trial": 4
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 146167541,
+        "external_elapsed_ns": 149724500,
+        "reps": 64000000,
+        "trial": 5
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 146900333,
+        "external_elapsed_ns": 150367750,
+        "reps": 64000000,
+        "trial": 6
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 147151667,
+        "external_elapsed_ns": 150405292,
+        "reps": 64000000,
+        "trial": 7
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 147151917,
+        "external_elapsed_ns": 151157916,
+        "reps": 64000000,
+        "trial": 8
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 147014583,
+        "external_elapsed_ns": 150596541,
+        "reps": 64000000,
+        "trial": 9
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 146981250,
+        "external_elapsed_ns": 150636125,
+        "reps": 64000000,
+        "trial": 10
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 147416792,
+        "external_elapsed_ns": 150824084,
+        "reps": 64000000,
+        "trial": 11
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 147077417,
+        "external_elapsed_ns": 150477917,
+        "reps": 64000000,
+        "trial": 12
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 147803250,
+        "external_elapsed_ns": 151578416,
+        "reps": 64000000,
+        "trial": 13
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 147079125,
+        "external_elapsed_ns": 150586292,
+        "reps": 64000000,
+        "trial": 14
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 148180250,
+        "external_elapsed_ns": 152338166,
+        "reps": 64000000,
+        "trial": 15
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 150517084,
+        "external_elapsed_ns": 154155875,
+        "reps": 64000000,
+        "trial": 16
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 149025541,
+        "external_elapsed_ns": 152688666,
+        "reps": 64000000,
+        "trial": 17
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 149126916,
+        "external_elapsed_ns": 153087583,
+        "reps": 64000000,
+        "trial": 18
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 146258541,
+        "external_elapsed_ns": 149761542,
+        "reps": 64000000,
+        "trial": 19
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 146735333,
+        "external_elapsed_ns": 150140791,
+        "reps": 64000000,
+        "trial": 20
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 146147208,
+        "external_elapsed_ns": 149475375,
+        "reps": 64000000,
+        "trial": 21
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 148270292,
+        "external_elapsed_ns": 151912833,
+        "reps": 64000000,
+        "trial": 22
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 149192875,
+        "external_elapsed_ns": 152957875,
+        "reps": 64000000,
+        "trial": 23
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 149913791,
+        "external_elapsed_ns": 153080500,
+        "reps": 64000000,
+        "trial": 24
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 150407542,
+        "external_elapsed_ns": 153690458,
+        "reps": 64000000,
+        "trial": 25
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 149006083,
+        "external_elapsed_ns": 152768917,
+        "reps": 64000000,
+        "trial": 26
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 148545333,
+        "external_elapsed_ns": 152288083,
+        "reps": 64000000,
+        "trial": 27
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 149700125,
+        "external_elapsed_ns": 153219584,
+        "reps": 64000000,
+        "trial": 28
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 150278542,
+        "external_elapsed_ns": 153976375,
+        "reps": 64000000,
+        "trial": 29
+      },
+      {
+        "checksum": 11509124007198848650,
+        "elapsed_ns": 149641458,
+        "external_elapsed_ns": 153533125,
+        "reps": 64000000,
+        "trial": 30
+      }
+    ],
+    "c_loop": [
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 74995083,
+        "external_elapsed_ns": 78948333,
+        "reps": 239,
+        "trial": 0
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 75751250,
+        "external_elapsed_ns": 79973583,
+        "reps": 239,
+        "trial": 1
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 74961458,
+        "external_elapsed_ns": 79098000,
+        "reps": 239,
+        "trial": 2
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 75445875,
+        "external_elapsed_ns": 79766583,
+        "reps": 239,
+        "trial": 3
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 75807625,
+        "external_elapsed_ns": 80119625,
+        "reps": 239,
+        "trial": 4
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 75061041,
+        "external_elapsed_ns": 79406917,
+        "reps": 239,
+        "trial": 5
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 75988500,
+        "external_elapsed_ns": 80014709,
+        "reps": 239,
+        "trial": 6
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 76107917,
+        "external_elapsed_ns": 80314209,
+        "reps": 239,
+        "trial": 7
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 76066125,
+        "external_elapsed_ns": 80350083,
+        "reps": 239,
+        "trial": 8
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 76895916,
+        "external_elapsed_ns": 81273250,
+        "reps": 239,
+        "trial": 9
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 76414792,
+        "external_elapsed_ns": 81095500,
+        "reps": 239,
+        "trial": 10
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 76465791,
+        "external_elapsed_ns": 80718542,
+        "reps": 239,
+        "trial": 11
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 76816250,
+        "external_elapsed_ns": 81550708,
+        "reps": 239,
+        "trial": 12
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 75574250,
+        "external_elapsed_ns": 79985000,
+        "reps": 239,
+        "trial": 13
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 75796000,
+        "external_elapsed_ns": 79966333,
+        "reps": 239,
+        "trial": 14
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 76410250,
+        "external_elapsed_ns": 81187291,
+        "reps": 239,
+        "trial": 15
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 76704958,
+        "external_elapsed_ns": 81733791,
+        "reps": 239,
+        "trial": 16
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 75907417,
+        "external_elapsed_ns": 80452791,
+        "reps": 239,
+        "trial": 17
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 75608833,
+        "external_elapsed_ns": 80211083,
+        "reps": 239,
+        "trial": 18
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 76181083,
+        "external_elapsed_ns": 80393416,
+        "reps": 239,
+        "trial": 19
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 75721875,
+        "external_elapsed_ns": 79823584,
+        "reps": 239,
+        "trial": 20
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 75782625,
+        "external_elapsed_ns": 79745625,
+        "reps": 239,
+        "trial": 21
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 76443125,
+        "external_elapsed_ns": 80739250,
+        "reps": 239,
+        "trial": 22
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 76643250,
+        "external_elapsed_ns": 80863083,
+        "reps": 239,
+        "trial": 23
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 76136375,
+        "external_elapsed_ns": 80140709,
+        "reps": 239,
+        "trial": 24
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 76333292,
+        "external_elapsed_ns": 80384750,
+        "reps": 239,
+        "trial": 25
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 76087125,
+        "external_elapsed_ns": 80285833,
+        "reps": 239,
+        "trial": 26
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 78335875,
+        "external_elapsed_ns": 82957000,
+        "reps": 239,
+        "trial": 27
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 76189375,
+        "external_elapsed_ns": 80466875,
+        "reps": 239,
+        "trial": 28
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 76596083,
+        "external_elapsed_ns": 81147625,
+        "reps": 239,
+        "trial": 29
+      },
+      {
+        "checksum": 17339326766335442782,
+        "elapsed_ns": 76914833,
+        "external_elapsed_ns": 81123167,
+        "reps": 239,
+        "trial": 30
+      }
+    ],
+    "femtobun": [
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 144226417,
+        "external_elapsed_ns": 147637167,
+        "reps": 62000000,
+        "trial": 0
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 144015750,
+        "external_elapsed_ns": 147536625,
+        "reps": 62000000,
+        "trial": 1
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 143570333,
+        "external_elapsed_ns": 147289625,
+        "reps": 62000000,
+        "trial": 2
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 144043208,
+        "external_elapsed_ns": 147497042,
+        "reps": 62000000,
+        "trial": 3
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 143734542,
+        "external_elapsed_ns": 147527958,
+        "reps": 62000000,
+        "trial": 4
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 144049541,
+        "external_elapsed_ns": 147475291,
+        "reps": 62000000,
+        "trial": 5
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 144439625,
+        "external_elapsed_ns": 148669708,
+        "reps": 62000000,
+        "trial": 6
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 144716792,
+        "external_elapsed_ns": 148413541,
+        "reps": 62000000,
+        "trial": 7
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 144909750,
+        "external_elapsed_ns": 148478041,
+        "reps": 62000000,
+        "trial": 8
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 147436542,
+        "external_elapsed_ns": 151050083,
+        "reps": 62000000,
+        "trial": 9
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 144347833,
+        "external_elapsed_ns": 148001750,
+        "reps": 62000000,
+        "trial": 10
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 144448667,
+        "external_elapsed_ns": 148451125,
+        "reps": 62000000,
+        "trial": 11
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 144693500,
+        "external_elapsed_ns": 148540458,
+        "reps": 62000000,
+        "trial": 12
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 143986791,
+        "external_elapsed_ns": 147798500,
+        "reps": 62000000,
+        "trial": 13
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 144523125,
+        "external_elapsed_ns": 147857250,
+        "reps": 62000000,
+        "trial": 14
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 144895750,
+        "external_elapsed_ns": 148593958,
+        "reps": 62000000,
+        "trial": 15
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 142948208,
+        "external_elapsed_ns": 146405542,
+        "reps": 62000000,
+        "trial": 16
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 145980458,
+        "external_elapsed_ns": 149829750,
+        "reps": 62000000,
+        "trial": 17
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 146184209,
+        "external_elapsed_ns": 150139541,
+        "reps": 62000000,
+        "trial": 18
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 144457959,
+        "external_elapsed_ns": 147900583,
+        "reps": 62000000,
+        "trial": 19
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 144015750,
+        "external_elapsed_ns": 147765916,
+        "reps": 62000000,
+        "trial": 20
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 144001042,
+        "external_elapsed_ns": 147925250,
+        "reps": 62000000,
+        "trial": 21
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 144174458,
+        "external_elapsed_ns": 147544875,
+        "reps": 62000000,
+        "trial": 22
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 146023084,
+        "external_elapsed_ns": 149860750,
+        "reps": 62000000,
+        "trial": 23
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 145966625,
+        "external_elapsed_ns": 149826458,
+        "reps": 62000000,
+        "trial": 24
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 146929666,
+        "external_elapsed_ns": 150433542,
+        "reps": 62000000,
+        "trial": 25
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 149300208,
+        "external_elapsed_ns": 153237208,
+        "reps": 62000000,
+        "trial": 26
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 146103208,
+        "external_elapsed_ns": 149571541,
+        "reps": 62000000,
+        "trial": 27
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 145751709,
+        "external_elapsed_ns": 149392458,
+        "reps": 62000000,
+        "trial": 28
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 145688042,
+        "external_elapsed_ns": 149277958,
+        "reps": 62000000,
+        "trial": 29
+      },
+      {
+        "checksum": 16369824385920941165,
+        "elapsed_ns": 146111458,
+        "external_elapsed_ns": 149679708,
+        "reps": 62000000,
+        "trial": 30
+      }
+    ],
+    "femtobun_generic": [
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 77842917,
+        "external_elapsed_ns": 81982208,
+        "reps": 245,
+        "trial": 0
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 77049500,
+        "external_elapsed_ns": 81144583,
+        "reps": 245,
+        "trial": 1
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 77805125,
+        "external_elapsed_ns": 82186125,
+        "reps": 245,
+        "trial": 2
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 77229708,
+        "external_elapsed_ns": 81669750,
+        "reps": 245,
+        "trial": 3
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 78072333,
+        "external_elapsed_ns": 82122000,
+        "reps": 245,
+        "trial": 4
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 77048875,
+        "external_elapsed_ns": 81223125,
+        "reps": 245,
+        "trial": 5
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 77778542,
+        "external_elapsed_ns": 82263750,
+        "reps": 245,
+        "trial": 6
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 77315875,
+        "external_elapsed_ns": 81665000,
+        "reps": 245,
+        "trial": 7
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 77841875,
+        "external_elapsed_ns": 82085042,
+        "reps": 245,
+        "trial": 8
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 79216209,
+        "external_elapsed_ns": 83660834,
+        "reps": 245,
+        "trial": 9
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 77751209,
+        "external_elapsed_ns": 82341208,
+        "reps": 245,
+        "trial": 10
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 77584292,
+        "external_elapsed_ns": 81474333,
+        "reps": 245,
+        "trial": 11
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 79120875,
+        "external_elapsed_ns": 83673291,
+        "reps": 245,
+        "trial": 12
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 77718625,
+        "external_elapsed_ns": 81978625,
+        "reps": 245,
+        "trial": 13
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 77673459,
+        "external_elapsed_ns": 82111000,
+        "reps": 245,
+        "trial": 14
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 79253709,
+        "external_elapsed_ns": 83880042,
+        "reps": 245,
+        "trial": 15
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 78751458,
+        "external_elapsed_ns": 83059542,
+        "reps": 245,
+        "trial": 16
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 77747792,
+        "external_elapsed_ns": 82405333,
+        "reps": 245,
+        "trial": 17
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 77401292,
+        "external_elapsed_ns": 81574125,
+        "reps": 245,
+        "trial": 18
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 77845459,
+        "external_elapsed_ns": 82094250,
+        "reps": 245,
+        "trial": 19
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 78192667,
+        "external_elapsed_ns": 82402250,
+        "reps": 245,
+        "trial": 20
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 78111291,
+        "external_elapsed_ns": 82608959,
+        "reps": 245,
+        "trial": 21
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 77306708,
+        "external_elapsed_ns": 81648167,
+        "reps": 245,
+        "trial": 22
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 78073125,
+        "external_elapsed_ns": 82069459,
+        "reps": 245,
+        "trial": 23
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 78140750,
+        "external_elapsed_ns": 82383541,
+        "reps": 245,
+        "trial": 24
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 80549583,
+        "external_elapsed_ns": 84943417,
+        "reps": 245,
+        "trial": 25
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 80480833,
+        "external_elapsed_ns": 84862083,
+        "reps": 245,
+        "trial": 26
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 79714750,
+        "external_elapsed_ns": 84111292,
+        "reps": 245,
+        "trial": 27
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 78968458,
+        "external_elapsed_ns": 83045125,
+        "reps": 245,
+        "trial": 28
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 78335625,
+        "external_elapsed_ns": 82576791,
+        "reps": 245,
+        "trial": 29
+      },
+      {
+        "checksum": 12537236001389825781,
+        "elapsed_ns": 79888625,
+        "external_elapsed_ns": 84298125,
+        "reps": 245,
+        "trial": 30
+      }
+    ],
+    "python_loop": [
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 89489042,
+        "external_elapsed_ns": 296527875,
+        "reps": 1,
+        "trial": 0
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 85960500,
+        "external_elapsed_ns": 282395375,
+        "reps": 1,
+        "trial": 1
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 91181750,
+        "external_elapsed_ns": 296322792,
+        "reps": 1,
+        "trial": 2
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 86927042,
+        "external_elapsed_ns": 284742958,
+        "reps": 1,
+        "trial": 3
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 85748292,
+        "external_elapsed_ns": 283652500,
+        "reps": 1,
+        "trial": 4
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 84419292,
+        "external_elapsed_ns": 277092792,
+        "reps": 1,
+        "trial": 5
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 84867708,
+        "external_elapsed_ns": 280303625,
+        "reps": 1,
+        "trial": 6
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 88096167,
+        "external_elapsed_ns": 290095875,
+        "reps": 1,
+        "trial": 7
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 88312666,
+        "external_elapsed_ns": 286960166,
+        "reps": 1,
+        "trial": 8
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 87707250,
+        "external_elapsed_ns": 289833833,
+        "reps": 1,
+        "trial": 9
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 85492125,
+        "external_elapsed_ns": 283462291,
+        "reps": 1,
+        "trial": 10
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 92908750,
+        "external_elapsed_ns": 297470333,
+        "reps": 1,
+        "trial": 11
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 85466834,
+        "external_elapsed_ns": 283747583,
+        "reps": 1,
+        "trial": 12
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 88275375,
+        "external_elapsed_ns": 291298417,
+        "reps": 1,
+        "trial": 13
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 83621125,
+        "external_elapsed_ns": 276593584,
+        "reps": 1,
+        "trial": 14
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 88135333,
+        "external_elapsed_ns": 288391667,
+        "reps": 1,
+        "trial": 15
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 87483167,
+        "external_elapsed_ns": 287677750,
+        "reps": 1,
+        "trial": 16
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 87045291,
+        "external_elapsed_ns": 286281875,
+        "reps": 1,
+        "trial": 17
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 85505667,
+        "external_elapsed_ns": 282126958,
+        "reps": 1,
+        "trial": 18
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 88142750,
+        "external_elapsed_ns": 290997917,
+        "reps": 1,
+        "trial": 19
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 86435584,
+        "external_elapsed_ns": 284518708,
+        "reps": 1,
+        "trial": 20
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 84062750,
+        "external_elapsed_ns": 277408834,
+        "reps": 1,
+        "trial": 21
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 89159292,
+        "external_elapsed_ns": 292197209,
+        "reps": 1,
+        "trial": 22
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 84964000,
+        "external_elapsed_ns": 281563167,
+        "reps": 1,
+        "trial": 23
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 87900542,
+        "external_elapsed_ns": 289115416,
+        "reps": 1,
+        "trial": 24
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 84440042,
+        "external_elapsed_ns": 277992125,
+        "reps": 1,
+        "trial": 25
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 93432625,
+        "external_elapsed_ns": 304953333,
+        "reps": 1,
+        "trial": 26
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 84032291,
+        "external_elapsed_ns": 279595917,
+        "reps": 1,
+        "trial": 27
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 86837958,
+        "external_elapsed_ns": 287201458,
+        "reps": 1,
+        "trial": 28
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 86150083,
+        "external_elapsed_ns": 287171750,
+        "reps": 1,
+        "trial": 29
+      },
+      {
+        "checksum": 7187960481936396328,
+        "elapsed_ns": 86367917,
+        "external_elapsed_ns": 283268625,
+        "reps": 1,
+        "trial": 30
+      }
+    ],
+    "rust_loop": [
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 139025208,
+        "external_elapsed_ns": 143495958,
+        "reps": 440,
+        "trial": 0
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 139208125,
+        "external_elapsed_ns": 143834375,
+        "reps": 440,
+        "trial": 1
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 139308250,
+        "external_elapsed_ns": 143716792,
+        "reps": 440,
+        "trial": 2
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 139117084,
+        "external_elapsed_ns": 143714250,
+        "reps": 440,
+        "trial": 3
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 138032583,
+        "external_elapsed_ns": 142726959,
+        "reps": 440,
+        "trial": 4
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 139292125,
+        "external_elapsed_ns": 143833667,
+        "reps": 440,
+        "trial": 5
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 138590375,
+        "external_elapsed_ns": 143413583,
+        "reps": 440,
+        "trial": 6
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 139647125,
+        "external_elapsed_ns": 144239958,
+        "reps": 440,
+        "trial": 7
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 138601083,
+        "external_elapsed_ns": 143199833,
+        "reps": 440,
+        "trial": 8
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 141448500,
+        "external_elapsed_ns": 146258291,
+        "reps": 440,
+        "trial": 9
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 140546083,
+        "external_elapsed_ns": 144993000,
+        "reps": 440,
+        "trial": 10
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 139586584,
+        "external_elapsed_ns": 143911167,
+        "reps": 440,
+        "trial": 11
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 141454291,
+        "external_elapsed_ns": 146541917,
+        "reps": 440,
+        "trial": 12
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 139653333,
+        "external_elapsed_ns": 144278250,
+        "reps": 440,
+        "trial": 13
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 138758917,
+        "external_elapsed_ns": 143158291,
+        "reps": 440,
+        "trial": 14
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 138989792,
+        "external_elapsed_ns": 144289584,
+        "reps": 440,
+        "trial": 15
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 139776917,
+        "external_elapsed_ns": 144294125,
+        "reps": 440,
+        "trial": 16
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 141777042,
+        "external_elapsed_ns": 146656625,
+        "reps": 440,
+        "trial": 17
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 140794875,
+        "external_elapsed_ns": 145541292,
+        "reps": 440,
+        "trial": 18
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 141843875,
+        "external_elapsed_ns": 146355875,
+        "reps": 440,
+        "trial": 19
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 139215625,
+        "external_elapsed_ns": 143599583,
+        "reps": 440,
+        "trial": 20
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 139090500,
+        "external_elapsed_ns": 143654625,
+        "reps": 440,
+        "trial": 21
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 139788375,
+        "external_elapsed_ns": 144138917,
+        "reps": 440,
+        "trial": 22
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 140119583,
+        "external_elapsed_ns": 144588750,
+        "reps": 440,
+        "trial": 23
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 142553792,
+        "external_elapsed_ns": 147054584,
+        "reps": 440,
+        "trial": 24
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 140701667,
+        "external_elapsed_ns": 145223959,
+        "reps": 440,
+        "trial": 25
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 143540250,
+        "external_elapsed_ns": 148098708,
+        "reps": 440,
+        "trial": 26
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 141762167,
+        "external_elapsed_ns": 146149000,
+        "reps": 440,
+        "trial": 27
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 141012125,
+        "external_elapsed_ns": 145906166,
+        "reps": 440,
+        "trial": 28
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 141503292,
+        "external_elapsed_ns": 145819834,
+        "reps": 440,
+        "trial": 29
+      },
+      {
+        "checksum": 13597259711573772764,
+        "elapsed_ns": 142799625,
+        "external_elapsed_ns": 147239084,
+        "reps": 440,
+        "trial": 30
+      }
+    ],
+    "swift_loop": [
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 76532291,
+        "external_elapsed_ns": 84726750,
+        "reps": 241,
+        "trial": 0
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 76111209,
+        "external_elapsed_ns": 84553000,
+        "reps": 241,
+        "trial": 1
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 75876708,
+        "external_elapsed_ns": 83603375,
+        "reps": 241,
+        "trial": 2
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 77036625,
+        "external_elapsed_ns": 84740458,
+        "reps": 241,
+        "trial": 3
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 76541375,
+        "external_elapsed_ns": 84332417,
+        "reps": 241,
+        "trial": 4
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 75609833,
+        "external_elapsed_ns": 84219417,
+        "reps": 241,
+        "trial": 5
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 76377708,
+        "external_elapsed_ns": 83978917,
+        "reps": 241,
+        "trial": 6
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 76922708,
+        "external_elapsed_ns": 84676291,
+        "reps": 241,
+        "trial": 7
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 76816375,
+        "external_elapsed_ns": 85030666,
+        "reps": 241,
+        "trial": 8
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 76270916,
+        "external_elapsed_ns": 84574666,
+        "reps": 241,
+        "trial": 9
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 76120000,
+        "external_elapsed_ns": 84486750,
+        "reps": 241,
+        "trial": 10
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 76186500,
+        "external_elapsed_ns": 84280333,
+        "reps": 241,
+        "trial": 11
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 78152583,
+        "external_elapsed_ns": 86674042,
+        "reps": 241,
+        "trial": 12
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 76984792,
+        "external_elapsed_ns": 85308458,
+        "reps": 241,
+        "trial": 13
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 77159834,
+        "external_elapsed_ns": 85174667,
+        "reps": 241,
+        "trial": 14
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 77003792,
+        "external_elapsed_ns": 85177792,
+        "reps": 241,
+        "trial": 15
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 77434375,
+        "external_elapsed_ns": 85351708,
+        "reps": 241,
+        "trial": 16
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 77706042,
+        "external_elapsed_ns": 86567667,
+        "reps": 241,
+        "trial": 17
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 76266583,
+        "external_elapsed_ns": 85160625,
+        "reps": 241,
+        "trial": 18
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 76953291,
+        "external_elapsed_ns": 84930083,
+        "reps": 241,
+        "trial": 19
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 76888167,
+        "external_elapsed_ns": 85088500,
+        "reps": 241,
+        "trial": 20
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 75768625,
+        "external_elapsed_ns": 84315416,
+        "reps": 241,
+        "trial": 21
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 77247500,
+        "external_elapsed_ns": 85703833,
+        "reps": 241,
+        "trial": 22
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 77444791,
+        "external_elapsed_ns": 86152375,
+        "reps": 241,
+        "trial": 23
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 77216375,
+        "external_elapsed_ns": 85712041,
+        "reps": 241,
+        "trial": 24
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 79010875,
+        "external_elapsed_ns": 86285792,
+        "reps": 241,
+        "trial": 25
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 77525125,
+        "external_elapsed_ns": 85738625,
+        "reps": 241,
+        "trial": 26
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 77944083,
+        "external_elapsed_ns": 86579209,
+        "reps": 241,
+        "trial": 27
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 77267916,
+        "external_elapsed_ns": 85383833,
+        "reps": 241,
+        "trial": 28
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 76931000,
+        "external_elapsed_ns": 84686542,
+        "reps": 241,
+        "trial": 29
+      },
+      {
+        "checksum": 2054484290619078725,
+        "elapsed_ns": 78218000,
+        "external_elapsed_ns": 86228417,
+        "reps": 241,
+        "trial": 30
+      }
+    ]
+  },
+  "run_directory": "$RUN_DIR",
+  "schema": "femtobun.benchmark/0",
+  "summary": {
+    "c_formula": {
+      "artifacts": {
+        "artifact": "$RUN_DIR/bin/c_formula",
+        "artifact_bytes": 33912,
+        "authored_source": "$REPO/bench/c/formula.c",
+        "authored_source_bytes": 286
+      },
+      "external_ns_per_call": {
+        "mad": 0.019074874999999825,
+        "max": 2.408685546875,
+        "median": 2.367119796875,
+        "min": 2.335552734375,
+        "p05": 2.339734703125,
+        "p95": 2.4036471328125
+      },
+      "internal_ns_per_call": {
+        "mad": 0.017833343750000008,
+        "max": 2.3518294375,
+        "median": 2.30942578125,
+        "min": 2.283550125,
+        "p05": 2.284578765625,
+        "p95": 2.34911003125
+      },
+      "label": "C formula oracle",
+      "peak_rss_bytes": 1736704,
+      "reps_per_trial": 64000000,
+      "speedup_vs_c_loop": 137888.4612570906
+    },
+    "c_loop": {
+      "artifacts": {
+        "artifact": "$RUN_DIR/bin/c_loop",
+        "artifact_bytes": 33912,
+        "authored_source": "$REPO/bench/c/loop.c",
+        "authored_source_bytes": 310
+      },
+      "external_ns_per_call": {
+        "mad": 1628.3138075313764,
+        "max": 347100.41841004184,
+        "median": 336192.8158995816,
+        "min": 330327.7531380753,
+        "p05": 331600.2447698745,
+        "p95": 341599.37029288703
+      },
+      "internal_ns_per_call": {
+        "mad": 1492.330543933087,
+        "max": 327765.16736401676,
+        "median": 318443.16736401676,
+        "min": 313646.2677824268,
+        "p05": 313924.94560669456,
+        "p95": 321779.80962343095
+      },
+      "label": "C loop",
+      "peak_rss_bytes": 1753088,
+      "reps_per_trial": 239,
+      "speedup_vs_c_loop": 1.0
+    },
+    "femtobun": {
+      "artifacts": {
+        "artifact": "$RUN_DIR/bin/femtobun",
+        "artifact_bytes": 33912,
+        "authored_source": "$RUN_DIR/generated/femtobun_specialized.c",
+        "authored_source_bytes": 452,
+        "canonical_source": "$REPO/examples/sum_even_squares.fbu",
+        "canonical_source_bytes": 63,
+        "generated_backend_source": "$RUN_DIR/generated/femtobun_specialized.c",
+        "generated_backend_source_bytes": 452
+      },
+      "external_ns_per_call": {
+        "mad": 0.014749999999999819,
+        "max": 2.4715678709677418,
+        "median": 2.3943729838709675,
+        "min": 2.3613797096774194,
+        "p05": 2.377136419354839,
+        "p95": 2.431319556451613
+      },
+      "internal_ns_per_call": {
+        "mad": 0.00842069354838726,
+        "max": 2.408067870967742,
+        "median": 2.3310181451612904,
+        "min": 2.305616258064516,
+        "p05": 2.316974798387097,
+        "p95": 2.373921032258065
+      },
+      "label": "Femtobun specialized",
+      "peak_rss_bytes": 1753088,
+      "reps_per_trial": 62000000,
+      "speedup_vs_c_loop": 136611.19199137882
+    },
+    "femtobun_generic": {
+      "artifacts": {
+        "artifact": "$RUN_DIR/bin/femtobun_generic",
+        "artifact_bytes": 33920,
+        "authored_source": "$RUN_DIR/generated/femtobun_generic.c",
+        "authored_source_bytes": 476,
+        "canonical_source": "$REPO/examples/sum_even_squares.fbu",
+        "canonical_source_bytes": 63,
+        "generated_backend_source": "$RUN_DIR/generated/femtobun_generic.c",
+        "generated_backend_source_bytes": 476
+      },
+      "external_ns_per_call": {
+        "mad": 2424.489795918402,
+        "max": 346707.8244897959,
+        "median": 335770.4081632653,
+        "min": 331202.3795918367,
+        "p05": 332035.6285714286,
+        "p95": 345224.9142857143
+      },
+      "internal_ns_per_call": {
+        "mad": 1812.9265306122252,
+        "max": 328773.8081632653,
+        "median": 317736.56734693877,
+        "min": 314485.20408163266,
+        "p05": 314855.52653061226,
+        "p95": 327284.6081632653
+      },
+      "label": "Femtobun rule disabled",
+      "peak_rss_bytes": 1753088,
+      "reps_per_trial": 245,
+      "speedup_vs_c_loop": 1.0022238548838682
+    },
+    "python_loop": {
+      "artifacts": {
+        "artifact": "$PYTHON",
+        "artifact_bytes": 34640,
+        "authored_source": "$REPO/bench/python/main.py",
+        "authored_source_bytes": 1386
+      },
+      "external_ns_per_call": {
+        "mad": 3886500.0,
+        "max": 304953333.0,
+        "median": 286281875.0,
+        "min": 276593584.0,
+        "p05": 277250813.0,
+        "p95": 296999104.0
+      },
+      "internal_ns_per_call": {
+        "mad": 1345833.0,
+        "max": 93432625.0,
+        "median": 86837958.0,
+        "min": 83621125.0,
+        "p05": 84047520.5,
+        "p95": 92045250.0
+      },
+      "label": "Python loop",
+      "peak_rss_bytes": 14483456,
+      "reps_per_trial": 1,
+      "speedup_vs_c_loop": 0.003667096448352882
+    },
+    "rust_loop": {
+      "artifacts": {
+        "artifact": "$RUN_DIR/bin/rust_loop",
+        "artifact_bytes": 354176,
+        "authored_source": "$REPO/bench/rust/main.rs",
+        "authored_source_bytes": 1307
+      },
+      "external_ns_per_call": {
+        "mad": 1990.9113636363763,
+        "max": 336587.9727272727,
+        "median": 327930.87272727274,
+        "min": 324379.45227272727,
+        "p05": 325406.9590909091,
+        "p95": 334424.6227272727
+      },
+      "internal_ns_per_call": {
+        "mad": 2101.704545454588,
+        "max": 326227.8409090909,
+        "median": 317674.81136363634,
+        "min": 313710.4159090909,
+        "p05": 314990.2931818182,
+        "p95": 324265.2465909091
+      },
+      "label": "Rust loop",
+      "peak_rss_bytes": 1933312,
+      "reps_per_trial": 440,
+      "speedup_vs_c_loop": 1.0024186872011736
+    },
+    "swift_loop": {
+      "artifacts": {
+        "artifact": "$RUN_DIR/bin/swift_loop",
+        "artifact_bytes": 60264,
+        "authored_source": "$REPO/bench/swift/main.swift",
+        "authored_source_bytes": 1087
+      },
+      "external_ns_per_call": {
+        "mad": 2496.887966804963,
+        "max": 359643.3278008299,
+        "median": 353064.3153526971,
+        "min": 346901.97095435683,
+        "p05": 348959.1991701245,
+        "p95": 359225.8838174274
+      },
+      "internal_ns_per_call": {
+        "mad": 2039.419087136921,
+        "max": 327845.95435684646,
+        "median": 319308.2614107884,
+        "min": 313733.7468879668,
+        "p05": 314616.8734439834,
+        "p95": 324420.29668049794
+      },
+      "label": "Swift loop",
+      "peak_rss_bytes": 6127616,
+      "reps_per_trial": 241,
+      "speedup_vs_c_loop": 0.9972907245088197
+    }
+  },
+  "warning": "Local exploratory result. The host OS is a beta and CPU cores were not pinned.",
+  "workload": {
+    "expected_result": 1333331333334000000,
+    "integer_semantics": "u64 wrapping sum, input max 2^32",
+    "n": 2000000,
+    "name": "sum squares of even unsigned integers below dynamic n",
+    "seed": 6411,
+    "target_trial_ms": 75.0,
+    "trials": 31
+  }
+}

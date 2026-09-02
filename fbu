@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+
+fbu_python=${FBU_PYTHON_EXECUTABLE:-${FBU_PYTHON:-python3}}
+exec "$fbu_python" -m femtobun "$@"

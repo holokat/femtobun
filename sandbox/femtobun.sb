@@ -1,0 +1,43 @@
+(version 1)
+
+(deny default)
+(deny network*)
+
+; The compiler and benchmark may start reviewed child processes.
+(allow process*)
+(allow signal (target self))
+
+; Native tools and programs need system metadata and service lookup.
+(allow sysctl-read)
+(allow mach-lookup)
+
+; Read access is limited to the reviewed project, disposable work area,
+; selected toolchains, and operating-system files required to launch them.
+(allow file-read-metadata)
+(allow file-read*
+    (literal "/")
+    (subpath (param "FBU_PROJECT_ROOT"))
+    (subpath (param "FBU_WORK_DIR"))
+    (subpath (param "FBU_DEVELOPER_CONTENTS"))
+    (subpath (param "FBU_DEVELOPER_DIR"))
+    (subpath "/Library/Apple")
+    (subpath "/Library/Developer")
+    (subpath "/System")
+    (subpath "/bin")
+    (subpath "/dev")
+    (subpath (param "FBU_PYTHON_PREFIX"))
+    (subpath (param "FBU_PYTHON_BASE_PREFIX"))
+    (subpath (param "FBU_PYTHON_EXEC_ROOT"))
+    (subpath "/private/etc")
+    (subpath "/private/var/db")
+    (subpath "/private/var/select")
+    (subpath "/sbin")
+    (subpath "/usr")
+    (subpath (param "FBU_CARGO_BIN"))
+    (literal (param "FBU_RUSTUP_SETTINGS"))
+    (subpath (param "FBU_RUSTUP_TOOLCHAINS"))
+    (subpath (param "FBU_RUSTUP_HASHES")))
+
+; Only the disposable work directory is writable.
+(allow file-write* (subpath (param "FBU_WORK_DIR")))
+(allow file-write-data (literal "/dev/null"))

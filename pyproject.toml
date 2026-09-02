@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "femtobun"
+version = "0.1.0"
+description = "A compact typed-graph language experiment for checked agent edits and native lowering"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+fbu = "femtobun.cli:main"
+
+[tool.setuptools]
+packages = ["femtobun"]

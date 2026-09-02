@@ -1,0 +1,17 @@
+{
+  "schema": "femtobun.patch/0",
+  "base_sha256": "d8885d43d03adc7a3ac9130b0e5e12771625ccb5d0b36279719585c11f154669",
+  "ops": [
+    {
+      "op": "set_attr",
+      "node": 20,
+      "key": "value",
+      "expect": 0,
+      "value": 1
+    }
+  ],
+  "envelope": {
+    "interface_unchanged": true,
+    "touch_nodes": [20]
+  }
+}
