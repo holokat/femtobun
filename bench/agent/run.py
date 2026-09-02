@@ -28,12 +28,14 @@ from bench.agent.cloudflare import (  # noqa: E402
     maximum_call_cost,
 )
 from bench.agent.tasks import LANGUAGES, TASKS, prompt_for  # noqa: E402
+from femtobun.capsule import CAPSULE_RESPONSE_SCHEMA  # noqa: E402
 
 
 DEFAULT_MODELS = tuple(MODEL_PRICES_PER_MILLION)
 MAX_TOKENS = 1000
+CAPSULE_MAX_TOKENS = 64
 MAX_ATTEMPTS = 2
-MAX_REQUESTS = 24
+MAX_REQUESTS = 32
 
 
 def _slug(value: str) -> str:
@@ -179,6 +181,7 @@ def main() -> int:
             for language in args.languages:
                 task = TASKS[task_id]
                 system, user = prompt_for(task, language)
+                max_tokens = CAPSULE_MAX_TOKENS if language == "femtobun-capsule" else MAX_TOKENS
                 messages: list[Mapping[str, str]] = [
                     {"role": "system", "content": system},
                     {"role": "user", "content": user},
@@ -194,6 +197,7 @@ def main() -> int:
                     "success": False,
                     "total_tokens": 0,
                     "estimated_cost_usd": 0.0,
+                    "max_output_tokens": max_tokens,
                 }
                 for attempt in range(1, MAX_ATTEMPTS + 1):
                     if request_count >= MAX_REQUESTS:
@@ -201,7 +205,7 @@ def main() -> int:
                         record["stop_reason"] = "request_limit"
                         break
                     prompt_chars = sum(len(message["content"]) for message in messages)
-                    ceiling = maximum_call_cost(model, prompt_chars, MAX_TOKENS)
+                    ceiling = maximum_call_cost(model, prompt_chars, max_tokens)
                     if total_cost + ceiling > args.budget:
                         stopped_for_budget = True
                         record["stop_reason"] = "local_cost_ceiling"
@@ -210,14 +214,22 @@ def main() -> int:
                         completion = client.complete(
                             model=model,
                             messages=messages,
-                            max_tokens=MAX_TOKENS,
+                            max_tokens=max_tokens,
                             metadata={
-                                "experiment": "femtobun-gauntlet-v0",
+                                "experiment": "femtobun-gauntlet-v1",
                                 "task": task_id,
                                 "language": language,
                                 "attempt": str(attempt),
                                 "model": _slug(model),
                             },
+                            response_schema=(
+                                CAPSULE_RESPONSE_SCHEMA
+                                if language == "femtobun-capsule"
+                                else None
+                            ),
+                            disable_thinking=(
+                                language == "femtobun-capsule" and "moonshotai" in model
+                            ),
                         )
                         request_count += 1
                         cost = estimated_cost(model, completion.usage)
@@ -258,26 +270,25 @@ def main() -> int:
                             record["success"] = True
                             record["final_evaluation"] = evaluation
                             break
+                        assistant_content = (
+                            completion.raw_content
+                            if isinstance(completion.raw_content, str)
+                            else json.dumps(completion.raw_content, separators=(",", ":"))
+                        )
+                        if language == "femtobun-capsule":
+                            repair_content = 'Invalid. Reply only {"v":integer}.'
+                        else:
+                            repair_content = json.dumps(
+                                {
+                                    "repair": "Your previous response failed. Return a corrected JSON object only.",
+                                    "diagnostic": evaluation,
+                                },
+                                separators=(",", ":"),
+                            )
                         messages = [
                             *messages,
-                            {
-                                "role": "assistant",
-                                "content": (
-                                    completion.raw_content
-                                    if isinstance(completion.raw_content, str)
-                                    else json.dumps(completion.raw_content, separators=(",", ":"))
-                                ),
-                            },
-                            {
-                                "role": "user",
-                                "content": json.dumps(
-                                    {
-                                        "repair": "Your previous response failed. Return a corrected JSON object only.",
-                                        "diagnostic": evaluation,
-                                    },
-                                    separators=(",", ":"),
-                                ),
-                            },
+                            {"role": "assistant", "content": assistant_content},
+                            {"role": "user", "content": repair_content},
                         ]
                     except GatewayError as error:
                         request_count += 1
@@ -318,6 +329,9 @@ def main() -> int:
             "languages": args.languages,
             "max_attempts": MAX_ATTEMPTS,
             "max_output_tokens_per_call": MAX_TOKENS,
+            "capsule_max_output_tokens_per_call": CAPSULE_MAX_TOKENS,
+            "capsule_structured_output": True,
+            "capsule_thinking": "disabled for Kimi",
             "temperature": 0,
             "seed": 4242,
             "cache": False,

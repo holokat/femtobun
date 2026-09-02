@@ -1,8 +1,8 @@
-# Femtobun 0.5 specification
+# Femtobun 0.6 specification
 
 ## Status and scope
 
-This document defines the implementation in this repository. Femtobun 0.5 is a bounded domain language with four compatible wire revisions and a versioned agent-manipulation protocol:
+This document defines the implementation in this repository. Femtobun 0.6 is a bounded domain language with four compatible wire revisions and two versioned agent-manipulation protocols:
 
 - `femtobun.ir/0` accepts one bounded scalar `u64` and reduces a generated range.
 - `femtobun.ir/1` accepts one caller-owned buffer of `u64` values and reduces its elements.
@@ -342,6 +342,9 @@ The CLI prints JSON on success and structured JSON for argument, language, I/O, 
 | `analyze` | Report resource facts, ABI, and selected lowering |
 | `diff` | Compare two graphs by stable ID |
 | `apply` | Preview or apply a checked patch, optionally recording history |
+| `capsule` | Bind one editable field to an exact module |
+| `capsule-view` | Render the small request sent to a model |
+| `apply-capsule` | Expand one integer response into a checked patch v1 transaction |
 | `history` | List transaction metadata without embedded modules or patch bodies |
 | `revert` | Restore an exact base module from a checked transaction receipt |
 | `run` | Interpret a v0 scalar module |
@@ -383,6 +386,22 @@ Supported operations are `set_attr`, `replace_arg`, `set_input_bound`, `set_outp
 
 An assertion mismatch rejects the whole transaction with `E_PATCH_ASSERT`, a repair hint, and expected and actual values when applicable. Patch v1 is recommended for new agent-authored changes. Patch v0 remains supported byte-for-byte as a JSON protocol.
 
+### Edit capsules
+
+`femtobun.edit/0` moves patch bookkeeping out of the model prompt. A trusted controller calls `capsule MODULE --node ID --field FIELD` and keeps the resulting capsule outside the model's writable area. The capsule binds the target to the complete canonical module hash and records the target kind, current value, legal domain, transitive consumers, and response type.
+
+`capsule-view CAPSULE --request TEXT` emits only the request and the facts needed to select a replacement value. The response schema is one exact JSON object:
+
+```json
+{"v": 1}
+```
+
+`apply-capsule` validates the trusted capsule against the current module, rejects extra response fields and non-integer values, and checks the value domain. Input-bound capsules can only retain or tighten the current bound. Attribute capsules currently support parity values `0` and `1`.
+
+The compiler expands a valid response into `femtobun.patch/1`. It supplies the canonical base hash, exact old value, one-node touch envelope, complete unchanged-ID list, interface-change assertion, schema and effect assertions, heap and allocation ceilings, input-pass ceiling, and lowering rule. The existing transaction verifier then validates the proposed module. The response does not bypass patch v1 checks.
+
+The capsule file is authorization state, not model output. A caller that lets the model replace the capsule can authorize a different editable target. Controllers must keep the capsule outside model-writable storage and associate the response with that exact capsule.
+
 `apply --dry-run` performs decoding, compare-and-swap checks, full result verification, envelope checks, static analysis, and every v1 assertion, then returns `femtobun.preview/0` without writing an output or history record. The preview contains the result hash, semantic diff, touched IDs, affected consumers, interface status, contract delta, resource delta, lowering delta, full result analysis, and assertion status.
 
 Without `--dry-run`, `apply` writes the canonical result using temporary-file replacement. `--history LOG` then appends a `femtobun.transaction/0` JSONL receipt under an advisory lock and calls `fsync`. A receipt contains hashes, the original patch, impact metadata, and base64-encoded canonical before and after modules. The history path must be separate from the module, patch, and output paths. The `history` command omits embedded modules and the patch body from its display.
@@ -397,7 +416,7 @@ Clang still performs instruction selection, register allocation, object emission
 
 ## Compatibility
 
-Adding revisions 1, 2, and 3 does not reinterpret earlier modules. Version 0 through version 2 retain their magic, version bytes, opcodes, input layouts, canonical bytes, hashes, verifier semantics, interpreter results, and generated C. New decoders accept all four revisions. Older decoders reject unknown versions rather than misreading them. Version 0 through version 2 generated source retains its Femtobun 0.3.0 provenance comment. Version 3 generated source identifies Femtobun 0.4.0. Femtobun 0.5 changes only the tool and agent protocol, so all four canonical program hashes and generated kernels remain unchanged.
+Adding revisions 1, 2, and 3 does not reinterpret earlier modules. Version 0 through version 2 retain their magic, version bytes, opcodes, input layouts, canonical bytes, hashes, verifier semantics, interpreter results, and generated C. New decoders accept all four revisions. Older decoders reject unknown versions rather than misreading them. Version 0 through version 2 generated source retains its Femtobun 0.3.0 provenance comment. Version 3 generated source identifies Femtobun 0.4.0. Femtobun 0.5 and 0.6 change only the tool and agent protocols, so all four canonical program hashes and generated kernels remain unchanged.
 
 ## Planned language work
 

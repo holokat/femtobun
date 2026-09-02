@@ -8,12 +8,13 @@ from pathlib import Path
 from typing import Any, Dict
 
 from femtobun.agent import usage_slice
+from femtobun.capsule import compact_agent_view, create_edit_capsule
 from femtobun.codec import content_hash, decode
 from femtobun.lower import analyze
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-LANGUAGES = ("femtobun", "c", "rust")
+LANGUAGES = ("femtobun", "femtobun-capsule", "c", "rust")
 
 
 PARITY_C = """#include <stdint.h>
@@ -89,6 +90,8 @@ class Task:
     request: str
     module: str
     focus_node: int
+    focus_field: str
+    capsule_request: str
     c_source: str
     rust_source: str
 
@@ -103,6 +106,8 @@ TASKS = {
         ),
         module="examples/sum_even_squares.fbu",
         focus_node=20,
+        focus_field="value",
+        capsule_request="Set parity to odd.",
         c_source=PARITY_C,
         rust_source=PARITY_RUST,
     ),
@@ -115,6 +120,8 @@ TASKS = {
         ),
         module="examples/checked_sum.fbu",
         focus_node=1,
+        focus_field="max_items",
+        capsule_request="Set max_items to 1048576.",
         c_source=BOUND_C,
         rust_source=BOUND_RUST,
     ),
@@ -159,6 +166,15 @@ def _femtobun_context(task: Task) -> Dict[str, Any]:
 
 
 def prompt_for(task: Task, language: str) -> tuple[str, str]:
+    if language == "femtobun-capsule":
+        program = decode((PROJECT_ROOT / task.module).read_bytes())
+        capsule = create_edit_capsule(program, task.focus_node, task.focus_field)
+        system = 'Return only JSON {"v":integer}.'
+        user = json.dumps(
+            compact_agent_view(capsule, task.capsule_request),
+            separators=(",", ":"),
+        )
+        return system, user
     system = (
         "You are a code-edit worker in a controlled benchmark. Make the smallest correct change. "
         "Return one JSON object only, with no Markdown or explanation. Do not weaken validation, "

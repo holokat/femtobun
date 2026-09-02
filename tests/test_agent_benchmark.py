@@ -16,11 +16,15 @@ ROOT = Path(__file__).resolve().parents[1]
 class AgentBenchmarkTests(unittest.TestCase):
     def test_every_language_prompt_is_bounded_and_self_contained(self):
         for task in TASKS.values():
-            for language in ("femtobun", "c", "rust"):
+            for language in ("femtobun", "femtobun-capsule", "c", "rust"):
                 system, user = prompt_for(task, language)
                 self.assertLess(len(system) + len(user), 12_000)
-                self.assertIn(task.task_id, user)
-                self.assertIn(language, user)
+                if language == "femtobun-capsule":
+                    self.assertLess(len(system) + len(user), 160)
+                    self.assertIn(task.capsule_request, user)
+                else:
+                    self.assertIn(task.task_id, user)
+                    self.assertIn(language, user)
 
     def test_exact_edits_reject_ambiguous_old_text(self):
         with self.assertRaises(ValueError):
@@ -84,6 +88,21 @@ class AgentBenchmarkTests(unittest.TestCase):
                         Path(temporary) / task_id,
                     )
                     self.assertTrue(result["success"])
+
+    def test_reference_capsule_responses_pass_hidden_checks(self):
+        cases = {"odd-squares": {"v": 1}, "lower-batch-limit": {"v": 1_048_576}}
+        with tempfile.TemporaryDirectory(prefix="fbu-agent-capsule-") as temporary:
+            for task_id, response in cases.items():
+                with self.subTest(task=task_id):
+                    result = evaluate(
+                        task_id,
+                        "femtobun-capsule",
+                        response,
+                        Path(temporary) / task_id,
+                    )
+                    self.assertTrue(result["success"])
+                    self.assertLessEqual(result["response_bytes"], 13)
+                    self.assertGreater(result["expanded_patch_bytes"], 400)
 
 
 if __name__ == "__main__":

@@ -17,6 +17,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from bench.agent.tasks import TASKS, base_source  # noqa: E402
 from femtobun.agent import prepare_transaction  # noqa: E402
+from femtobun.capsule import apply_edit_capsule, create_edit_capsule  # noqa: E402
 from femtobun.checked_sum import CheckedSum  # noqa: E402
 from femtobun.codec import decode, encode  # noqa: E402
 from femtobun.lower import analyze, interpret  # noqa: E402
@@ -155,15 +156,13 @@ def evaluate_native(task_id: str, language: str, response: Mapping[str, Any], wo
     }
 
 
-def evaluate_femtobun(task_id: str, response: Mapping[str, Any]) -> Dict[str, Any]:
-    if set(response) != {"patch"} or not isinstance(response["patch"], dict):
-        raise ValueError("response must contain only a patch object")
-    patch = response["patch"]
-    if patch.get("schema") != "femtobun.patch/1":
-        raise ValueError("Femtobun response must use femtobun.patch/1")
+def _check_femtobun_result(
+    task_id: str,
+    response: Mapping[str, Any],
+    result: Any,
+    preview: Mapping[str, Any],
+) -> Dict[str, Any]:
     task = TASKS[task_id]
-    original = decode((PROJECT_ROOT / task.module).read_bytes())
-    result, preview = prepare_transaction(original, patch)
     if task_id == "odd-squares":
         for n in (0, 1, 2, 3, 10, 100, 1000):
             expected = sum(value * value for value in range(n) if value & 1) & ((1 << 64) - 1)
@@ -191,11 +190,37 @@ def evaluate_femtobun(task_id: str, response: Mapping[str, Any]) -> Dict[str, An
     }
 
 
+def evaluate_femtobun(task_id: str, response: Mapping[str, Any]) -> Dict[str, Any]:
+    if set(response) != {"patch"} or not isinstance(response["patch"], dict):
+        raise ValueError("response must contain only a patch object")
+    patch = response["patch"]
+    if patch.get("schema") != "femtobun.patch/1":
+        raise ValueError("Femtobun response must use femtobun.patch/1")
+    task = TASKS[task_id]
+    original = decode((PROJECT_ROOT / task.module).read_bytes())
+    result, preview = prepare_transaction(original, patch)
+    return _check_femtobun_result(task_id, response, result, preview)
+
+
+def evaluate_femtobun_capsule(task_id: str, response: Mapping[str, Any]) -> Dict[str, Any]:
+    task = TASKS[task_id]
+    original = decode((PROJECT_ROOT / task.module).read_bytes())
+    capsule = create_edit_capsule(original, task.focus_node, task.focus_field)
+    result, preview, patch = apply_edit_capsule(original, capsule, response)
+    evaluation = _check_femtobun_result(task_id, response, result, preview)
+    evaluation["expanded_patch_bytes"] = len(
+        json.dumps(patch, separators=(",", ":")).encode("utf-8")
+    )
+    return evaluation
+
+
 def evaluate(task_id: str, language: str, response: Mapping[str, Any], work: Path) -> Dict[str, Any]:
     if task_id not in TASKS:
         raise ValueError(f"unknown task {task_id!r}")
     if language == "femtobun":
         return evaluate_femtobun(task_id, response)
+    if language == "femtobun-capsule":
+        return evaluate_femtobun_capsule(task_id, response)
     if language in {"c", "rust"}:
         return evaluate_native(task_id, language, response, work)
     raise ValueError(f"unknown language {language!r}")
@@ -204,7 +229,7 @@ def evaluate(task_id: str, language: str, response: Mapping[str, Any], work: Pat
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--task", choices=sorted(TASKS), required=True)
-    parser.add_argument("--language", choices=("femtobun", "c", "rust"), required=True)
+    parser.add_argument("--language", choices=("femtobun", "femtobun-capsule", "c", "rust"), required=True)
     parser.add_argument("--response", type=Path, required=True)
     parser.add_argument("--work", type=Path, required=True)
     args = parser.parse_args()

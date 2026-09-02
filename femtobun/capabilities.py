@@ -1,4 +1,4 @@
-"""Self-describing agent capabilities for Femtobun 0.5."""
+"""Self-describing agent capabilities for Femtobun 0.6."""
 
 from __future__ import annotations
 
@@ -97,6 +97,20 @@ def capability_manifest() -> Dict[str, Any]:
                 ],
             },
         },
+        "edit_capsule": {
+            "schema": "femtobun.edit/0",
+            "response": {"v": "integer"},
+            "expanded_patch": PATCH_SCHEMA_V1,
+            "compiler_generated": [
+                "base_sha256",
+                "compare_and_swap",
+                "touch_envelope",
+                "unchanged_nodes",
+                "interface_assertion",
+                "resource_assertions",
+                "lowering_assertion",
+            ],
+        },
         "patch_operation_schemas": {
             "set_attr": {
                 "required": ["op", "node", "key", "expect", "value"],
@@ -167,6 +181,9 @@ def capability_manifest() -> Dict[str, Any]:
             "analyze",
             "diff",
             "apply",
+            "capsule",
+            "capsule-view",
+            "apply-capsule",
             "history",
             "revert",
             "pack",

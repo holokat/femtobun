@@ -2,6 +2,8 @@
 
 Femtobun is a small programming-language experiment built for software agents. Its programs are compact typed graphs with stable numeric IDs, deterministic binary encoding, checked patches, explicit resource contracts, and native lowering through Clang. JSON exists as an inspection format, but formatting and key order carry no meaning.
 
+Version 0.6 adds compiler-owned edit capsules. An agent receives one editable field, its current value, its domain, and its consumers, then replies with one integer. The compiler expands that response into the base hash, compare-and-swap operation, touch envelope, unchanged-node list, interface assertion, resource ceilings, and lowering assertion required by the v0.5 transaction verifier.
+
 Version 0.5 adds a machine-discoverable agent interface without changing the four wire formats or generated kernels. Agents can query dependencies and consumers, preview a patch without writing, assert its semantic and resource footprint, receive structured repair hints, and opt into a reversible append-only transaction log.
 
 Version 0.4 adds a checked reduction over caller-owned `u64` values:
@@ -100,6 +102,8 @@ Agents do not need to edit source text. They can address semantic objects direct
 - Optional transaction history records exact before and after modules; `revert` refuses unless the current module is the recorded result.
 - `diff` reports semantic changes by ID instead of comparing formatting.
 - Structured errors include stable codes plus repair hints and machine-readable details when available.
+- `capsule` binds one editable value to the current module, and `capsule-view` emits a small model-facing request.
+- `apply-capsule` accepts only `{"v": integer}` and reconstructs the complete checked v1 transaction inside the compiler.
 
 The included v1 patch changes parity from even to odd by modifying node `20` only, while asserting that the interface, resource ceiling, effects, lowering rule, and every other stable ID stay unchanged. The tool verifies the complete proposed module before it writes the result. This is a concrete agent-edit protocol, not evidence that Femtobun already wins a controlled agent evaluation.
 
@@ -161,6 +165,22 @@ Apply the stable-ID parity patch:
 ./fbu history .sandbox-work/run/transactions.jsonl
 ```
 
+Use the low-token capsule path for the same change:
+
+```sh
+mkdir -p .sandbox-work/run
+./fbu capsule examples/sum_even_squares.fbu \
+  --node 20 --field value > .sandbox-work/run/edit.json
+./fbu capsule-view .sandbox-work/run/edit.json \
+  --request "Set parity to odd."
+printf '{"v":1}\n' > .sandbox-work/run/response.json
+./fbu apply-capsule examples/sum_even_squares.fbu \
+  .sandbox-work/run/edit.json .sandbox-work/run/response.json \
+  --dry-run
+```
+
+The capsule file is trusted controller state and must stay outside the model's writable area. Only the compact view goes to the model. The model returns the response file.
+
 Use the `transaction_id` returned by `apply` to restore the exact base module:
 
 ```sh
@@ -207,7 +227,7 @@ femtobun/
   bench/agent/           controlled model manipulation benchmark and evidence
   bench/                 historical v0 comparison
   sandbox/               macOS isolation profile and resource monitor
-  SPEC.md                implemented v0 through v3 language and v0.5 agent protocol
+  SPEC.md                implemented v0 through v3 language and v0.6 agent protocol
   REPORT.md              historical v0 specialization report
   VERIFICATION.md        recorded verification commands and artifact hashes
 ```

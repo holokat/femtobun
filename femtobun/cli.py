@@ -13,6 +13,7 @@ from typing import Any, Dict
 
 from .agent import dependency_slice, prepare_transaction, semantic_diff, usage_slice
 from .capabilities import capability_manifest
+from .capsule import apply_edit_capsule, compact_agent_view, create_edit_capsule
 from .checked_sum import CheckedSum
 from .clf import ClfSummary
 from .codec import content_hash, decode, encode
@@ -83,7 +84,7 @@ def _same_path(left: Path, right: Path) -> bool:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = AgentArgumentParser(prog="fbu", description="Femtobun v0.5 compiler and agent protocol")
+    parser = AgentArgumentParser(prog="fbu", description="Femtobun v0.6 compiler and agent protocol")
     commands = parser.add_subparsers(dest="command", required=True)
 
     commands.add_parser("capabilities", help="describe the complete agent-facing interface")
@@ -147,6 +148,26 @@ def build_parser() -> argparse.ArgumentParser:
     patch.add_argument("output", type=Path, nargs="?")
     patch.add_argument("--dry-run", action="store_true", help="verify and preview without writing")
     patch.add_argument("--history", type=Path, help="append a reversible transaction receipt")
+
+    capsule = commands.add_parser("capsule", help="bind one editable value to the current module")
+    capsule.add_argument("module", type=Path)
+    capsule.add_argument("--node", type=int, required=True)
+    capsule.add_argument("--field", required=True)
+
+    capsule_view = commands.add_parser("capsule-view", help="render the minimal model-facing view")
+    capsule_view.add_argument("capsule", type=Path)
+    capsule_view.add_argument("--request", required=True)
+
+    apply_capsule = commands.add_parser(
+        "apply-capsule",
+        help="expand a one-value response into a checked transaction",
+    )
+    apply_capsule.add_argument("module", type=Path)
+    apply_capsule.add_argument("capsule", type=Path)
+    apply_capsule.add_argument("response", type=Path)
+    apply_capsule.add_argument("output", type=Path, nargs="?")
+    apply_capsule.add_argument("--dry-run", action="store_true", help="verify and preview without writing")
+    apply_capsule.add_argument("--history", type=Path, help="append a reversible transaction receipt")
 
     history = commands.add_parser("history", help="list append-only transaction receipts")
     history.add_argument("log", type=Path)
@@ -279,6 +300,55 @@ def execute(args: argparse.Namespace) -> None:
             response["transaction_id"] = record["transaction_id"]
             response["history"] = str(args.history)
         _print(response)
+    elif args.command == "capsule":
+        _print(create_edit_capsule(_module(args.module), args.node, args.field))
+    elif args.command == "capsule-view":
+        _print(compact_agent_view(_json_file(args.capsule), args.request))
+    elif args.command == "apply-capsule":
+        program = _module(args.module)
+        capsule_document = _json_file(args.capsule)
+        response_document = _json_file(args.response)
+        result, preview, patch_document = apply_edit_capsule(
+            program,
+            capsule_document,
+            response_document,
+        )
+        if args.dry_run:
+            _print({"ok": True, **preview, "expanded_patch": patch_document})
+            return
+        if args.output is None:
+            raise FbuError("E_ARGUMENT", "apply-capsule requires output unless --dry-run is set")
+        protected_paths = (args.module, args.capsule, args.response)
+        if any(_same_path(args.output, protected) for protected in protected_paths):
+            raise FbuError("E_ARGUMENT", "apply-capsule output must use a separate path")
+        if args.history is not None and any(
+            _same_path(args.history, protected)
+            for protected in (*protected_paths, args.output)
+        ):
+            raise FbuError(
+                "E_ARGUMENT",
+                "transaction history must use a separate path",
+            )
+        data = encode(result)
+        _atomic_write_bytes(args.output, data)
+        command_response = {
+            "ok": True,
+            "output": str(args.output),
+            "sha256": content_hash(data),
+            "impact": preview["impact"],
+        }
+        if args.history is not None:
+            record = transaction_record(
+                program,
+                result,
+                patch_document,
+                preview,
+                output=str(args.output),
+            )
+            append_history(args.history, record)
+            command_response["transaction_id"] = record["transaction_id"]
+            command_response["history"] = str(args.history)
+        _print(command_response)
     elif args.command == "history":
         records = read_history(args.log)
         _print({"ok": True, "history": str(args.log), "transactions": history_summaries(records)})

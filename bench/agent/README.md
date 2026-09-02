@@ -1,20 +1,23 @@
 # Agent manipulation pilot
 
-This benchmark gives the same two bounded maintenance tasks to two coding models in Femtobun, C, and Rust. Each attempt is stateless. A model returns either a checked Femtobun transaction or exact textual replacements. Hidden tests run after the edit, and one repair attempt is permitted.
+This benchmark gives the same two bounded maintenance tasks to two coding models in full-patch Femtobun, capsule Femtobun, C, and Rust. Each attempt is stateless. A model returns a checked Femtobun transaction, one capsule value, or exact textual replacements. Hidden tests run after the edit, and one repair attempt is permitted.
 
 The pilot measures task success, repair count, prompt and completion tokens, latency, response size, touched Femtobun IDs, changed C or Rust lines, and estimated inference cost. It does not measure general programming ability because Femtobun remains a narrow language and the task set is intentionally small.
 
 The checked-in runner has these controls:
 
-- two public tasks and three language representations;
+- two public tasks and four language representations;
 - deterministic temperature and seed settings;
-- at most 1,000 output tokens per request;
-- at most two attempts per trial and 24 requests overall;
+- at most 1,000 output tokens per full-patch, C, or Rust request;
+- at most 64 output tokens per capsule request;
+- at most two attempts per trial and 32 requests overall;
 - sequential calls only;
 - a local budget no greater than USD 3;
 - an independent USD 3 daily limit on the dedicated Cloudflare gateway;
 - no response caching or automatic gateway retries;
 - native C and Rust compilation and tests inside `sandbox/run`.
+
+Capsule requests use the compiler-advertised JSON Schema. Kimi thinking mode is disabled for capsule requests because the task is a bounded value selection. The full-patch baseline retains its original model settings.
 
 The runner retrieves the existing Wrangler OAuth token in memory with `wrangler auth token --json`. It does not print or persist that credential. The account ID and Wrangler executable are supplied at runtime rather than stored in the repository.
 
@@ -30,6 +33,18 @@ python3 bench/agent/run.py \
 ```
 
 The output is rewritten atomically after every trial so an interrupted experiment retains completed results. Model responses and deterministic evaluation details remain in the result for auditability. Cloudflare's final invoice is authoritative; the local estimate uses the published per-token prices recorded in `cloudflare.py`.
+
+Run only the capsule comparison:
+
+```sh
+python3 bench/agent/run.py \
+  --account-id YOUR_ACCOUNT_ID \
+  --gateway femtobun-gauntlet-experiment \
+  --wrangler PATH_TO_WRANGLER \
+  --output .sandbox-work/agent-gauntlet/capsule.json \
+  --budget 3 \
+  --languages femtobun-capsule
+```
 
 ## Recorded baseline
 

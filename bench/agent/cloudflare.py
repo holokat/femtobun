@@ -106,6 +106,8 @@ class GatewayClient:
         messages: Sequence[Mapping[str, str]],
         max_tokens: int,
         metadata: Mapping[str, str],
+        response_schema: Mapping[str, Any] | None = None,
+        disable_thinking: bool = False,
     ) -> Completion:
         payload = {
             "model": model,
@@ -114,6 +116,17 @@ class GatewayClient:
             "seed": 4242,
             "max_tokens": max_tokens,
         }
+        if response_schema is not None:
+            payload["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "femtobun_capsule_response",
+                    "strict": True,
+                    "schema": dict(response_schema),
+                },
+            }
+        if disable_thinking:
+            payload["chat_template_kwargs"] = {"thinking": False}
         encoded_payload = json.dumps(payload, separators=(",", ":")).encode("utf-8")
         started = time.perf_counter_ns()
         for authorization_attempt in range(2):
