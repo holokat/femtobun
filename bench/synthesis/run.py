@@ -65,6 +65,18 @@ def _git_revision() -> str:
     return completed.stdout.strip() if completed.returncode == 0 else "unknown"
 
 
+def _sanitize(value: Any, replacements: Mapping[str, str]) -> Any:
+    if isinstance(value, str):
+        for private, public in replacements.items():
+            value = value.replace(private, public)
+        return value
+    if isinstance(value, list):
+        return [_sanitize(item, replacements) for item in value]
+    if isinstance(value, dict):
+        return {key: _sanitize(item, replacements) for key, item in value.items()}
+    return value
+
+
 def _evaluate_response(
     task_id: str,
     language: str,
@@ -113,7 +125,13 @@ def _evaluate_response(
         }
     if not isinstance(result, dict):
         return {"success": False, "error": "evaluator returned a non-object"}
-    return result
+    return _sanitize(
+        result,
+        {
+            str(PROJECT_ROOT): "$PROJECT",
+            str(trial_dir): "$TRIAL",
+        },
+    )
 
 
 def _summarize(trials: list[Mapping[str, Any]]) -> Dict[str, Any]:

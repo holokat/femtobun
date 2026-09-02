@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from bench.synthesis.evaluate import evaluate
+from bench.synthesis.run import _sanitize
 from bench.synthesis.tasks import SOURCE_RESPONSE_SCHEMA, TASKS, prompt_for
 
 
@@ -42,6 +43,13 @@ pub fn candidate_checked_sum(values: &[u64]) -> Option<(u64, bool)> {
 
 
 class SynthesisBenchmarkTests(unittest.TestCase):
+    def test_public_evidence_sanitizes_nested_private_paths(self):
+        value = {"error": "/private/project/work/file.c", "nested": ["/private/project"]}
+        self.assertEqual(
+            {"error": "$PROJECT/work/file.c", "nested": ["$PROJECT"]},
+            _sanitize(value, {"/private/project": "$PROJECT"}),
+        )
+
     def test_response_schema_is_exact_source_text(self):
         self.assertEqual(["source"], SOURCE_RESPONSE_SCHEMA["required"])
         self.assertFalse(SOURCE_RESPONSE_SCHEMA["additionalProperties"])
