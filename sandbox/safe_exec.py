@@ -176,6 +176,14 @@ def main() -> int:
         / "usr"
         / "bin"
     )
+    macos_sdk = (
+        selected_developer_dir
+        / "Platforms"
+        / "MacOSX.platform"
+        / "Developer"
+        / "SDKs"
+        / "MacOSX.sdk"
+    )
     environment = {
         "DEVELOPER_DIR": str(selected_developer_dir),
         "HOME": str(work_dir / "home"),
@@ -192,6 +200,8 @@ def main() -> int:
         "SWIFT_MODULE_CACHE_PATH": str(module_cache),
         "TMPDIR": str(temp_dir),
     }
+    if macos_sdk.exists():
+        environment["SDKROOT"] = str(macos_sdk.resolve())
     if os.environ.get("FBU_RUN_NATIVE_TESTS") == "1":
         environment["FBU_RUN_NATIVE_TESTS"] = "1"
     Path(environment["HOME"]).mkdir(exist_ok=True)
