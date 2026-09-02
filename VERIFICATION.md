@@ -7,15 +7,38 @@ Recorded on September 2, 2026 and updated on September 3, 2026. This is an opera
 The complete language suite ran through `sandbox/run` with native tests enabled:
 
 ```text
-FBU_RUN_NATIVE_TESTS=1 sandbox/run --python -m unittest discover -s tests -v
-Ran 92 tests in 2.923s
+FBU_RUN_NATIVE_TESTS=1 sandbox/run --python -m unittest discover -s tests -q
+Ran 97 tests in 3.599s
 OK
 exit 0
 ```
 
-Ten v0.5 tests cover machine-readable capability discovery, dependency and consumer queries, graph-boundary IDs, v1 patch assertions, structured repair hints, verified no-write previews, transaction-path isolation, append-only history summaries, and checked exact restoration. The same run covers all earlier wire, interpreter, native backend, and compatibility tests. All seven native tests ran inside the macOS sandbox rather than being skipped.
+The suite now includes five agent-benchmark tests for bounded prompts, exact textual replacements, gateway JSON parsing, and known-good hidden checks in all three language representations. Ten v0.5 protocol tests cover machine-readable capability discovery, dependency and consumer queries, graph-boundary IDs, v1 patch assertions, structured repair hints, verified no-write previews, transaction-path isolation, append-only history summaries, and checked exact restoration. The same run covers all earlier wire, interpreter, native backend, and compatibility tests. All seven native tests ran inside the macOS sandbox rather than being skipped.
 
 The v0.5 release does not change the four canonical `.fbu` modules or the generated C backend. Their existing hashes and semantics remain unchanged.
+
+## Agent manipulation baseline
+
+The recorded run used the checked-in harness at Git revision `36054b6d807f4df29f0f728dff51ca0d67b4831a`. Two Cloudflare-hosted coding models attempted the `odd-squares` and `lower-batch-limit` tasks in Femtobun, C, and Rust. Calls were sequential, temperature was zero, the seed was 4242, output was capped at 1,000 tokens, and one repair was allowed.
+
+```text
+15 model requests
+$0.022077 estimated token cost
+
+Femtobun: 3/4 final, 1/4 first attempt, 11,446 tokens
+C:        4/4 final, 4/4 first attempt,  1,714 tokens
+Rust:     4/4 final, 4/4 first attempt,  1,550 tokens
+```
+
+The C and Rust candidates compiled and ran inside `sandbox/run`. The Femtobun candidates passed through the checked transaction evaluator and interpreter in the same sandbox. An initial setup run was discarded because compiler access to the macOS SDK was missing from the sanitized sandbox environment. `safe_exec.py` now resolves and supplies `SDKROOT`; known-good C and Rust reference edits pass inside the sandbox.
+
+The retained evidence file has SHA-256:
+
+```text
+e7a26311811ca821e690f7e476ed4bcea1b06a8613228f40a36ffd378e4cded6  bench/agent/results.json
+```
+
+The evidence includes model responses, usage, latency, repair diagnostics, and hidden-test summaries. A scan found no account ID, access token, or user-home path.
 
 ## Historical Femtobun 0.4 test suite
 

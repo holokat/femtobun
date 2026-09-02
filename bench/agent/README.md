@@ -30,3 +30,19 @@ python3 bench/agent/run.py \
 ```
 
 The output is rewritten atomically after every trial so an interrupted experiment retains completed results. Model responses and deterministic evaluation details remain in the result for auditability. Cloudflare's final invoice is authoritative; the local estimate uses the published per-token prices recorded in `cloudflare.py`.
+
+## Recorded baseline
+
+The recorded v0.5 baseline used Qwen 2.5 Coder 32B Instruct and Kimi K2.7 Code through a dedicated Cloudflare AI Gateway. Each model received two tasks in each language, for twelve trials total. One repair was allowed. The run made 15 model requests and had an estimated token cost of USD 0.022077.
+
+| Language | Passed | First-attempt passes | Mean tokens per trial | Estimated cost |
+|---|---:|---:|---:|---:|
+| Femtobun | 3/4 | 1/4 | 2,861.5 | $0.016948 |
+| C | 4/4 | 4/4 | 428.5 | $0.002387 |
+| Rust | 4/4 | 4/4 | 387.5 | $0.002742 |
+
+Qwen repaired both Femtobun responses and passed. Kimi passed the parity patch but exhausted the 1,000-token completion allowance on both attempts at the bound patch without returning a final answer. Every C and Rust edit passed on its first attempt.
+
+This small result does not establish a general language ranking. It does show that the v0.5 agent interface is too verbose for tiny edits. Its safety checks worked, but the full module, analysis, usage slice, protocol description, and assertion template made the Femtobun prompt about 2.5 to 2.9 times larger than the equivalent C or Rust prompt. The next protocol should provide a compiler-generated edit capsule containing one target, its consumers, the permitted operation schema, and invariant IDs. The same twelve trials can then measure whether the capsule lowers token use without weakening validation.
+
+[`results.json`](results.json) contains the prompts' hashes, responses, usage, latency, evaluations, and aggregate summaries. It contains no account ID, access token, or user-home path.

@@ -103,6 +103,18 @@ Agents do not need to edit source text. They can address semantic objects direct
 
 The included v1 patch changes parity from even to odd by modifying node `20` only, while asserting that the interface, resource ceiling, effects, lowering rule, and every other stable ID stay unchanged. The tool verifies the complete proposed module before it writes the result. This is a concrete agent-edit protocol, not evidence that Femtobun already wins a controlled agent evaluation.
 
+## Agent manipulation baseline
+
+The first controlled evaluation now exists. Qwen 2.5 Coder 32B Instruct and Kimi K2.7 Code each attempted two bounded edits in Femtobun, C, and Rust, with one repair allowed and hidden correctness checks.
+
+| Language | Passed | First-attempt passes | Mean tokens per trial |
+|---|---:|---:|---:|
+| Femtobun | 3/4 | 1/4 | 2,861.5 |
+| C | 4/4 | 4/4 | 428.5 |
+| Rust | 4/4 | 4/4 | 387.5 |
+
+Femtobun's checked transactions made the permitted change and invariants explicit, but its v0.5 prompt was too large for these tiny edits. The full run cost an estimated $0.022077 across 15 model requests. See [bench/agent/README.md](bench/agent/README.md) for the method and limits, and [bench/agent/results.json](bench/agent/results.json) for the recorded evidence.
+
 ## Safe quick start
 
 The commands in this README assume a source checkout. The wheel contains the `femtobun` package and `fbu` command, but not the repository's examples, application, benchmarks, or sandbox scripts.
@@ -192,6 +204,7 @@ femtobun/
   app/                   Bunlog loopback server, exact protocol, and browser UI
   bench/clf/             practical access-log comparison and evidence
   bench/buffer/          shared-driver C/Rust/Femtobun comparison and evidence
+  bench/agent/           controlled model manipulation benchmark and evidence
   bench/                 historical v0 comparison
   sandbox/               macOS isolation profile and resource monitor
   SPEC.md                implemented v0 through v3 language and v0.5 agent protocol
@@ -203,7 +216,7 @@ femtobun/
 
 Femtobun 0.5 is a bounded domain language, not a general-purpose replacement for C or Rust. It demonstrates five narrow results: semantic intent can enable an algorithmic rewrite, a runtime-memory graph can lower to the same machine code as hand-written C, one fixed parser produced the lowest observed median on one recorded workload, an explicitly checked reduction can ship in browser and native consumer applications, and an agent can manipulate programs through discoverable queries and asserted transactions without editing source text.
 
-The next useful milestone is a controlled agent-edit evaluation, followed by a configurable record or transaction workload. That evaluation should measure edit success, context bytes, compiler repair cycles, incidental changes, stale-edit detection, and resource-contract violations against C and Rust tooling. Until that evidence exists, Femtobun should be described as agent-oriented, not as the best language for agents.
+The first agent evaluation found that v0.5's validation is useful but its prompt representation is inefficient. Femtobun passed three of four trials after repairs, while C and Rust passed all four on their first attempts with far fewer tokens. The next milestone is a compact compiler-generated edit capsule, followed by a larger task set and a configurable record or transaction workload. Until that evidence improves, Femtobun should be described as agent-oriented, not as the best language for agents.
 
 The name was coined for this project. Exact-name web searches on September 2, 2026 found no established programming language called Femtobun. This is not trademark or registry clearance.
 

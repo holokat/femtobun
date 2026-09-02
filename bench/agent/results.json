@@ -1,0 +1,1309 @@
+{
+  "design": {
+    "cache": false,
+    "execution": "sequential",
+    "gateway": "femtobun-gauntlet-experiment",
+    "gateway_budget_usd_per_day": 3.0,
+    "git_revision": "36054b6d807f4df29f0f728dff51ca0d67b4831a",
+    "languages": [
+      "femtobun",
+      "c",
+      "rust"
+    ],
+    "local_budget_usd": 3.0,
+    "max_attempts": 2,
+    "max_output_tokens_per_call": 1000,
+    "models": [
+      "@cf/qwen/qwen2.5-coder-32b-instruct",
+      "@cf/moonshotai/kimi-k2.7-code"
+    ],
+    "seed": 4242,
+    "tasks": [
+      "lower-batch-limit",
+      "odd-squares"
+    ],
+    "temperature": 0
+  },
+  "estimated_cost_usd": 0.022077,
+  "recorded_at": "2026-09-02T16:12:49Z",
+  "requests": 15,
+  "schema": "femtobun.agent-eval/0",
+  "status": "complete",
+  "summary": {
+    "@cf/moonshotai/kimi-k2.7-code::c": {
+      "median_tokens": 476.0,
+      "success_rate": 1.0,
+      "successes": 2,
+      "tasks": 2,
+      "total_estimated_cost_usd": 0.001856,
+      "total_tokens": 952
+    },
+    "@cf/moonshotai/kimi-k2.7-code::femtobun": {
+      "median_tokens": 2507.0,
+      "success_rate": 0.5,
+      "successes": 1,
+      "tasks": 2,
+      "total_estimated_cost_usd": 0.012236,
+      "total_tokens": 5014
+    },
+    "@cf/moonshotai/kimi-k2.7-code::rust": {
+      "median_tokens": 485.0,
+      "success_rate": 1.0,
+      "successes": 2,
+      "tasks": 2,
+      "total_estimated_cost_usd": 0.00234,
+      "total_tokens": 970
+    },
+    "@cf/qwen/qwen2.5-coder-32b-instruct::c": {
+      "median_tokens": 381.0,
+      "success_rate": 1.0,
+      "successes": 2,
+      "tasks": 2,
+      "total_estimated_cost_usd": 0.000531,
+      "total_tokens": 762
+    },
+    "@cf/qwen/qwen2.5-coder-32b-instruct::femtobun": {
+      "median_tokens": 3216.0,
+      "success_rate": 1.0,
+      "successes": 2,
+      "tasks": 2,
+      "total_estimated_cost_usd": 0.004712,
+      "total_tokens": 6432
+    },
+    "@cf/qwen/qwen2.5-coder-32b-instruct::rust": {
+      "median_tokens": 290.0,
+      "success_rate": 1.0,
+      "successes": 2,
+      "tasks": 2,
+      "total_estimated_cost_usd": 0.000402,
+      "total_tokens": 580
+    }
+  },
+  "trials": [
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "estimated_cost_usd": 0.00159114,
+          "evaluation": {
+            "error": "response must contain only a patch object",
+            "success": false
+          },
+          "latency_ms": 29618.606,
+          "raw_response": {
+            "context": {
+              "analysis": {
+                "contract": {
+                  "deterministic": true,
+                  "effects": [],
+                  "input": {
+                    "kind": "buffer_u64",
+                    "max_items": 1048576
+                  },
+                  "input_max_items": 1048576,
+                  "output": "checked_sum_v0",
+                  "output_buffer": {
+                    "alignment_bytes": 8,
+                    "caller_owned": true,
+                    "writable_bytes": 16
+                  },
+                  "overflow": "wrap_u64",
+                  "sum_overflow": "sticky_carry"
+                },
+                "lowering": {
+                  "abi": "void(const u64 *, u64, u64 *)",
+                  "backend": "c11-clang-bootstrap",
+                  "rule": "elements.checked_sum.fused.v0",
+                  "specialization_enabled": true
+                },
+                "node_count": 2,
+                "ok": true,
+                "program_id": "checked_sum",
+                "sha256": "36ca9613b96775e9127f8716b196cc928b74e5e2057051fc13f00ed1cae50029",
+                "static": {
+                  "abi_result_write_bytes": 16,
+                  "dynamic_allocations": 0,
+                  "external_input_bytes_max": 8388608,
+                  "heap_bytes": 0,
+                  "input_elements_max": 1048576,
+                  "input_passes": 1,
+                  "output_bytes": 16,
+                  "time_complexity": "O(n)"
+                }
+              },
+              "focus": {
+                "boundary_ids": [],
+                "consumers": [
+                  10,
+                  20
+                ],
+                "dependencies": [],
+                "direction": "both",
+                "input": {
+                  "id": 1,
+                  "kind": "buffer",
+                  "max_items": 1048576,
+                  "name": "values",
+                  "type": "u64"
+                },
+                "nodes": [
+                  {
+                    "args": [
+                      1
+                    ],
+                    "id": 10,
+                    "op": "elements"
+                  },
+                  {
+                    "args": [
+                      10
+                    ],
+                    "id": 20,
+                    "op": "checked_sum"
+                  }
+                ],
+                "program_id": "checked_sum",
+                "program_output": 20,
+                "root": 1,
+                "schema": "femtobun.query/0",
+                "sha256": "36ca9613b96775e9127f8716b196cc928b74e5e2057051fc13f00ed1cae50029"
+              },
+              "module": {
+                "contract": {
+                  "deterministic": true,
+                  "effects": [],
+                  "heap_bytes": 0,
+                  "overflow": "wrap_u64"
+                },
+                "inputs": [
+                  {
+                    "id": 1,
+                    "kind": "buffer",
+                    "max_items": 1048576,
+                    "name": "values",
+                    "type": "u64"
+                  }
+                ],
+                "nodes": [
+                  {
+                    "args": [
+                      1
+                    ],
+                    "id": 10,
+                    "op": "elements"
+                  },
+                  {
+                    "args": [
+                      10
+                    ],
+                    "id": 20,
+                    "op": "checked_sum"
+                  }
+                ],
+                "output": 20,
+                "program_id": "checked_sum",
+                "schema": "femtobun.ir/3"
+              },
+              "module_sha256": "36ca9613b96775e9127f8716b196cc928b74e5e2057051fc13f00ed1cae50029",
+              "patch_protocol": {
+                "assertions": [
+                  "changed_nodes",
+                  "unchanged_nodes",
+                  "interface_changed",
+                  "schema",
+                  "effects",
+                  "heap_bytes_max",
+                  "input_passes_max",
+                  "dynamic_allocations_max",
+                  "lowering_rule"
+                ],
+                "envelope": [
+                  "interface_unchanged",
+                  "touch_nodes"
+                ],
+                "operations": {
+                  "set_attr": [
+                    "op",
+                    "node",
+                    "key",
+                    "expect",
+                    "value"
+                  ],
+                  "set_input_bound": [
+                    "op",
+                    "field",
+                    "expect",
+                    "value"
+                  ]
+                },
+                "schema": "femtobun.patch/1"
+              }
+            },
+            "language": "femtobun",
+            "request": "Lower the maximum accepted batch from 4,194,304 items to 1,048,576 items. Preserve the checked wrapping-sum behavior, sticky overflow result, public output shape, and all computational logic. Inputs above the new limit must still be rejected.",
+            "response_contract": {
+              "patch": {
+                "assert": {
+                  "changed_nodes": [
+                    1
+                  ],
+                  "dynamic_allocations_max": 0,
+                  "effects": [],
+                  "heap_bytes_max": 0,
+                  "input_passes_max": 1,
+                  "interface_changed": true,
+                  "lowering_rule": "elements.checked_sum.fused.v0",
+                  "schema": "femtobun.ir/3",
+                  "unchanged_nodes": [
+                    10,
+                    20
+                  ]
+                },
+                "base_sha256": "exact hash from context",
+                "envelope": {
+                  "interface_unchanged": false,
+                  "touch_nodes": [
+                    1
+                  ]
+                },
+                "ops": [
+                  {
+                    "expect": 4194304,
+                    "field": "max_items",
+                    "op": "set_input_bound",
+                    "value": 1048576
+                  }
+                ],
+                "schema": "femtobun.patch/1"
+              }
+            },
+            "task_id": "lower-batch-limit"
+          },
+          "response": {
+            "context": {
+              "analysis": {
+                "contract": {
+                  "deterministic": true,
+                  "effects": [],
+                  "input": {
+                    "kind": "buffer_u64",
+                    "max_items": 1048576
+                  },
+                  "input_max_items": 1048576,
+                  "output": "checked_sum_v0",
+                  "output_buffer": {
+                    "alignment_bytes": 8,
+                    "caller_owned": true,
+                    "writable_bytes": 16
+                  },
+                  "overflow": "wrap_u64",
+                  "sum_overflow": "sticky_carry"
+                },
+                "lowering": {
+                  "abi": "void(const u64 *, u64, u64 *)",
+                  "backend": "c11-clang-bootstrap",
+                  "rule": "elements.checked_sum.fused.v0",
+                  "specialization_enabled": true
+                },
+                "node_count": 2,
+                "ok": true,
+                "program_id": "checked_sum",
+                "sha256": "36ca9613b96775e9127f8716b196cc928b74e5e2057051fc13f00ed1cae50029",
+                "static": {
+                  "abi_result_write_bytes": 16,
+                  "dynamic_allocations": 0,
+                  "external_input_bytes_max": 8388608,
+                  "heap_bytes": 0,
+                  "input_elements_max": 1048576,
+                  "input_passes": 1,
+                  "output_bytes": 16,
+                  "time_complexity": "O(n)"
+                }
+              },
+              "focus": {
+                "boundary_ids": [],
+                "consumers": [
+                  10,
+                  20
+                ],
+                "dependencies": [],
+                "direction": "both",
+                "input": {
+                  "id": 1,
+                  "kind": "buffer",
+                  "max_items": 1048576,
+                  "name": "values",
+                  "type": "u64"
+                },
+                "nodes": [
+                  {
+                    "args": [
+                      1
+                    ],
+                    "id": 10,
+                    "op": "elements"
+                  },
+                  {
+                    "args": [
+                      10
+                    ],
+                    "id": 20,
+                    "op": "checked_sum"
+                  }
+                ],
+                "program_id": "checked_sum",
+                "program_output": 20,
+                "root": 1,
+                "schema": "femtobun.query/0",
+                "sha256": "36ca9613b96775e9127f8716b196cc928b74e5e2057051fc13f00ed1cae50029"
+              },
+              "module": {
+                "contract": {
+                  "deterministic": true,
+                  "effects": [],
+                  "heap_bytes": 0,
+                  "overflow": "wrap_u64"
+                },
+                "inputs": [
+                  {
+                    "id": 1,
+                    "kind": "buffer",
+                    "max_items": 1048576,
+                    "name": "values",
+                    "type": "u64"
+                  }
+                ],
+                "nodes": [
+                  {
+                    "args": [
+                      1
+                    ],
+                    "id": 10,
+                    "op": "elements"
+                  },
+                  {
+                    "args": [
+                      10
+                    ],
+                    "id": 20,
+                    "op": "checked_sum"
+                  }
+                ],
+                "output": 20,
+                "program_id": "checked_sum",
+                "schema": "femtobun.ir/3"
+              },
+              "module_sha256": "36ca9613b96775e9127f8716b196cc928b74e5e2057051fc13f00ed1cae50029",
+              "patch_protocol": {
+                "assertions": [
+                  "changed_nodes",
+                  "unchanged_nodes",
+                  "interface_changed",
+                  "schema",
+                  "effects",
+                  "heap_bytes_max",
+                  "input_passes_max",
+                  "dynamic_allocations_max",
+                  "lowering_rule"
+                ],
+                "envelope": [
+                  "interface_unchanged",
+                  "touch_nodes"
+                ],
+                "operations": {
+                  "set_attr": [
+                    "op",
+                    "node",
+                    "key",
+                    "expect",
+                    "value"
+                  ],
+                  "set_input_bound": [
+                    "op",
+                    "field",
+                    "expect",
+                    "value"
+                  ]
+                },
+                "schema": "femtobun.patch/1"
+              }
+            },
+            "language": "femtobun",
+            "request": "Lower the maximum accepted batch from 4,194,304 items to 1,048,576 items. Preserve the checked wrapping-sum behavior, sticky overflow result, public output shape, and all computational logic. Inputs above the new limit must still be rejected.",
+            "response_contract": {
+              "patch": {
+                "assert": {
+                  "changed_nodes": [
+                    1
+                  ],
+                  "dynamic_allocations_max": 0,
+                  "effects": [],
+                  "heap_bytes_max": 0,
+                  "input_passes_max": 1,
+                  "interface_changed": true,
+                  "lowering_rule": "elements.checked_sum.fused.v0",
+                  "schema": "femtobun.ir/3",
+                  "unchanged_nodes": [
+                    10,
+                    20
+                  ]
+                },
+                "base_sha256": "exact hash from context",
+                "envelope": {
+                  "interface_unchanged": false,
+                  "touch_nodes": [
+                    1
+                  ]
+                },
+                "ops": [
+                  {
+                    "expect": 4194304,
+                    "field": "max_items",
+                    "op": "set_input_bound",
+                    "value": 1048576
+                  }
+                ],
+                "schema": "femtobun.patch/1"
+              }
+            },
+            "task_id": "lower-batch-limit"
+          },
+          "usage": {
+            "completion_tokens": 945,
+            "neurons": 144.649090909005,
+            "prompt_tokens": 979,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_tokens": 1924
+          }
+        },
+        {
+          "attempt": 2,
+          "estimated_cost_usd": 0.0014959,
+          "evaluation": {
+            "affected_consumers": [
+              10,
+              20
+            ],
+            "changed_nodes": [
+              1
+            ],
+            "response_bytes": 501,
+            "result_bytes": 39,
+            "result_sha256": "030c42f74f3dec89cec02c04f5df6a71b4de43f1d9fb7987e20dd307696c805d",
+            "success": true
+          },
+          "latency_ms": 6401.834,
+          "raw_response": {
+            "patch": {
+              "assert": {
+                "changed_nodes": [
+                  1
+                ],
+                "dynamic_allocations_max": 0,
+                "effects": [],
+                "heap_bytes_max": 0,
+                "input_passes_max": 1,
+                "interface_changed": true,
+                "lowering_rule": "elements.checked_sum.fused.v0",
+                "schema": "femtobun.ir/3",
+                "unchanged_nodes": [
+                  10,
+                  20
+                ]
+              },
+              "base_sha256": "36ca9613b96775e9127f8716b196cc928b74e5e2057051fc13f00ed1cae50029",
+              "envelope": {
+                "interface_unchanged": false,
+                "touch_nodes": [
+                  1
+                ]
+              },
+              "ops": [
+                {
+                  "expect": 4194304,
+                  "field": "max_items",
+                  "op": "set_input_bound",
+                  "value": 1048576
+                }
+              ],
+              "schema": "femtobun.patch/1"
+            }
+          },
+          "response": {
+            "patch": {
+              "assert": {
+                "changed_nodes": [
+                  1
+                ],
+                "dynamic_allocations_max": 0,
+                "effects": [],
+                "heap_bytes_max": 0,
+                "input_passes_max": 1,
+                "interface_changed": true,
+                "lowering_rule": "elements.checked_sum.fused.v0",
+                "schema": "femtobun.ir/3",
+                "unchanged_nodes": [
+                  10,
+                  20
+                ]
+              },
+              "base_sha256": "36ca9613b96775e9127f8716b196cc928b74e5e2057051fc13f00ed1cae50029",
+              "envelope": {
+                "interface_unchanged": false,
+                "touch_nodes": [
+                  1
+                ]
+              },
+              "ops": [
+                {
+                  "expect": 4194304,
+                  "field": "max_items",
+                  "op": "set_input_bound",
+                  "value": 1048576
+                }
+              ],
+              "schema": "femtobun.patch/1"
+            }
+          },
+          "usage": {
+            "completion_tokens": 199,
+            "neurons": 135.990909090891,
+            "prompt_tokens": 1965,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_tokens": 2164
+          }
+        }
+      ],
+      "context_chars": 2985,
+      "estimated_cost_usd": 0.00308704,
+      "final_evaluation": {
+        "affected_consumers": [
+          10,
+          20
+        ],
+        "changed_nodes": [
+          1
+        ],
+        "response_bytes": 501,
+        "result_bytes": 39,
+        "result_sha256": "030c42f74f3dec89cec02c04f5df6a71b4de43f1d9fb7987e20dd307696c805d",
+        "success": true
+      },
+      "language": "femtobun",
+      "model": "@cf/qwen/qwen2.5-coder-32b-instruct",
+      "prompt_sha256": "41f895c93280e0c5c38e12fce23de5516c869ff1749f8eb6c84e59cdeef9940a",
+      "success": true,
+      "task": "lower-batch-limit",
+      "total_tokens": 4088
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "estimated_cost_usd": 0.00031486,
+          "evaluation": {
+            "changed_lines": 2,
+            "response_bytes": 65,
+            "success": true
+          },
+          "latency_ms": 1670.364,
+          "raw_response": {
+            "edits": [
+              {
+                "new": "UINT64_C(1048576)",
+                "old": "UINT64_C(4194304)"
+              }
+            ]
+          },
+          "response": {
+            "edits": [
+              {
+                "new": "UINT64_C(1048576)",
+                "old": "UINT64_C(4194304)"
+              }
+            ]
+          },
+          "usage": {
+            "completion_tokens": 37,
+            "neurons": 28.623636363632997,
+            "prompt_tokens": 421,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_tokens": 458
+          }
+        }
+      ],
+      "context_chars": 1376,
+      "estimated_cost_usd": 0.00031486,
+      "final_evaluation": {
+        "changed_lines": 2,
+        "response_bytes": 65,
+        "success": true
+      },
+      "language": "c",
+      "model": "@cf/qwen/qwen2.5-coder-32b-instruct",
+      "prompt_sha256": "ad451d6392ff0e9022ce1ce489e18dd92f5157de6695394b8d79fea7086d03f1",
+      "success": true,
+      "task": "lower-batch-limit",
+      "total_tokens": 458
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "estimated_cost_usd": 0.00022602,
+          "evaluation": {
+            "changed_lines": 2,
+            "response_bytes": 49,
+            "success": true
+          },
+          "latency_ms": 1402.336,
+          "raw_response": {
+            "edits": [
+              {
+                "new": "1_048_576",
+                "old": "4_194_304"
+              }
+            ]
+          },
+          "response": {
+            "edits": [
+              {
+                "new": "1_048_576",
+                "old": "4_194_304"
+              }
+            ]
+          },
+          "usage": {
+            "completion_tokens": 30,
+            "neurons": 20.54727272727,
+            "prompt_tokens": 297,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_tokens": 327
+          }
+        }
+      ],
+      "context_chars": 1113,
+      "estimated_cost_usd": 0.00022602,
+      "final_evaluation": {
+        "changed_lines": 2,
+        "response_bytes": 49,
+        "success": true
+      },
+      "language": "rust",
+      "model": "@cf/qwen/qwen2.5-coder-32b-instruct",
+      "prompt_sha256": "8e69853c00056fa8a05cf0cc555c8da8618c2fdae16916cef624e8bdd01b6f6f",
+      "success": true,
+      "task": "lower-batch-limit",
+      "total_tokens": 327
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "estimated_cost_usd": 0.00070218,
+          "evaluation": {
+            "error": "response must contain only a patch object",
+            "success": false
+          },
+          "latency_ms": 1349.045,
+          "raw_response": {
+            "ops": [
+              {
+                "expect": 0,
+                "key": "value",
+                "node": 20,
+                "op": "set_attr",
+                "value": 1
+              }
+            ]
+          },
+          "response": {
+            "ops": [
+              {
+                "expect": 0,
+                "key": "value",
+                "node": 20,
+                "op": "set_attr",
+                "value": 1
+              }
+            ]
+          },
+          "usage": {
+            "completion_tokens": 27,
+            "neurons": 63.834545454543,
+            "prompt_tokens": 1023,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_tokens": 1050
+          }
+        },
+        {
+          "attempt": 2,
+          "estimated_cost_usd": 0.00092306,
+          "evaluation": {
+            "affected_consumers": [
+              40,
+              50
+            ],
+            "changed_nodes": [
+              20
+            ],
+            "response_bytes": 505,
+            "result_bytes": 63,
+            "result_sha256": "9cd31820a28f7dec699318ba2099d25290ea7d5abcc65747c04b62543794b4e2",
+            "success": true
+          },
+          "latency_ms": 6582.129,
+          "raw_response": {
+            "patch": {
+              "assert": {
+                "changed_nodes": [
+                  20
+                ],
+                "dynamic_allocations_max": 0,
+                "effects": [],
+                "heap_bytes_max": 0,
+                "input_passes_max": 0,
+                "interface_changed": false,
+                "lowering_rule": "range.parity.square.sum.closed_form.v0",
+                "schema": "femtobun.ir/0",
+                "unchanged_nodes": [
+                  1,
+                  10,
+                  30,
+                  40,
+                  50
+                ]
+              },
+              "base_sha256": "d8885d43d03adc7a3ac9130b0e5e12771625ccb5d0b36279719585c11f154669",
+              "envelope": {
+                "interface_unchanged": true,
+                "touch_nodes": [
+                  20
+                ]
+              },
+              "ops": [
+                {
+                  "expect": 0,
+                  "key": "value",
+                  "node": 20,
+                  "op": "set_attr",
+                  "value": 1
+                }
+              ],
+              "schema": "femtobun.patch/1"
+            }
+          },
+          "response": {
+            "patch": {
+              "assert": {
+                "changed_nodes": [
+                  20
+                ],
+                "dynamic_allocations_max": 0,
+                "effects": [],
+                "heap_bytes_max": 0,
+                "input_passes_max": 0,
+                "interface_changed": false,
+                "lowering_rule": "range.parity.square.sum.closed_form.v0",
+                "schema": "femtobun.ir/0",
+                "unchanged_nodes": [
+                  1,
+                  10,
+                  30,
+                  40,
+                  50
+                ]
+              },
+              "base_sha256": "d8885d43d03adc7a3ac9130b0e5e12771625ccb5d0b36279719585c11f154669",
+              "envelope": {
+                "interface_unchanged": true,
+                "touch_nodes": [
+                  20
+                ]
+              },
+              "ops": [
+                {
+                  "expect": 0,
+                  "key": "value",
+                  "node": 20,
+                  "op": "set_attr",
+                  "value": 1
+                }
+              ],
+              "schema": "femtobun.patch/1"
+            }
+          },
+          "usage": {
+            "completion_tokens": 203,
+            "neurons": 83.914545454527,
+            "prompt_tokens": 1091,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_tokens": 1294
+          }
+        }
+      ],
+      "context_chars": 2994,
+      "estimated_cost_usd": 0.00162524,
+      "final_evaluation": {
+        "affected_consumers": [
+          40,
+          50
+        ],
+        "changed_nodes": [
+          20
+        ],
+        "response_bytes": 505,
+        "result_bytes": 63,
+        "result_sha256": "9cd31820a28f7dec699318ba2099d25290ea7d5abcc65747c04b62543794b4e2",
+        "success": true
+      },
+      "language": "femtobun",
+      "model": "@cf/qwen/qwen2.5-coder-32b-instruct",
+      "prompt_sha256": "bdb2b11ca021860fcd4e56c2d20d3a3f00bc4cee30ebb6cb13e40cb611da6787",
+      "success": true,
+      "task": "odd-squares",
+      "total_tokens": 2344
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "estimated_cost_usd": 0.00021662,
+          "evaluation": {
+            "changed_lines": 2,
+            "response_bytes": 103,
+            "success": true
+          },
+          "latency_ms": 2046.753,
+          "raw_response": {
+            "edits": [
+              {
+                "new": "(value & UINT64_C(1)) != UINT64_C(0)",
+                "old": "(value & UINT64_C(1)) == UINT64_C(0)"
+              }
+            ]
+          },
+          "response": {
+            "edits": [
+              {
+                "new": "(value & UINT64_C(1)) != UINT64_C(0)",
+                "old": "(value & UINT64_C(1)) == UINT64_C(0)"
+              }
+            ]
+          },
+          "usage": {
+            "completion_tokens": 47,
+            "neurons": 19.692727272723,
+            "prompt_tokens": 257,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_tokens": 304
+          }
+        }
+      ],
+      "context_chars": 982,
+      "estimated_cost_usd": 0.00021662,
+      "final_evaluation": {
+        "changed_lines": 2,
+        "response_bytes": 103,
+        "success": true
+      },
+      "language": "c",
+      "model": "@cf/qwen/qwen2.5-coder-32b-instruct",
+      "prompt_sha256": "0cdb276d338d4ca399532516def9e286dfe4b147d62b0e436deb3141c1728e91",
+      "success": true,
+      "task": "odd-squares",
+      "total_tokens": 304
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "estimated_cost_usd": 0.00017582,
+          "evaluation": {
+            "changed_lines": 2,
+            "response_bytes": 59,
+            "success": true
+          },
+          "latency_ms": 1239.222,
+          "raw_response": {
+            "edits": [
+              {
+                "new": "value & 1 != 0",
+                "old": "value & 1 == 0"
+              }
+            ]
+          },
+          "response": {
+            "edits": [
+              {
+                "new": "value & 1 != 0",
+                "old": "value & 1 == 0"
+              }
+            ]
+          },
+          "usage": {
+            "completion_tokens": 26,
+            "neurons": 15.983636363633998,
+            "prompt_tokens": 227,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_tokens": 253
+          }
+        }
+      ],
+      "context_chars": 919,
+      "estimated_cost_usd": 0.00017582,
+      "final_evaluation": {
+        "changed_lines": 2,
+        "response_bytes": 59,
+        "success": true
+      },
+      "language": "rust",
+      "model": "@cf/qwen/qwen2.5-coder-32b-instruct",
+      "prompt_sha256": "c243830378e27c945c5e37ba83bbd5b231696fb751ace77df1a0052be466dc13",
+      "success": true,
+      "task": "odd-squares",
+      "total_tokens": 253
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "estimated_cost_usd": 0.00478375,
+          "evaluation": {
+            "error": "model response is not one JSON object",
+            "success": false
+          },
+          "latency_ms": 9703.508,
+          "raw_response": "",
+          "response": null,
+          "usage": {
+            "completion_tokens": 1000,
+            "neurons": 381.8245544433594,
+            "prompt_tokens": 825,
+            "prompt_tokens_details": {
+              "cached_tokens": 768
+            },
+            "total_tokens": 1825
+          }
+        },
+        {
+          "attempt": 2,
+          "estimated_cost_usd": 0.0048246,
+          "evaluation": {
+            "error": "model response is not one JSON object",
+            "success": false
+          },
+          "latency_ms": 19814.187,
+          "raw_response": "",
+          "response": null,
+          "usage": {
+            "completion_tokens": 1000,
+            "neurons": 385.5381774902344,
+            "prompt_tokens": 868,
+            "prompt_tokens_details": {
+              "cached_tokens": 768
+            },
+            "total_tokens": 1868
+          }
+        }
+      ],
+      "context_chars": 2985,
+      "estimated_cost_usd": 0.00960835,
+      "language": "femtobun",
+      "model": "@cf/moonshotai/kimi-k2.7-code",
+      "prompt_sha256": "41f895c93280e0c5c38e12fce23de5516c869ff1749f8eb6c84e59cdeef9940a",
+      "success": false,
+      "task": "lower-batch-limit",
+      "total_tokens": 3693
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "estimated_cost_usd": 0.00088345,
+          "evaluation": {
+            "changed_lines": 2,
+            "response_bytes": 65,
+            "success": true
+          },
+          "latency_ms": 4698.183,
+          "raw_response": "{\"edits\":[{\"old\":\"UINT64_C(4194304)\",\"new\":\"UINT64_C(1048576)\"}]}",
+          "response": {
+            "edits": [
+              {
+                "new": "UINT64_C(1048576)",
+                "old": "UINT64_C(4194304)"
+              }
+            ]
+          },
+          "usage": {
+            "completion_tokens": 128,
+            "neurons": 53.78273010253906,
+            "prompt_tokens": 391,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            },
+            "total_tokens": 519
+          }
+        }
+      ],
+      "context_chars": 1376,
+      "estimated_cost_usd": 0.00088345,
+      "final_evaluation": {
+        "changed_lines": 2,
+        "response_bytes": 65,
+        "success": true
+      },
+      "language": "c",
+      "model": "@cf/moonshotai/kimi-k2.7-code",
+      "prompt_sha256": "ad451d6392ff0e9022ce1ce489e18dd92f5157de6695394b8d79fea7086d03f1",
+      "success": true,
+      "task": "lower-batch-limit",
+      "total_tokens": 519
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "estimated_cost_usd": 0.00085,
+          "evaluation": {
+            "changed_lines": 2,
+            "response_bytes": 49,
+            "success": true
+          },
+          "latency_ms": 3802.343,
+          "raw_response": "{\"edits\":[{\"old\":\"4_194_304\",\"new\":\"1_048_576\"}]}",
+          "response": {
+            "edits": [
+              {
+                "new": "1_048_576",
+                "old": "4_194_304"
+              }
+            ]
+          },
+          "usage": {
+            "completion_tokens": 146,
+            "neurons": 59.58545684814453,
+            "prompt_tokens": 280,
+            "prompt_tokens_details": {
+              "cached_tokens": 256
+            },
+            "total_tokens": 426
+          }
+        }
+      ],
+      "context_chars": 1113,
+      "estimated_cost_usd": 0.00085,
+      "final_evaluation": {
+        "changed_lines": 2,
+        "response_bytes": 49,
+        "success": true
+      },
+      "language": "rust",
+      "model": "@cf/moonshotai/kimi-k2.7-code",
+      "prompt_sha256": "8e69853c00056fa8a05cf0cc555c8da8618c2fdae16916cef624e8bdd01b6f6f",
+      "success": true,
+      "task": "lower-batch-limit",
+      "total_tokens": 426
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "estimated_cost_usd": 0.00262745,
+          "evaluation": {
+            "affected_consumers": [
+              40,
+              50
+            ],
+            "changed_nodes": [
+              20
+            ],
+            "response_bytes": 505,
+            "result_bytes": 63,
+            "result_sha256": "9cd31820a28f7dec699318ba2099d25290ea7d5abcc65747c04b62543794b4e2",
+            "success": true
+          },
+          "latency_ms": 12400.121,
+          "raw_response": "{\"patch\":{\"assert\":{\"changed_nodes\":[20],\"dynamic_allocations_max\":0,\"effects\":[],\"heap_bytes_max\":0,\"input_passes_max\":0,\"interface_changed\":false,\"lowering_rule\":\"range.parity.square.sum.closed_form.v0\",\"schema\":\"femtobun.ir/0\",\"unchanged_nodes\":[1,10,30,40,50]},\"base_sha256\":\"d8885d43d03adc7a3ac9130b0e5e12771625ccb5d0b36279719585c11f154669\",\"envelope\":{\"interface_unchanged\":true,\"touch_nodes\":[20]},\"ops\":[{\"op\":\"set_attr\",\"node\":20,\"key\":\"value\",\"expect\":0,\"value\":1}],\"schema\":\"femtobun.patch/1\"}}",
+          "response": {
+            "patch": {
+              "assert": {
+                "changed_nodes": [
+                  20
+                ],
+                "dynamic_allocations_max": 0,
+                "effects": [],
+                "heap_bytes_max": 0,
+                "input_passes_max": 0,
+                "interface_changed": false,
+                "lowering_rule": "range.parity.square.sum.closed_form.v0",
+                "schema": "femtobun.ir/0",
+                "unchanged_nodes": [
+                  1,
+                  10,
+                  30,
+                  40,
+                  50
+                ]
+              },
+              "base_sha256": "d8885d43d03adc7a3ac9130b0e5e12771625ccb5d0b36279719585c11f154669",
+              "envelope": {
+                "interface_unchanged": true,
+                "touch_nodes": [
+                  20
+                ]
+              },
+              "ops": [
+                {
+                  "expect": 0,
+                  "key": "value",
+                  "node": 20,
+                  "op": "set_attr",
+                  "value": 1
+                }
+              ],
+              "schema": "femtobun.patch/1"
+            }
+          },
+          "usage": {
+            "completion_tokens": 450,
+            "neurons": 181.37545776367188,
+            "prompt_tokens": 871,
+            "prompt_tokens_details": {
+              "cached_tokens": 832
+            },
+            "total_tokens": 1321
+          }
+        }
+      ],
+      "context_chars": 2994,
+      "estimated_cost_usd": 0.00262745,
+      "final_evaluation": {
+        "affected_consumers": [
+          40,
+          50
+        ],
+        "changed_nodes": [
+          20
+        ],
+        "response_bytes": 505,
+        "result_bytes": 63,
+        "result_sha256": "9cd31820a28f7dec699318ba2099d25290ea7d5abcc65747c04b62543794b4e2",
+        "success": true
+      },
+      "language": "femtobun",
+      "model": "@cf/moonshotai/kimi-k2.7-code",
+      "prompt_sha256": "bdb2b11ca021860fcd4e56c2d20d3a3f00bc4cee30ebb6cb13e40cb611da6787",
+      "success": true,
+      "task": "odd-squares",
+      "total_tokens": 1321
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "estimated_cost_usd": 0.00097255,
+          "evaluation": {
+            "changed_lines": 2,
+            "response_bytes": 117,
+            "success": true
+          },
+          "latency_ms": 5163.174,
+          "raw_response": "{\"edits\":[{\"old\":\"if ((value & UINT64_C(1)) == UINT64_C(0)) {\",\"new\":\"if ((value & UINT64_C(1)) != UINT64_C(0)) {\"}]}",
+          "response": {
+            "edits": [
+              {
+                "new": "if ((value & UINT64_C(1)) != UINT64_C(0)) {",
+                "old": "if ((value & UINT64_C(1)) == UINT64_C(0)) {"
+              }
+            ]
+          },
+          "usage": {
+            "completion_tokens": 184,
+            "neurons": 83.9918212890625,
+            "prompt_tokens": 249,
+            "prompt_tokens_details": {
+              "cached_tokens": 64
+            },
+            "total_tokens": 433
+          }
+        }
+      ],
+      "context_chars": 982,
+      "estimated_cost_usd": 0.00097255,
+      "final_evaluation": {
+        "changed_lines": 2,
+        "response_bytes": 117,
+        "success": true
+      },
+      "language": "c",
+      "model": "@cf/moonshotai/kimi-k2.7-code",
+      "prompt_sha256": "0cdb276d338d4ca399532516def9e286dfe4b147d62b0e436deb3141c1728e91",
+      "success": true,
+      "task": "odd-squares",
+      "total_tokens": 433
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "estimated_cost_usd": 0.00148975,
+          "evaluation": {
+            "changed_lines": 2,
+            "response_bytes": 39,
+            "success": true
+          },
+          "latency_ms": 13122.927,
+          "raw_response": "{\"edits\":[{\"old\":\"== 0\",\"new\":\"!= 0\"}]}",
+          "response": {
+            "edits": [
+              {
+                "new": "!= 0",
+                "old": "== 0"
+              }
+            ]
+          },
+          "usage": {
+            "completion_tokens": 319,
+            "neurons": 135.43182373046875,
+            "prompt_tokens": 225,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_tokens": 544
+          }
+        }
+      ],
+      "context_chars": 919,
+      "estimated_cost_usd": 0.00148975,
+      "final_evaluation": {
+        "changed_lines": 2,
+        "response_bytes": 39,
+        "success": true
+      },
+      "language": "rust",
+      "model": "@cf/moonshotai/kimi-k2.7-code",
+      "prompt_sha256": "c243830378e27c945c5e37ba83bbd5b231696fb751ace77df1a0052be466dc13",
+      "success": true,
+      "task": "odd-squares",
+      "total_tokens": 544
+    }
+  ]
+}
