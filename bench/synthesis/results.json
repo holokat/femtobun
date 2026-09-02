@@ -1,0 +1,408 @@
+{
+  "design": {
+    "execution": "sequential; correctness evaluation inside sandbox/run",
+    "femtobun_max_output_tokens": 64,
+    "gateway": "femtobun-gauntlet-experiment",
+    "git_revision": "2f5a88daf2e349fa93a5fc49eb16dedd61d931ae",
+    "languages": [
+      "femtobun",
+      "c",
+      "rust"
+    ],
+    "local_budget_usd": 3.0,
+    "max_attempts": 2,
+    "models": [
+      "@cf/qwen/qwen2.5-coder-32b-instruct",
+      "@cf/moonshotai/kimi-k2.7-code"
+    ],
+    "native_max_output_tokens": 1000,
+    "primary_metric": "completion tokens including repairs",
+    "prompt_tokens": "reported separately and excluded from the primary metric",
+    "response_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "seed": 4242,
+    "tasks": [
+      "folder-total"
+    ],
+    "temperature": 0,
+    "thinking": "disabled for Kimi in every language"
+  },
+  "estimated_cost_usd": 0.003902,
+  "recorded_at": "2026-09-02T23:36:56Z",
+  "requests": 8,
+  "schema": "femtobun.synthesis-eval/0",
+  "status": "complete",
+  "summary": {
+    "c": {
+      "first_attempt_successes": 1,
+      "mean_completion_tokens": 366,
+      "mean_source_bytes": 635.5,
+      "median_completion_tokens": 366.0,
+      "successes": 2,
+      "total_completion_tokens": 732,
+      "total_estimated_cost_usd": 0.002225,
+      "total_prompt_tokens": 1067,
+      "trials": 2
+    },
+    "femtobun": {
+      "first_attempt_successes": 2,
+      "mean_completion_tokens": 14,
+      "mean_source_bytes": 20,
+      "median_completion_tokens": 14.0,
+      "successes": 2,
+      "total_completion_tokens": 28,
+      "total_estimated_cost_usd": 0.000278,
+      "total_prompt_tokens": 267,
+      "trials": 2
+    },
+    "rust": {
+      "first_attempt_successes": 1,
+      "mean_completion_tokens": 223.5,
+      "mean_source_bytes": 423,
+      "median_completion_tokens": 223.5,
+      "successes": 2,
+      "total_completion_tokens": 447,
+      "total_estimated_cost_usd": 0.001399,
+      "total_prompt_tokens": 757,
+      "trials": 2
+    }
+  },
+  "trials": [
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "estimated_cost_usd": 0.00010642,
+          "evaluation": {
+            "dynamic_allocations": 0,
+            "expanded_graph_bytes": 322,
+            "generated_c_bytes": 1378,
+            "heap_bytes": 0,
+            "module_bytes": 39,
+            "native_executable_bytes": 33632,
+            "source_bytes": 20,
+            "success": true
+          },
+          "latency_ms": 1386.063,
+          "raw_response": {
+            "source": "checked_sum 1048576;"
+          },
+          "response": {
+            "source": "checked_sum 1048576;"
+          },
+          "usage": {
+            "completion_tokens": 16,
+            "neurons": 9.674545454543999,
+            "prompt_tokens": 137,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_tokens": 153
+          }
+        }
+      ],
+      "completion_tokens": 16,
+      "context_chars": 531,
+      "estimated_cost_usd": 0.00010642,
+      "final_evaluation": {
+        "dynamic_allocations": 0,
+        "expanded_graph_bytes": 322,
+        "generated_c_bytes": 1378,
+        "heap_bytes": 0,
+        "module_bytes": 39,
+        "native_executable_bytes": 33632,
+        "source_bytes": 20,
+        "success": true
+      },
+      "language": "femtobun",
+      "max_output_tokens": 64,
+      "model": "@cf/qwen/qwen2.5-coder-32b-instruct",
+      "prompt_sha256": "bb98b2b81b6db642e146655cb24d89f18c8a98d13c74363347e12164b5bb0b79",
+      "prompt_tokens": 137,
+      "success": true,
+      "task": "folder-total"
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "estimated_cost_usd": 0.0003707,
+          "evaluation": {
+            "error": "command failed with exit 1: $PROJECT/.sandbox-work/synthesis/synthesis-run-1788392167/cf-qwen-qwen2-5-coder-32b-instruct/folder-total/c/attempt-1/sandbox/evaluation/candidate.c:11:17: error: use of undeclared identifier 'NULL'\n   11 |     if ((out == NULL) || ((data == NULL) && (len != 0))) {\n      |                 ^~~~\n$PROJECT/.sandbox-work/synthesis/synthesis-run-1788392167/cf-qwen-qwen2-5-coder-32b-instruct/folder-total/c/attempt-1/sandbox/evaluation/candidate.c:11:36: error: use of undeclared identifier 'NULL'\n   11 |     if ((out == NULL) || ((data == NULL) && (len != 0))) {\n      |                                    ^~~~\n2 errors generated.",
+            "success": false
+          },
+          "latency_ms": 8015.81,
+          "raw_response": {
+            "source": " #include <stdint.h>\n\nuint64_t candidate_max_items(void) {\n    return 1048576;\n}\n\nint candidate_checked_sum(const uint64_t *data, uint64_t len, uint64_t *out) {\n    if (len > candidate_max_items()) {\n        return -1;\n    }\n    if ((out == NULL) || ((data == NULL) && (len != 0))) {\n        return -2;\n    }\n\n    uint64_t sum = 0;\n    uint64_t prev_sum;\n    uint64_t overflow = 0;\n\n    for (uint64_t i = 0; i < len; ++i) {\n        prev_sum = sum;\n        sum += data[i];\n        if (sum < prev_sum) { // Check for overflow\n            overflow = 1;\n        }\n    }\n\n    out[0] = sum;\n    out[1] = overflow;\n    return 0;\n}"
+          },
+          "response": {
+            "source": " #include <stdint.h>\n\nuint64_t candidate_max_items(void) {\n    return 1048576;\n}\n\nint candidate_checked_sum(const uint64_t *data, uint64_t len, uint64_t *out) {\n    if (len > candidate_max_items()) {\n        return -1;\n    }\n    if ((out == NULL) || ((data == NULL) && (len != 0))) {\n        return -2;\n    }\n\n    uint64_t sum = 0;\n    uint64_t prev_sum;\n    uint64_t overflow = 0;\n\n    for (uint64_t i = 0; i < len; ++i) {\n        prev_sum = sum;\n        sum += data[i];\n        if (sum < prev_sum) { // Check for overflow\n            overflow = 1;\n        }\n    }\n\n    out[0] = sum;\n    out[1] = overflow;\n    return 0;\n}"
+          },
+          "usage": {
+            "completion_tokens": 242,
+            "neurons": 33.699999999978,
+            "prompt_tokens": 195,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_tokens": 437
+          }
+        },
+        {
+          "attempt": 2,
+          "estimated_cost_usd": 0.00069908,
+          "evaluation": {
+            "native_executable_bytes": 33648,
+            "source_bytes": 642,
+            "success": true
+          },
+          "latency_ms": 10279.708,
+          "raw_response": {
+            "source": "#include <stdint.h>\n#include <stddef.h>\n\nuint64_t candidate_max_items(void) {\n    return 1048576;\n}\n\nint candidate_checked_sum(const uint64_t *data, uint64_t len, uint64_t *out) {\n    if (len > candidate_max_items()) {\n        return -1;\n    }\n    if ((out == NULL) || ((data == NULL) && (len != 0))) {\n        return -2;\n    }\n\n    uint64_t sum = 0;\n    uint64_t prev_sum;\n    uint64_t overflow = 0;\n\n    for (uint64_t i = 0; i < len; ++i) {\n        prev_sum = sum;\n        sum += data[i];\n        if (sum < prev_sum) { // Check for overflow\n            overflow = 1;\n        }\n    }\n\n    out[0] = sum;\n    out[1] = overflow;\n    return 0;\n}"
+          },
+          "response": {
+            "source": "#include <stdint.h>\n#include <stddef.h>\n\nuint64_t candidate_max_items(void) {\n    return 1048576;\n}\n\nint candidate_checked_sum(const uint64_t *data, uint64_t len, uint64_t *out) {\n    if (len > candidate_max_items()) {\n        return -1;\n    }\n    if ((out == NULL) || ((data == NULL) && (len != 0))) {\n        return -2;\n    }\n\n    uint64_t sum = 0;\n    uint64_t prev_sum;\n    uint64_t overflow = 0;\n\n    for (uint64_t i = 0; i < len; ++i) {\n        prev_sum = sum;\n        sum += data[i];\n        if (sum < prev_sum) { // Check for overflow\n            overflow = 1;\n        }\n    }\n\n    out[0] = sum;\n    out[1] = overflow;\n    return 0;\n}"
+          },
+          "usage": {
+            "completion_tokens": 245,
+            "neurons": 63.552727272705,
+            "prompt_tokens": 688,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_tokens": 933
+          }
+        }
+      ],
+      "completion_tokens": 487,
+      "context_chars": 743,
+      "estimated_cost_usd": 0.00106978,
+      "final_evaluation": {
+        "native_executable_bytes": 33648,
+        "source_bytes": 642,
+        "success": true
+      },
+      "language": "c",
+      "max_output_tokens": 1000,
+      "model": "@cf/qwen/qwen2.5-coder-32b-instruct",
+      "prompt_sha256": "e5974517ec95cc01c6f2591423c77394160785251ecfd4e7371049fbfea88364",
+      "prompt_tokens": 883,
+      "success": true,
+      "task": "folder-total"
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "estimated_cost_usd": 0.00025206,
+          "evaluation": {
+            "error": "command failed with exit 101: thread 'main' (27849511) panicked at $PROJECT/.sandbox-work/synthesis/synthesis-run-1788392167/cf-qwen-qwen2-5-coder-32b-instruct/folder-total/rust/attempt-1/sandbox/evaluation/main.rs:26:5:\nassertion `left == right` failed\n  left: Some((18446744073709551615, true))\n right: Some((8, true))\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+            "success": false
+          },
+          "latency_ms": 5799.959,
+          "raw_response": {
+            "source": "pub const MAX_ITEMS: usize = 1_048_576;\n\npub fn candidate_checked_sum(values: &[u64]) -> Option<(u64, bool)> {\n    if values.len() > MAX_ITEMS {\n        return None;\n    }\n\n    let mut sum: u64 = 0;\n    let mut overflowed = false;\n\n    for &value in values {\n        match sum.checked_add(value) {\n            Some(new_sum) => sum = new_sum,\n            None => {\n                overflowed = true;\n                break;\n            }\n        }\n    }\n\n    Some((sum, overflowed))\n}"
+          },
+          "response": {
+            "source": "pub const MAX_ITEMS: usize = 1_048_576;\n\npub fn candidate_checked_sum(values: &[u64]) -> Option<(u64, bool)> {\n    if values.len() > MAX_ITEMS {\n        return None;\n    }\n\n    let mut sum: u64 = 0;\n    let mut overflowed = false;\n\n    for &value in values {\n        match sum.checked_add(value) {\n            Some(new_sum) => sum = new_sum,\n            None => {\n                overflowed = true;\n                break;\n            }\n        }\n    }\n\n    Some((sum, overflowed))\n}"
+          },
+          "usage": {
+            "completion_tokens": 159,
+            "neurons": 22.914545454530998,
+            "prompt_tokens": 141,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_tokens": 300
+          }
+        },
+        {
+          "attempt": 2,
+          "estimated_cost_usd": 0.00046812,
+          "evaluation": {
+            "native_executable_bytes": 438480,
+            "source_bytes": 433,
+            "success": true
+          },
+          "latency_ms": 5018.815,
+          "raw_response": {
+            "source": "pub const MAX_ITEMS: usize = 1_048_576;\n\npub fn candidate_checked_sum(values: &[u64]) -> Option<(u64, bool)> {\n    if values.len() > MAX_ITEMS {\n        return None;\n    }\n\n    let mut sum: u64 = 0;\n    let mut overflowed = false;\n\n    for &value in values {\n        let new_sum = sum.wrapping_add(value);\n        if new_sum < sum {\n            overflowed = true;\n        }\n        sum = new_sum;\n    }\n\n    Some((sum, overflowed))\n}"
+          },
+          "response": {
+            "source": "pub const MAX_ITEMS: usize = 1_048_576;\n\npub fn candidate_checked_sum(values: &[u64]) -> Option<(u64, bool)> {\n    if values.len() > MAX_ITEMS {\n        return None;\n    }\n\n    let mut sum: u64 = 0;\n    let mut overflowed = false;\n\n    for &value in values {\n        let new_sum = sum.wrapping_add(value);\n        if new_sum < sum {\n            overflowed = true;\n        }\n        sum = new_sum;\n    }\n\n    Some((sum, overflowed))\n}"
+          },
+          "usage": {
+            "completion_tokens": 150,
+            "neurons": 42.55636363635,
+            "prompt_tokens": 482,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_tokens": 632
+          }
+        }
+      ],
+      "completion_tokens": 309,
+      "context_chars": 559,
+      "estimated_cost_usd": 0.00072018,
+      "final_evaluation": {
+        "native_executable_bytes": 438480,
+        "source_bytes": 433,
+        "success": true
+      },
+      "language": "rust",
+      "max_output_tokens": 1000,
+      "model": "@cf/qwen/qwen2.5-coder-32b-instruct",
+      "prompt_sha256": "47d4bc86550abfad63825f593cf23fde49188e35eac8bf72b82d7b78a24ba55c",
+      "prompt_tokens": 623,
+      "success": true,
+      "task": "folder-total"
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "estimated_cost_usd": 0.0001715,
+          "evaluation": {
+            "dynamic_allocations": 0,
+            "expanded_graph_bytes": 322,
+            "generated_c_bytes": 1378,
+            "heap_bytes": 0,
+            "module_bytes": 39,
+            "native_executable_bytes": 33632,
+            "source_bytes": 20,
+            "success": true
+          },
+          "latency_ms": 1911.277,
+          "raw_response": "{\"source\":\"checked_sum 1048576;\"}",
+          "response": {
+            "source": "checked_sum 1048576;"
+          },
+          "usage": {
+            "completion_tokens": 12,
+            "neurons": 6.747272491455078,
+            "prompt_tokens": 130,
+            "prompt_tokens_details": {
+              "cached_tokens": 128
+            },
+            "total_tokens": 142
+          }
+        }
+      ],
+      "completion_tokens": 12,
+      "context_chars": 531,
+      "estimated_cost_usd": 0.0001715,
+      "final_evaluation": {
+        "dynamic_allocations": 0,
+        "expanded_graph_bytes": 322,
+        "generated_c_bytes": 1378,
+        "heap_bytes": 0,
+        "module_bytes": 39,
+        "native_executable_bytes": 33632,
+        "source_bytes": 20,
+        "success": true
+      },
+      "language": "femtobun",
+      "max_output_tokens": 64,
+      "model": "@cf/moonshotai/kimi-k2.7-code",
+      "prompt_sha256": "bb98b2b81b6db642e146655cb24d89f18c8a98d13c74363347e12164b5bb0b79",
+      "prompt_tokens": 130,
+      "success": true,
+      "task": "folder-total"
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "estimated_cost_usd": 0.0011548,
+          "evaluation": {
+            "native_executable_bytes": 33648,
+            "source_bytes": 629,
+            "success": true
+          },
+          "latency_ms": 7581.419,
+          "raw_response": "{\"source\": \"#include <stdint.h>\\n\\nuint64_t candidate_max_items(void) {\\n    return 1048576ULL;\\n}\\n\\nint candidate_checked_sum(const uint64_t *data, uint64_t len, uint64_t *out) {\\n    if (len > 1048576ULL) {\\n        return -1;\\n    }\\n    if (out == 0) {\\n        return -2;\\n    }\\n    if (len != 0 && data == 0) {\\n        return -2;\\n    }\\n\\n    uint64_t sum = 0;\\n    uint64_t overflow = 0;\\n\\n    for (uint64_t i = 0; i < len; ++i) {\\n        uint64_t x = data[i];\\n        uint64_t new_sum = sum + x;\\n        if (new_sum < sum) {\\n            overflow = 1;\\n        }\\n        sum = new_sum;\\n    }\\n\\n    out[0] = sum;\\n    out[1] = overflow;\\n    return 0;\\n}\\n\"}",
+          "response": {
+            "source": "#include <stdint.h>\n\nuint64_t candidate_max_items(void) {\n    return 1048576ULL;\n}\n\nint candidate_checked_sum(const uint64_t *data, uint64_t len, uint64_t *out) {\n    if (len > 1048576ULL) {\n        return -1;\n    }\n    if (out == 0) {\n        return -2;\n    }\n    if (len != 0 && data == 0) {\n        return -2;\n    }\n\n    uint64_t sum = 0;\n    uint64_t overflow = 0;\n\n    for (uint64_t i = 0; i < len; ++i) {\n        uint64_t x = data[i];\n        uint64_t new_sum = sum + x;\n        if (new_sum < sum) {\n            overflow = 1;\n        }\n        sum = new_sum;\n    }\n\n    out[0] = sum;\n    out[1] = overflow;\n    return 0;\n}\n"
+          },
+          "usage": {
+            "completion_tokens": 245,
+            "neurons": 96.13818359375,
+            "prompt_tokens": 184,
+            "prompt_tokens_details": {
+              "cached_tokens": 128
+            },
+            "total_tokens": 429
+          }
+        }
+      ],
+      "completion_tokens": 245,
+      "context_chars": 743,
+      "estimated_cost_usd": 0.0011548,
+      "final_evaluation": {
+        "native_executable_bytes": 33648,
+        "source_bytes": 629,
+        "success": true
+      },
+      "language": "c",
+      "max_output_tokens": 1000,
+      "model": "@cf/moonshotai/kimi-k2.7-code",
+      "prompt_sha256": "e5974517ec95cc01c6f2591423c77394160785251ecfd4e7371049fbfea88364",
+      "prompt_tokens": 184,
+      "success": true,
+      "task": "folder-total"
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "estimated_cost_usd": 0.0006793,
+          "evaluation": {
+            "native_executable_bytes": 438480,
+            "source_bytes": 413,
+            "success": true
+          },
+          "latency_ms": 4036.875,
+          "raw_response": "{\"source\": \"pub const MAX_ITEMS: usize = 1_048_576;\\n\\npub fn candidate_checked_sum(values: &[u64]) -> Option<(u64, bool)> {\\n    if values.len() > MAX_ITEMS {\\n        return None;\\n    }\\n\\n    let mut sum: u64 = 0;\\n    let mut overflow: bool = false;\\n\\n    for &v in values {\\n        let (new_sum, did_overflow) = sum.overflowing_add(v);\\n        sum = new_sum;\\n        overflow |= did_overflow;\\n    }\\n\\n    Some((sum, overflow))\\n}\\n\"}",
+          "response": {
+            "source": "pub const MAX_ITEMS: usize = 1_048_576;\n\npub fn candidate_checked_sum(values: &[u64]) -> Option<(u64, bool)> {\n    if values.len() > MAX_ITEMS {\n        return None;\n    }\n\n    let mut sum: u64 = 0;\n    let mut overflow: bool = false;\n\n    for &v in values {\n        let (new_sum, did_overflow) = sum.overflowing_add(v);\n        sum = new_sum;\n        overflow |= did_overflow;\n    }\n\n    Some((sum, overflow))\n}\n"
+          },
+          "usage": {
+            "completion_tokens": 138,
+            "neurons": 52.910911560058594,
+            "prompt_tokens": 134,
+            "prompt_tokens_details": {
+              "cached_tokens": 128
+            },
+            "total_tokens": 272
+          }
+        }
+      ],
+      "completion_tokens": 138,
+      "context_chars": 559,
+      "estimated_cost_usd": 0.0006793,
+      "final_evaluation": {
+        "native_executable_bytes": 438480,
+        "source_bytes": 413,
+        "success": true
+      },
+      "language": "rust",
+      "max_output_tokens": 1000,
+      "model": "@cf/moonshotai/kimi-k2.7-code",
+      "prompt_sha256": "47d4bc86550abfad63825f593cf23fde49188e35eac8bf72b82d7b78a24ba55c",
+      "prompt_tokens": 134,
+      "success": true,
+      "task": "folder-total"
+    }
+  ]
+}

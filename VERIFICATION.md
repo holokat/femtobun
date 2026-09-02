@@ -9,12 +9,12 @@ The complete language suite ran through `sandbox/run` with native tests enabled:
 ```text
 FBU_RUN_NATIVE_TESTS=1 FBU_SANDBOX_WORK_DIR="$PWD/.sandbox-work/v07-native" \
   sandbox/run --python -m unittest discover -s tests -q
-Ran 121 tests in 4.131s
+Ran 123 tests in 4.173s
 OK
 exit 0
 ```
 
-Ten v0.7 tests cover canonical intent parsing, strict bounds, explicit semantics, deterministic graph elaboration, exact recovery, CLI round trips, and byte-for-byte reproduction of all four existing modules. Four synthesis-harness tests compile and execute known-good Femtobun, C, and Rust programs behind the same hidden checked-sum behavior. Nine v0.6 capsule tests and ten v0.5 transaction tests remain in the suite, along with the earlier wire, interpreter, native backend, benchmark, and compatibility coverage. All seven native tests ran inside the macOS sandbox rather than being skipped.
+Eleven v0.7 tests cover intent parsing, normalized terminators, strict bounds, explicit semantics, deterministic graph elaboration, exact recovery, CLI round trips, and byte-for-byte reproduction of all four existing modules. Five synthesis-harness tests compile and execute known-good Femtobun, C, and Rust programs behind the same hidden checked-sum behavior and verify public-evidence sanitization. Nine v0.6 capsule tests and ten v0.5 transaction tests remain in the suite, along with the earlier wire, interpreter, native backend, benchmark, and compatibility coverage. All seven native tests ran inside the macOS sandbox rather than being skipped.
 
 The v0.7 intent examples elaborate to the four preexisting canonical `.fbu` files byte-for-byte. Their hashes, verifier semantics, interpreter results, and generated C remain unchanged.
 
@@ -40,6 +40,29 @@ e7a26311811ca821e690f7e476ed4bcea1b06a8613228f40a36ffd378e4cded6  bench/agent/re
 ```
 
 The evidence includes model responses, usage, latency, repair diagnostics, and hidden-test summaries. A scan found no account ID, access token, or user-home path.
+
+## Agent-written source benchmark
+
+The retained v0.7 synthesis run used Git revision `2f5a88daf2e349fa93a5fc49eb16dedd61d931ae`. Two Cloudflare-hosted coding models generated a complete checked folder-size aggregation kernel from an English requirement in Femtobun, C, and Rust. All languages used the same exact JSON response schema, temperature, seed, two-attempt allowance, and Kimi thinking setting. Prompt tokens were recorded separately and excluded from the language-efficiency comparison.
+
+```text
+8 model requests
+$0.003902 estimated token cost
+
+Femtobun: 2/2 final, 2/2 first attempt,  14.0 mean completion tokens
+C:        2/2 final, 1/2 first attempt, 366.0 mean completion tokens
+Rust:     2/2 final, 1/2 first attempt, 223.5 mean completion tokens
+```
+
+Femtobun used 93.7% fewer completion tokens than Rust, the lower-token fully successful established-language result. The successful Femtobun source was 20 bytes including an optional final semicolon. It expanded to a 322-byte JSON graph projection, a 39-byte canonical module, and 1,378 bytes of generated C. Hidden checks compiled and executed every final result inside `sandbox/run`; the Femtobun analysis reported zero heap bytes and zero dynamic allocations.
+
+This result covers one built-in semantic primitive, one practical task, and two models. It demonstrates language-level compression inside the supported domain, not general programming superiority. The retained evidence file has SHA-256:
+
+```text
+f521ccec2a679c23498207024c75412460d0857a53b97efff4c534be82242b9f  bench/synthesis/results.json
+```
+
+A recursive scan found no account ID, access token, or user-home path. Two exploratory runs were discarded before the retained design was frozen. The first led to optional final-semicolon normalization after both models produced the same unambiguous form. The second revealed and corrected an unstated C error-precedence requirement.
 
 ## Historical Femtobun 0.4 test suite
 

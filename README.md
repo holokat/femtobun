@@ -124,6 +124,20 @@ The first controlled evaluation now exists. Qwen 2.5 Coder 32B Instruct and Kimi
 
 Femtobun's checked transactions made the permitted change and invariants explicit, but its v0.5 prompt was too large for these tiny edits. The full run cost an estimated $0.022077 across 15 model requests. See [bench/agent/README.md](bench/agent/README.md) for the method and limits, and [bench/agent/results.json](bench/agent/results.json) for the recorded evidence.
 
+## Agent-written source result
+
+The v0.7 benchmark starts from an English requirement for the checked folder-size aggregation kernel. It provides no existing source and no edit target. Qwen 2.5 Coder 32B Instruct and Kimi K2.7 Code each generated complete Femtobun, C, and Rust programs. Every language used the same structured response shape and model settings. Hidden checks compiled and executed the result inside `sandbox/run`.
+
+| Language | Passed | First-attempt passes | Mean output tokens | Mean source bytes |
+|---|---:|---:|---:|---:|
+| Femtobun 0.7 | 2/2 | 2/2 | 14 | 20 |
+| C | 2/2 | 1/2 | 366 | 635.5 |
+| Rust | 2/2 | 1/2 | 223.5 | 423 |
+
+Against Rust, the cheaper fully successful established-language result, Femtobun used 93.7% fewer model output tokens and 95.3% fewer source bytes. Prompt tokens are reported but excluded from this claim. Femtobun's generated source was `checked_sum 1048576;`. The parser normalized the optional terminator, generated a 322-byte graph projection and 39-byte module, then emitted and executed a 1,378-byte C kernel with zero declared heap use or dynamic allocations.
+
+This is a real language-level reduction because the agent generated the complete program rather than an edit response. It is also deliberately narrow: `checked_sum` is a built-in semantic primitive, and the benchmark contains one task and two models. See [bench/synthesis/README.md](bench/synthesis/README.md) for the controls and limitations, and [bench/synthesis/results.json](bench/synthesis/results.json) for the responses, token usage, repairs, and hidden-check results.
+
 ## Safe quick start
 
 The commands in this README assume a source checkout. The wheel contains the `femtobun` package and `fbu` command, but not the repository's examples, application, benchmarks, or sandbox scripts.
@@ -245,7 +259,7 @@ femtobun/
 
 Femtobun 0.7 is a bounded domain language, not a general-purpose replacement for C or Rust. It demonstrates that compiler-owned intent can produce compact source while preserving the existing verified graphs and native kernels. The current vocabulary covers checked sums, Common Log Format summaries, and parity-filtered square sums.
 
-The intent compiler does not yet support arbitrary functions, target discovery, multi-stage program composition, records beyond the fixed log summary, debugging, or general application code. The next milestone is typed composition and held-out synthesis tasks that were not named directly by a primitive. Until that evidence exists, Femtobun should be described as cheap for its supported agent-written programs, not as the best language for agents.
+The first from-scratch benchmark cleared the 90% output-token target against C and Rust for one supported folder-total kernel. The intent compiler does not yet support arbitrary functions, target discovery, multi-stage program composition, records beyond the fixed log summary, debugging, or general application code. The next milestone is typed composition and held-out synthesis tasks that were not named directly by a primitive. Until that evidence exists, Femtobun should be described as cheap for its supported agent-written programs, not as the best language for agents.
 
 The name was coined for this project. Exact-name web searches on September 2, 2026 found no established programming language called Femtobun. This is not trademark or registry clearance.
 
