@@ -1,6 +1,6 @@
 # Femtobun v0 report
 
-This is the historical range-specialization report. Femtobun 0.4's current consumer example is Dustbun in [apps/dustbun/README.md](apps/dustbun/README.md). The retained practical performance measurement remains the v0.3 real-data access-log analyzer in [bench/clf/README.md](bench/clf/README.md), and the v0.2 runtime-buffer control remains in [bench/buffer/README.md](bench/buffer/README.md).
+This is the historical range-specialization report. Femtobun's current consumer examples include Dustbun in [apps/dustbun/README.md](apps/dustbun/README.md) and Boulderbun in [apps/boulderbun/README.md](apps/boulderbun/README.md). The retained practical performance measurement remains the v0.3 real-data access-log analyzer in [bench/clf/README.md](bench/clf/README.md), and the v0.2 runtime-buffer control remains in [bench/buffer/README.md](bench/buffer/README.md).
 
 ## Result
 

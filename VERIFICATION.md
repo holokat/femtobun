@@ -1,8 +1,23 @@
 # Verification record
 
-Recorded on September 2, 2026. This is an operator-recorded command summary, not a signed attestation.
+Recorded on September 2, 2026 and updated on September 3, 2026. This is an operator-recorded command summary, not a signed attestation.
 
-## Femtobun 0.4 test suite
+## Femtobun 0.5 test suite
+
+The complete language suite ran through `sandbox/run` with native tests enabled:
+
+```text
+FBU_RUN_NATIVE_TESTS=1 sandbox/run --python -m unittest discover -s tests -v
+Ran 92 tests in 2.923s
+OK
+exit 0
+```
+
+Ten v0.5 tests cover machine-readable capability discovery, dependency and consumer queries, graph-boundary IDs, v1 patch assertions, structured repair hints, verified no-write previews, transaction-path isolation, append-only history summaries, and checked exact restoration. The same run covers all earlier wire, interpreter, native backend, and compatibility tests. All seven native tests ran inside the macOS sandbox rather than being skipped.
+
+The v0.5 release does not change the four canonical `.fbu` modules or the generated C backend. Their existing hashes and semantics remain unchanged.
+
+## Historical Femtobun 0.4 test suite
 
 The complete language suite ran through `sandbox/run` with native tests enabled:
 
@@ -35,7 +50,7 @@ exit 0
 
 The suite verifies the loopback static-route allowlist, untrusted `Host` rejection, mutating-method rejection, response security headers, no-cache policy, exact content types, artifact hashes, deterministic WebAssembly rebuilding on the recorded toolchain, JavaScript filename grouping, byte formatting, largest-file selection, reduced-motion handling in source, and direct WebAssembly normal and overflow calls.
 
-The 40-byte v3 module has SHA-256 `36ca9613b96775e9127f8716b196cc928b74e5e2057051fc13f00ed1cae50029`. It emits 952 bytes of C and a 616-byte arm64 object. Dustbun compiles it to a 417-byte WebAssembly module with SHA-256 `5d48413430e33169e5f298b951261c9ac92e0f072da389eec605f89a1471b72b`. The build fixes initial linear memory at 131,072 bytes and maximum linear memory at 67,108,864 bytes. The app verifies that WebAssembly receipt before instantiation and runs boundary self-tests before processing a selection.
+The 40-byte v3 module has SHA-256 `36ca9613b96775e9127f8716b196cc928b74e5e2057051fc13f00ed1cae50029`. On the September 3 toolchain, it emits 1,360 bytes of C and an 808-byte arm64 object. Dustbun compiles it to a 296-byte WebAssembly module with SHA-256 `61dae16b6408f2f2ea8fcd2b344577d5eabf09cd299eb71adbbfccbf3a36e0d8`. The build fixes initial linear memory at 131,072 bytes and maximum linear memory at 67,108,864 bytes. The app verifies that WebAssembly receipt before instantiation and runs boundary self-tests before processing a selection.
 
 ## Boulderbun native comparison
 
@@ -44,7 +59,7 @@ The two release applications and their shared test target built with Swift Packa
 ```text
 cd apps/boulderbun
 swift test -c release
-Executed 3 tests, with 0 failures
+Executed 5 tests, with 0 failures
 
 ./build-apps.sh
 Boulderbun Femtobun.app
@@ -158,4 +173,4 @@ This process sandbox shares the host kernel. It reduces risk from mistakes in th
 
 ## Historical v0 evidence
 
-The original range-specialization benchmark remains in `bench/results.json` and [REPORT.md](REPORT.md). Its public JSON SHA-256 is `513d9435b24f29eb88e0d1529694643a1a5a8c6616a9b2bd3a71beae11301c63`. Version 0.4 preserves the earlier canonical modules, semantics, and generated C.
+The original range-specialization benchmark remains in `bench/results.json` and [REPORT.md](REPORT.md). Its public JSON SHA-256 is `513d9435b24f29eb88e0d1529694643a1a5a8c6616a9b2bd3a71beae11301c63`. Version 0.5 preserves the earlier canonical modules, semantics, and generated C.

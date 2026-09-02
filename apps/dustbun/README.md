@@ -38,7 +38,7 @@ The build artifacts checked into `web/` are:
 
 ```text
 Femtobun module:  40 bytes  36ca9613b96775e9127f8716b196cc928b74e5e2057051fc13f00ed1cae50029
-WebAssembly:     417 bytes  5d48413430e33169e5f298b951261c9ac92e0f072da389eec605f89a1471b72b
+WebAssembly:     296 bytes  61dae16b6408f2f2ea8fcd2b344577d5eabf09cd299eb71adbbfccbf3a36e0d8
 ```
 
 `kernel-meta.json` records the module, generated-source, and WebAssembly hashes. The browser verifies the WebAssembly byte length and SHA-256 before instantiation, then runs boundary self-tests before accepting a folder. The module starts with 128 KiB of linear memory and has a fixed 64 MiB maximum. Memory grows only when a category needs more input space.

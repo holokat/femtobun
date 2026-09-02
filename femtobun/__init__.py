@@ -1,3 +1,3 @@
 """Femtobun: a compact, agent-native reduction language."""
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"

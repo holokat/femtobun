@@ -1,0 +1,29 @@
+{
+  "schema": "femtobun.patch/1",
+  "base_sha256": "d8885d43d03adc7a3ac9130b0e5e12771625ccb5d0b36279719585c11f154669",
+  "ops": [
+    {
+      "op": "set_attr",
+      "node": 20,
+      "key": "value",
+      "expect": 0,
+      "value": 1
+    }
+  ],
+  "envelope": {
+    "interface_unchanged": true,
+    "touch_nodes": [20]
+  },
+  "assert": {
+    "result_sha256": "9cd31820a28f7dec699318ba2099d25290ea7d5abcc65747c04b62543794b4e2",
+    "changed_nodes": [20],
+    "unchanged_nodes": [1, 10, 30, 40, 50],
+    "interface_changed": false,
+    "schema": "femtobun.ir/0",
+    "effects": [],
+    "heap_bytes_max": 0,
+    "input_passes_max": 0,
+    "dynamic_allocations_max": 0,
+    "lowering_rule": "range.parity.square.sum.closed_form.v0"
+  }
+}

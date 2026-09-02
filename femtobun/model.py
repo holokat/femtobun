@@ -12,7 +12,10 @@ SCHEMA_V2 = "femtobun.ir/2"
 SCHEMA_V3 = "femtobun.ir/3"
 SCHEMA = SCHEMA_V0
 SCHEMAS = {SCHEMA_V0, SCHEMA_V1, SCHEMA_V2, SCHEMA_V3}
-PATCH_SCHEMA = "femtobun.patch/0"
+PATCH_SCHEMA_V0 = "femtobun.patch/0"
+PATCH_SCHEMA_V1 = "femtobun.patch/1"
+PATCH_SCHEMA = PATCH_SCHEMA_V0
+PATCH_SCHEMAS = {PATCH_SCHEMA_V0, PATCH_SCHEMA_V1}
 MAX_U32_ID = (1 << 32) - 1
 MAX_RANGE_END = 1 << 32
 MAX_BUFFER_ITEMS = 1 << 24
@@ -39,16 +42,30 @@ LEGACY_OPS = OPS - CLF_OPS - {"checked_sum"}
 class FbuError(ValueError):
     """A structured error intended for both agents and humans."""
 
-    def __init__(self, code: str, message: str, *, node_id: int | None = None):
+    def __init__(
+        self,
+        code: str,
+        message: str,
+        *,
+        node_id: int | None = None,
+        hint: str | None = None,
+        details: Mapping[str, Any] | None = None,
+    ):
         super().__init__(message)
         self.code = code
         self.message = message
         self.node_id = node_id
+        self.hint = hint
+        self.details = dict(details) if details is not None else None
 
     def as_dict(self) -> Dict[str, Any]:
         result: Dict[str, Any] = {"code": self.code, "message": self.message}
         if self.node_id is not None:
             result["node_id"] = self.node_id
+        if self.hint is not None:
+            result["hint"] = self.hint
+        if self.details is not None:
+            result["details"] = self.details
         return result
 
 

@@ -11,10 +11,12 @@ import tempfile
 from pathlib import Path
 from typing import Any, Dict
 
-from .agent import apply_transaction, dependency_slice, semantic_diff
+from .agent import dependency_slice, prepare_transaction, semantic_diff, usage_slice
+from .capabilities import capability_manifest
 from .checked_sum import CheckedSum
 from .clf import ClfSummary
 from .codec import content_hash, decode, encode
+from .history import append_history, history_summaries, read_history, restore_program, transaction_record
 from .lower import analyze, emit_c, interpret
 from .model import ByteBufferInput, FbuError, program_from_dict
 
@@ -73,9 +75,18 @@ def _atomic_write_text(path: Path, value: str) -> None:
     _atomic_write_bytes(path, value.encode("utf-8"))
 
 
+def _same_path(left: Path, right: Path) -> bool:
+    try:
+        return left.resolve() == right.resolve()
+    except OSError as error:
+        raise FbuError("E_IO", f"cannot resolve output paths: {error}") from error
+
+
 def build_parser() -> argparse.ArgumentParser:
-    parser = AgentArgumentParser(prog="fbu", description="Femtobun v0.4 compiler and agent protocol")
+    parser = AgentArgumentParser(prog="fbu", description="Femtobun v0.5 compiler and agent protocol")
     commands = parser.add_subparsers(dest="command", required=True)
+
+    commands.add_parser("capabilities", help="describe the complete agent-facing interface")
 
     pack = commands.add_parser("pack", help="verify JSON and write canonical .fbu")
     pack.add_argument("source", type=Path)
@@ -90,6 +101,15 @@ def build_parser() -> argparse.ArgumentParser:
     inspect = commands.add_parser("inspect", help="inspect a module or dependency slice")
     inspect.add_argument("module", type=Path)
     inspect.add_argument("--node", type=int)
+
+    query = commands.add_parser("query", help="inspect dependencies and consumers around one stable ID")
+    query.add_argument("module", type=Path)
+    query.add_argument("--node", type=int, required=True)
+    query.add_argument(
+        "--direction",
+        choices=("dependencies", "consumers", "both"),
+        default="both",
+    )
 
     analysis = commands.add_parser("analyze", help="report static resources and selected lowering")
     analysis.add_argument("module", type=Path)
@@ -124,7 +144,18 @@ def build_parser() -> argparse.ArgumentParser:
     patch = commands.add_parser("apply", help="apply an atomic stable-ID patch")
     patch.add_argument("module", type=Path)
     patch.add_argument("patch", type=Path)
-    patch.add_argument("output", type=Path)
+    patch.add_argument("output", type=Path, nargs="?")
+    patch.add_argument("--dry-run", action="store_true", help="verify and preview without writing")
+    patch.add_argument("--history", type=Path, help="append a reversible transaction receipt")
+
+    history = commands.add_parser("history", help="list append-only transaction receipts")
+    history.add_argument("log", type=Path)
+
+    revert = commands.add_parser("revert", help="restore the checked base of one transaction")
+    revert.add_argument("module", type=Path)
+    revert.add_argument("log", type=Path)
+    revert.add_argument("transaction_id")
+    revert.add_argument("output", type=Path)
 
     diff = commands.add_parser("diff", help="produce a semantic stable-ID diff")
     diff.add_argument("before", type=Path)
@@ -133,7 +164,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def execute(args: argparse.Namespace) -> None:
-    if args.command == "pack":
+    if args.command == "capabilities":
+        _print(capability_manifest())
+    elif args.command == "pack":
         program = program_from_dict(_json_file(args.source))
         data = encode(program)
         _atomic_write_bytes(args.output, data)
@@ -146,6 +179,8 @@ def execute(args: argparse.Namespace) -> None:
     elif args.command == "inspect":
         program = _module(args.module)
         _print(program.to_dict() if args.node is None else dependency_slice(program, args.node))
+    elif args.command == "query":
+        _print(usage_slice(_module(args.module), args.node, args.direction))
     elif args.command == "analyze":
         _print(analyze(_module(args.module), specialize=args.specialize))
     elif args.command == "emit-c":
@@ -206,8 +241,52 @@ def execute(args: argparse.Namespace) -> None:
             raise FbuError("E_INTERPRETER", "run-bytes requires a CLF summary module")
         _print({"ok": True, "input_bytes": len(values), "result": result.to_dict()})
     elif args.command == "apply":
-        result = apply_transaction(_module(args.module), _json_file(args.patch))
+        program = _module(args.module)
+        patch_document = _json_file(args.patch)
+        result, preview = prepare_transaction(program, patch_document)
+        if args.dry_run:
+            _print({"ok": True, **preview})
+            return
+        if args.output is None:
+            raise FbuError("E_ARGUMENT", "apply requires output unless --dry-run is set")
+        if _same_path(args.output, args.patch):
+            raise FbuError("E_ARGUMENT", "apply output must not overwrite its patch")
+        if args.history is not None and any(
+            _same_path(args.history, protected)
+            for protected in (args.module, args.patch, args.output)
+        ):
+            raise FbuError(
+                "E_ARGUMENT",
+                "transaction history must use a path separate from the module, patch, and output",
+            )
         data = encode(result)
+        _atomic_write_bytes(args.output, data)
+        response = {
+            "ok": True,
+            "output": str(args.output),
+            "sha256": content_hash(data),
+            "impact": preview["impact"],
+        }
+        if args.history is not None:
+            record = transaction_record(
+                program,
+                result,
+                patch_document,
+                preview,
+                output=str(args.output),
+            )
+            append_history(args.history, record)
+            response["transaction_id"] = record["transaction_id"]
+            response["history"] = str(args.history)
+        _print(response)
+    elif args.command == "history":
+        records = read_history(args.log)
+        _print({"ok": True, "history": str(args.log), "transactions": history_summaries(records)})
+    elif args.command == "revert":
+        if _same_path(args.output, args.log):
+            raise FbuError("E_ARGUMENT", "revert output must not overwrite transaction history")
+        restored = restore_program(_module(args.module), read_history(args.log), args.transaction_id)
+        data = encode(restored)
         _atomic_write_bytes(args.output, data)
         _print({"ok": True, "output": str(args.output), "sha256": content_hash(data)})
     elif args.command == "diff":

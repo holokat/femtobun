@@ -1,8 +1,8 @@
-# Femtobun 0.4 specification
+# Femtobun 0.5 specification
 
 ## Status and scope
 
-This document defines the implementation in this repository. Femtobun 0.4 is a bounded domain language with four compatible wire revisions:
+This document defines the implementation in this repository. Femtobun 0.5 is a bounded domain language with four compatible wire revisions and a versioned agent-manipulation protocol:
 
 - `femtobun.ir/0` accepts one bounded scalar `u64` and reduces a generated range.
 - `femtobun.ir/1` accepts one caller-owned buffer of `u64` values and reduces its elements.
@@ -27,6 +27,7 @@ JSON whitespace, key order, and node-record order have no semantic value. Progra
 5. Preserve enough intent for checked fusion and algorithmic specialization.
 6. Produce a native kernel with no resident Femtobun runtime.
 7. Preserve all valid earlier bytes and behavior when adding a wire revision.
+8. Let agents discover, inspect, constrain, preview, record, and reverse changes through structured data.
 
 ## Values, types, and operations
 
@@ -328,17 +329,21 @@ The v3 interpreter and backend process elements in increasing index order with t
 
 ## Agent manipulation protocol
 
-The CLI prints JSON on success and structured JSON for specified argument, language, I/O, and backend-launch errors. Diagnostics include a stable code, a message, and a node ID when one is available.
+The CLI prints JSON on success and structured JSON for argument, language, I/O, and backend-launch errors. Every diagnostic contains a stable `code` and `message`. A diagnostic may also contain a `node_id`, a human-readable `hint`, and a machine-readable `details` object.
 
 | Command | Purpose |
 |---|---|
+| `capabilities` | Describe accepted IRs, operations, limits, patch assertions, and commands |
 | `verify` | Decode and verify the complete module |
 | `pack` | Verify JSON and write canonical `.fbu` bytes |
 | `unpack` | Print the canonical JSON projection |
 | `inspect MODULE --node ID` | Return the dependency slice rooted at a stable ID |
+| `query MODULE --node ID [--direction ...]` | Return transitive dependencies, consumers, or both |
 | `analyze` | Report resource facts, ABI, and selected lowering |
 | `diff` | Compare two graphs by stable ID |
-| `apply` | Apply a checked patch and atomically replace the output path |
+| `apply` | Preview or apply a checked patch, optionally recording history |
+| `history` | List transaction metadata without embedded modules or patch bodies |
+| `revert` | Restore an exact base module from a checked transaction receipt |
 | `run` | Interpret a v0 scalar module |
 | `run-buffer` | Interpret a v1 or v3 buffer module using a JSON array |
 | `run-bytes` | Interpret a v2 byte-buffer module using a raw file |
@@ -347,7 +352,9 @@ The CLI prints JSON on success and structured JSON for specified argument, langu
 
 For a v3 module, `run-buffer` reports a `result` object with `wrapping_sum` and `overflow` fields.
 
-An `.fbp.json` transaction contains:
+`capabilities` returns `femtobun.capabilities/0`. It is the discovery entry point for an agent and lists the complete supported patch vocabulary. `query` returns `femtobun.query/0`. Its dependency and consumer ID lists are transitive, sorted, and paired with the relevant node records. The selected root is always included in `nodes`; the input record is included only when it belongs to the requested slice. `boundary_ids` identifies arguments referenced by returned nodes but omitted from that slice, so an agent can request them without receiving an unexpectedly broad graph.
+
+An `femtobun.patch/0` transaction contains:
 
 - the exact base module SHA-256;
 - one or more structured operations;
@@ -359,6 +366,29 @@ Application builds a proposed graph in memory, verifies it completely, checks th
 
 Supported operations are `set_attr`, `replace_arg`, `set_input_bound`, `set_output`, `add_node`, and `remove_node`. Input-bound fields are revision-specific. V0 permits `min` and `max`, v1 and v3 permit `max_items`, and v2 permits `max_bytes`. The final graph must still satisfy its revision's exact shape.
 
+`femtobun.patch/1` preserves all v0 fields and adds an optional `assert` object. Unknown assertion fields are rejected. Supported assertions are:
+
+| Assertion | Requirement |
+|---|---|
+| `result_sha256` | Exact canonical hash of the verified result |
+| `changed_nodes` | Exact sorted set of touched stable IDs |
+| `unchanged_nodes` | IDs that must not be touched |
+| `interface_changed` | Exact boolean interface-change result |
+| `schema` | Exact result IR schema |
+| `effects` | Exact result effect list |
+| `heap_bytes_max` | Maximum statically reported kernel heap bytes |
+| `input_passes_max` | Maximum statically reported input passes |
+| `dynamic_allocations_max` | Maximum statically reported dynamic allocations |
+| `lowering_rule` | Exact selected lowering rule |
+
+An assertion mismatch rejects the whole transaction with `E_PATCH_ASSERT`, a repair hint, and expected and actual values when applicable. Patch v1 is recommended for new agent-authored changes. Patch v0 remains supported byte-for-byte as a JSON protocol.
+
+`apply --dry-run` performs decoding, compare-and-swap checks, full result verification, envelope checks, static analysis, and every v1 assertion, then returns `femtobun.preview/0` without writing an output or history record. The preview contains the result hash, semantic diff, touched IDs, affected consumers, interface status, contract delta, resource delta, lowering delta, full result analysis, and assertion status.
+
+Without `--dry-run`, `apply` writes the canonical result using temporary-file replacement. `--history LOG` then appends a `femtobun.transaction/0` JSONL receipt under an advisory lock and calls `fsync`. A receipt contains hashes, the original patch, impact metadata, and base64-encoded canonical before and after modules. The history path must be separate from the module, patch, and output paths. The `history` command omits embedded modules and the patch body from its display.
+
+`revert` accepts the current module, a history log, one transaction ID, and a new output path. It restores the recorded base only if the current module's canonical hash exactly equals that receipt's result hash and the embedded base matches its recorded hash. It never searches for or applies a partial inverse patch.
+
 ## Native backend
 
 The compiler emits C11 plus Clang or GCC extensions including `__uint128_t`, `__attribute__`, and `__builtin_trap`, then invokes Clang at `-O3`. Release kernels contain no Femtobun interpreter, allocator, collector, language-specific unwinder, reflection table, or metadata reader.
@@ -367,7 +397,7 @@ Clang still performs instruction selection, register allocation, object emission
 
 ## Compatibility
 
-Adding revisions 1, 2, and 3 does not reinterpret earlier modules. Version 0 through version 2 retain their magic, version bytes, opcodes, input layouts, canonical bytes, hashes, verifier semantics, interpreter results, and generated C. New decoders accept all four revisions. Older decoders reject unknown versions rather than misreading them. Version 0 through version 2 generated source retains its Femtobun 0.3.0 provenance comment. Version 3 generated source identifies Femtobun 0.4.0.
+Adding revisions 1, 2, and 3 does not reinterpret earlier modules. Version 0 through version 2 retain their magic, version bytes, opcodes, input layouts, canonical bytes, hashes, verifier semantics, interpreter results, and generated C. New decoders accept all four revisions. Older decoders reject unknown versions rather than misreading them. Version 0 through version 2 generated source retains its Femtobun 0.3.0 provenance comment. Version 3 generated source identifies Femtobun 0.4.0. Femtobun 0.5 changes only the tool and agent protocol, so all four canonical program hashes and generated kernels remain unchanged.
 
 ## Planned language work
 
@@ -381,7 +411,7 @@ The next semantic layers may add:
 - closed effect sets for allocation, region mutation, capabilities, traps, and FFI;
 - nonrecursive call graphs with computed frame, call-depth, and region bounds;
 - explicit specialization ceilings to limit code growth;
-- a versioned query service and patch-local IDs for concurrent agent work;
+- patch-local IDs for concurrent agent work;
 - direct LLVM IR and AArch64 backends after the semantics stabilize.
 
 Recursion, tracing garbage collection, exceptions, closures, arbitrary pointer arithmetic, hidden allocation, reflection, and dynamic dispatch remain outside the first general version.

@@ -1,6 +1,8 @@
 # Femtobun
 
-Femtobun is a small programming-language experiment built for software agents. Its programs are compact typed graphs with stable numeric IDs, deterministic binary encoding, checked patches, explicit resource contracts, and native lowering through Clang. JSON exists as a readable inspection format, but formatting and key order carry no meaning.
+Femtobun is a small programming-language experiment built for software agents. Its programs are compact typed graphs with stable numeric IDs, deterministic binary encoding, checked patches, explicit resource contracts, and native lowering through Clang. JSON exists as an inspection format, but formatting and key order carry no meaning.
+
+Version 0.5 adds a machine-discoverable agent interface without changing the four wire formats or generated kernels. Agents can query dependencies and consumers, preview a patch without writing, assert its semantic and resource footprint, receive structured repair hints, and opt into a reversible append-only transaction log.
 
 Version 0.4 adds a checked reduction over caller-owned `u64` values:
 
@@ -14,7 +16,7 @@ The result contains a wrapping total and a sticky overflow flag. The 40-byte can
 void kernel(const uint64_t *data, uint64_t len, uint64_t *out);
 ```
 
-This program powers [Dustbun](apps/dustbun/README.md), a consumer folder-size viewer that runs a 417-byte WebAssembly module in the browser. Dustbun reads file metadata but never opens file contents, uploads a selection, or launches native code at runtime.
+This program powers [Dustbun](apps/dustbun/README.md), a consumer folder-size viewer that runs a 296-byte WebAssembly module in the browser. Dustbun reads file metadata but never opens file contents, uploads a selection, or launches native code at runtime.
 
 The same program also powers [Boulderbun](apps/boulderbun/README.md), a read-only native macOS large-file scanner. Its comparison build runs generated Femtobun C and a checked Swift loop in one process against the same file-size array, ABI, semantics, iteration counts, and alternating measurement rounds.
 
@@ -88,14 +90,18 @@ Agents do not need to edit source text. They can address semantic objects direct
 
 - Stable numeric IDs identify inputs and graph nodes.
 - Canonical `.fbu` bytes give every valid module one exact SHA-256 identity.
-- `inspect MODULE --node ID` returns only the requested dependency slice.
+- `capabilities` describes the accepted IRs, operations, limits, assertions, and commands as JSON.
+- `query MODULE --node ID` returns the transitive dependencies and consumers around one stable ID.
 - `analyze` reports bounds, passes, allocation, complexity, ABI, and selected lowering.
-- `.fbp.json` patches carry an exact base hash and expected old values.
+- `.fbp.json` patches carry an exact base hash and compare-and-swap old values.
 - Patch envelopes can freeze the public interface and restrict touched node IDs.
+- Patch assertions can require exact changed IDs, unchanged IDs, output hash, schema, effects, resource ceilings, and lowering rule.
+- `apply --dry-run` verifies the complete result and reports impact, contract, resource, and lowering deltas without writing.
+- Optional transaction history records exact before and after modules; `revert` refuses unless the current module is the recorded result.
 - `diff` reports semantic changes by ID instead of comparing formatting.
-- Structured error codes give agents a repair target.
+- Structured errors include stable codes plus repair hints and machine-readable details when available.
 
-The included buffer patch changes parity from even to odd by modifying node `20` only. The v0.3 access-log program and v0.4 checked-sum program each use two stable nodes and fixed canonical encodings. The tool verifies a complete proposed module before it writes the result. This is a concrete agent-edit protocol, not evidence that Femtobun already wins a controlled agent evaluation.
+The included v1 patch changes parity from even to odd by modifying node `20` only, while asserting that the interface, resource ceiling, effects, lowering rule, and every other stable ID stay unchanged. The tool verifies the complete proposed module before it writes the result. This is a concrete agent-edit protocol, not evidence that Femtobun already wins a controlled agent evaluation.
 
 ## Safe quick start
 
@@ -132,10 +138,23 @@ sandbox/run ./fbu emit-c \
 Apply the stable-ID parity patch:
 
 ```sh
-sandbox/run ./fbu apply \
-  examples/sum_even_buffer_squares.fbu \
-  examples/buffer_even_to_odd.fbp.json \
-  .sandbox-work/run/sum_odd_buffer_squares.fbu
+./fbu capabilities
+./fbu query examples/sum_even_squares.fbu --node 20
+./fbu apply examples/sum_even_squares.fbu \
+  examples/even_to_odd_v1.fbp.json --dry-run
+./fbu apply examples/sum_even_squares.fbu \
+  examples/even_to_odd_v1.fbp.json \
+  .sandbox-work/run/sum_odd_squares.fbu \
+  --history .sandbox-work/run/transactions.jsonl
+./fbu history .sandbox-work/run/transactions.jsonl
+```
+
+Use the `transaction_id` returned by `apply` to restore the exact base module:
+
+```sh
+./fbu revert .sandbox-work/run/sum_odd_squares.fbu \
+  .sandbox-work/run/transactions.jsonl TRANSACTION_ID \
+  .sandbox-work/run/restored.fbu
 ```
 
 Prepare the real trace outside the no-network sandbox, then reproduce the practical comparison:
@@ -175,16 +194,16 @@ femtobun/
   bench/buffer/          shared-driver C/Rust/Femtobun comparison and evidence
   bench/                 historical v0 comparison
   sandbox/               macOS isolation profile and resource monitor
-  SPEC.md                implemented v0 through v3 language definition
+  SPEC.md                implemented v0 through v3 language and v0.5 agent protocol
   REPORT.md              historical v0 specialization report
   VERIFICATION.md        recorded verification commands and artifact hashes
 ```
 
 ## Current boundary
 
-Femtobun 0.4 is a bounded domain language, not a general-purpose replacement for C or Rust. It demonstrates four narrow results: semantic intent can enable an algorithmic rewrite, a runtime-memory graph can lower to the same machine code as hand-written C, one fixed parser produced the lowest observed median on one recorded workload, and an explicitly checked reduction can ship in browser and native consumer applications.
+Femtobun 0.5 is a bounded domain language, not a general-purpose replacement for C or Rust. It demonstrates five narrow results: semantic intent can enable an algorithmic rewrite, a runtime-memory graph can lower to the same machine code as hand-written C, one fixed parser produced the lowest observed median on one recorded workload, an explicitly checked reduction can ship in browser and native consumer applications, and an agent can manipulate programs through discoverable queries and asserted transactions without editing source text.
 
-The next useful milestone is a controlled agent-edit evaluation, followed by a configurable record or transaction workload. That evaluation should measure edit success, context bytes, compiler repair cycles, incidental changes, stale-edit detection, and resource-contract violations against C and Rust tooling.
+The next useful milestone is a controlled agent-edit evaluation, followed by a configurable record or transaction workload. That evaluation should measure edit success, context bytes, compiler repair cycles, incidental changes, stale-edit detection, and resource-contract violations against C and Rust tooling. Until that evidence exists, Femtobun should be described as agent-oriented, not as the best language for agents.
 
 The name was coined for this project. Exact-name web searches on September 2, 2026 found no established programming language called Femtobun. This is not trademark or registry clearance.
 
