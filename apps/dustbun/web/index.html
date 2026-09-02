@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f2efe8">
+    <title>Dustbun</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Dustbun home">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span>
+        </span>
+        <span>Dustbun</span>
+      </a>
+      <span class="local-badge">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M6.5 8V6.5a3.5 3.5 0 0 1 7 0V8M5 8h10v8H5z"></path>
+        </svg>
+        Runs locally
+      </span>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <p class="eyebrow">A private folder check</p>
+        <h1 id="page-title">See what a folder weighs.</h1>
+        <p class="hero-copy">Dustbun shows where the space went, without opening a single file. Filenames and sizes stay in this browser.</p>
+      </section>
+
+      <section class="picker-card" id="pickerCard" aria-labelledby="picker-title">
+        <div class="picker-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <path d="M4.5 9.5h8l2.5 3h12.5v13H4.5z"></path>
+            <path d="M4.5 9.5v-3h8l2.5 3"></path>
+          </svg>
+        </div>
+        <div class="picker-copy">
+          <h2 id="picker-title">Choose something to inspect</h2>
+          <p>Select a folder for the clearest view, or pick a group of files. Dustbun reads file names and sizes only.</p>
+        </div>
+        <div class="picker-actions">
+          <button class="button button-primary" id="chooseFolder" type="button">
+            Choose a folder
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4.5 5.5 5.5-5.5 5.5"></path></svg>
+          </button>
+          <button class="button button-secondary" id="chooseFiles" type="button">Choose files</button>
+        </div>
+        <input id="folderInput" type="file" webkitdirectory directory multiple hidden>
+        <input id="fileInput" type="file" multiple hidden>
+        <p class="picker-note">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 16 5v4.5c0 3.8-2.4 6.5-6 8-3.6-1.5-6-4.2-6-8V5z"></path><path d="m7 10 2 2 4-4"></path></svg>
+          File contents are never read or sent anywhere.
+        </p>
+      </section>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div class="error-card" id="errorCard" role="alert" hidden>
+        <strong>Dustbun could not finish.</strong>
+        <span id="errorMessage"></span>
+      </div>
+
+      <section class="results" id="results" aria-labelledby="results-title" hidden>
+        <header class="results-header">
+          <div>
+            <p class="eyebrow">Folder snapshot</p>
+            <h2 id="results-title">Your space at a glance</h2>
+            <p class="selection-name" id="selectionName"></p>
+          </div>
+          <button class="button button-quiet" id="clearResults" type="button">Check another folder</button>
+        </header>
+
+        <div class="summary-grid">
+          <article class="summary-card summary-card-total">
+            <span class="summary-label">Total size</span>
+            <strong class="summary-value" id="totalSize">0 B</strong>
+            <span class="summary-detail" id="totalDetail">Across this selection</span>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">Files</span>
+            <strong class="summary-value" id="fileCount">0</strong>
+            <span class="summary-detail" id="emptyCount">No empty files</span>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">Largest file</span>
+            <strong class="summary-value" id="largestSize">0 B</strong>
+            <span class="summary-detail summary-filename" id="largestName">None</span>
+          </article>
+        </div>
+
+        <div class="result-columns">
+          <section class="breakdown-section" aria-labelledby="breakdown-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Space by type</p>
+                <h3 id="breakdown-title">What fills the folder</h3>
+              </div>
+            </div>
+            <div class="breakdown-list" id="breakdownList"></div>
+          </section>
+
+          <section class="largest-section" aria-labelledby="largest-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Worth a look</p>
+                <h3 id="largest-title">Largest files</h3>
+              </div>
+            </div>
+            <ol class="largest-list" id="largestList"></ol>
+          </section>
+        </div>
+
+        <details class="receipt" id="receipt">
+          <summary>How Dustbun calculated this</summary>
+          <div class="receipt-body">
+            <p>The totals come from a checked Femtobun kernel compiled to WebAssembly. The browser provides numeric file sizes; the kernel returns an exact sum and an overflow flag.</p>
+            <dl>
+              <div><dt>Engine</dt><dd id="engineName"></dd></div>
+              <div><dt>Kernel time</dt><dd id="kernelTime"></dd></div>
+              <div><dt>Module</dt><dd id="moduleReceipt"></dd></div>
+              <div><dt>WebAssembly</dt><dd id="wasmReceipt"></dd></div>
+              <div><dt>Linear memory</dt><dd id="memoryReceipt"></dd></div>
+            </dl>
+            <p class="receipt-note">Sizes are logical file lengths, not physical disk allocation. Kernel time covers only the sum calls. Folder enumeration, grouping, and copying values into WebAssembly memory are excluded.</p>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <p>Powered by Femtobun. No uploads, accounts, analytics, or file changes.</p>
+    </footer>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

@@ -2,7 +2,42 @@
 
 Recorded on September 2, 2026. This is an operator-recorded command summary, not a signed attestation.
 
-## Femtobun 0.3 test suite
+## Femtobun 0.4 test suite
+
+The complete language suite ran through `sandbox/run` with native tests enabled:
+
+```text
+FBU_RUN_NATIVE_TESTS=1 FBU_SANDBOX_WORK_DIR="$PWD/.sandbox-work/v04-final-native" \
+  sandbox/run --python -m unittest discover -s tests -q
+Ran 82 tests in 3.023s
+OK
+exit 0
+```
+
+The suite covers all four wire revisions, canonical round trips, strict JSON types, malformed binary input, graph types and lineage, cycles, dead nodes, stable-ID queries, atomic patch preconditions, touch envelopes, interpreter behavior, and generated C lowering.
+
+The v3 coverage checks the exact `checked_sum(elements(input))` graph, version and opcode isolation, canonical bytes, empty and boundary inputs, sticky overflow across repeated wraps, host-value rejection, static resource analysis, structured CLI output, generated-code guards, exact two-slot writes, and child-process traps for invalid ABI inputs. The interpreter and native kernel agree across deterministic boundary and generated vectors. Compatibility tests keep the v0, v1, and v2 canonical bytes and generated C unchanged.
+
+## Dustbun consumer application
+
+The Dustbun suite and JavaScript syntax checks passed:
+
+```text
+python3 -m unittest discover -s apps/dustbun/tests -q
+Ran 7 tests in 0.896s
+OK
+
+node --check apps/dustbun/web/app.js
+node --check apps/dustbun/web/kernel.js
+node --check apps/dustbun/web/files.js
+exit 0
+```
+
+The suite verifies the loopback static-route allowlist, untrusted `Host` rejection, mutating-method rejection, response security headers, no-cache policy, exact content types, artifact hashes, deterministic WebAssembly rebuilding on the recorded toolchain, JavaScript filename grouping, byte formatting, largest-file selection, reduced-motion handling in source, and direct WebAssembly normal and overflow calls.
+
+The 40-byte v3 module has SHA-256 `36ca9613b96775e9127f8716b196cc928b74e5e2057051fc13f00ed1cae50029`. It emits 952 bytes of C and a 616-byte arm64 object. Dustbun compiles it to a 417-byte WebAssembly module with SHA-256 `5d48413430e33169e5f298b951261c9ac92e0f072da389eec605f89a1471b72b`. The build fixes initial linear memory at 131,072 bytes and maximum linear memory at 67,108,864 bytes. The app verifies that WebAssembly receipt before instantiation and runs boundary self-tests before processing a selection.
+
+## Historical Femtobun 0.3 test suite
 
 The complete language suite ran through `sandbox/run` with native tests enabled:
 
@@ -14,7 +49,7 @@ OK
 exit 0
 ```
 
-The suite covers all three wire revisions, canonical round trips, strict JSON types, malformed binary input, graph types and lineage, cycles, dead nodes, stable-ID queries, atomic patch preconditions, touch envelopes, interpreter behavior, and generated C lowering.
+At the v0.3 release, the suite covered the first three wire revisions, canonical round trips, strict JSON types, malformed binary input, graph types and lineage, cycles, dead nodes, stable-ID queries, atomic patch preconditions, touch envelopes, interpreter behavior, and generated C lowering.
 
 The v2 coverage checks the full CLF grammar, LF and CRLF handling, final unterminated lines, malformed-line recovery, escapes, timestamp ranges, methods, status classes, `u64` byte-size parsing, aggregate carry, bounds, CLI behavior, canonical bytes, resource analysis, and checked patches. Twenty-one benchmark corpora and 1,000 deterministic random byte strings match an independent regex-based oracle. Native v0, v1, and v2 kernels match their interpreters. Separate child processes confirm that invalid nonzero null inputs and inputs above declared ABI bounds trap without core dumps.
 
@@ -39,15 +74,18 @@ A manual Brave browser pass verified file selection, engine selection, disabled 
 
 ## Canonical modules and CLI
 
-The three checked-in canonical modules retain these identities:
+The four checked-in canonical modules have these identities:
 
 ```text
 v0 range module:   63 bytes  d8885d43d03adc7a3ac9130b0e5e12771625ccb5d0b36279719585c11f154669
 v1 buffer module:  69 bytes  1be409a6f07a31012bcfac6640467628faffd04420076b1eee7c3f6577580ae2
 v2 CLF module:     38 bytes  fba425a9a4d6a9b883ca11211843a671521477272ad72c89a162eadce10b5313
+v3 checked sum:    40 bytes  36ca9613b96775e9127f8716b196cc928b74e5e2057051fc13f00ed1cae50029
 ```
 
-`verify`, `run-bytes`, and `analyze` succeeded on the v2 module. Analysis reported one `O(n)` input pass, zero dynamic allocations, zero kernel heap bytes, a 268,435,456-byte external input limit, and a caller-owned 128-byte result buffer aligned to eight bytes.
+`verify`, `run-buffer`, and `analyze` succeeded on the v3 module. Analysis reported one `O(n)` input pass, zero dynamic allocations, zero kernel heap bytes, a 4,194,304-item and 33,554,432-byte external input limit, and a caller-owned 16-byte result buffer aligned to eight bytes. The sample values returned `49` with overflow `0`.
+
+`verify`, `run-bytes`, and `analyze` still succeed on the v2 module. Its analysis reports one `O(n)` input pass, zero dynamic allocations, zero kernel heap bytes, a 268,435,456-byte external input limit, and a caller-owned 128-byte result buffer aligned to eight bytes.
 
 The existing v1 sample still returns `336`. Applying `examples/buffer_even_to_odd.fbp.json` still changes node `20` only and preserves the public interface.
 
@@ -97,4 +135,4 @@ This process sandbox shares the host kernel. It reduces risk from mistakes in th
 
 ## Historical v0 evidence
 
-The original range-specialization benchmark remains in `bench/results.json` and [REPORT.md](REPORT.md). Its public JSON SHA-256 is `513d9435b24f29eb88e0d1529694643a1a5a8c6616a9b2bd3a71beae11301c63`. Version 0.3 preserves the canonical v0 module and its semantics.
+The original range-specialization benchmark remains in `bench/results.json` and [REPORT.md](REPORT.md). Its public JSON SHA-256 is `513d9435b24f29eb88e0d1529694643a1a5a8c6616a9b2bd3a71beae11301c63`. Version 0.4 preserves the earlier canonical modules, semantics, and generated C.

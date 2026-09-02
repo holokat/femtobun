@@ -1,14 +1,15 @@
-# Femtobun 0.3 specification
+# Femtobun 0.4 specification
 
 ## Status and scope
 
-This document defines the implementation in this repository. Femtobun 0.3 is a bounded domain language with three compatible wire revisions:
+This document defines the implementation in this repository. Femtobun 0.4 is a bounded domain language with four compatible wire revisions:
 
 - `femtobun.ir/0` accepts one bounded scalar `u64` and reduces a generated range.
 - `femtobun.ir/1` accepts one caller-owned buffer of `u64` values and reduces its elements.
 - `femtobun.ir/2` accepts one caller-owned byte buffer and summarizes Apache Common Log Format records.
+- `femtobun.ir/3` accepts one caller-owned buffer of `u64` values and returns a checked sum.
 
-Revisions 0 and 1 support one exact five-node map, filter, and reduce graph. Revision 2 supports one exact two-node parse and reduce graph. The narrow scope keeps verification, interpretation, compilation, resource analysis, binary encoding, and checked agent edits small enough to audit without third-party packages.
+Revisions 0 and 1 support one exact five-node map, filter, and reduce graph. Revisions 2 and 3 each support one exact two-node graph. The narrow scope keeps verification, interpretation, compilation, resource analysis, binary encoding, and checked agent edits small enough to audit without third-party packages.
 
 Femtobun uses two program representations:
 
@@ -33,15 +34,17 @@ JSON whitespace, key order, and node-record order have no semantic value. Progra
 |---|---|---|---|---|
 | `scalar u64` | v0 | Host value | Scalar | Unsigned integer with `min=0` and a declared `max <= 2^32` |
 | `buffer<u64>` | v1 | Host pointer and length | Input buffer | Caller-owned immutable elements with a declared `max_items <= 2^24` |
+| `buffer<u64>` | v3 | Host pointer and length | Input buffer | Caller-owned immutable elements with a declared `max_items <= 2^24` |
 | `buffer<u8>` | v2 | Host pointer and length | Input buffer | Caller-owned immutable bytes with a declared `max_bytes <= 2^29` |
 | `range` | v0 | `scalar u64` | `stream<u64>` | Integers from `0` inclusive to `n` exclusive |
-| `elements` | v1 | `buffer<u64>` | `stream<u64>` | Buffer elements in increasing index order |
+| `elements` | v1/v3 | `buffer<u64>` | `stream<u64>` | Buffer elements in increasing index order |
 | `parity` | v0/v1 | `stream<u64>` | `stream<bool>` | `value & 1 == attrs.value`, where the attribute is `0` or `1` |
 | `square` | v0/v1 | `stream<u64>` | `stream<u64>` | Multiplication modulo `2^64` |
 | `filter` | v0/v1 | Value stream and mask stream | Value stream | Keeps values whose corresponding mask is true |
 | `sum` | v0/v1 | `stream<u64>` | `u64` | Addition modulo `2^64` |
 | `clf_parse` | v2 | `buffer<u8>` | `stream<clf_event>` | Validates physical lines and yields provisional CLF fields or a malformed event |
 | `clf_reduce` | v2 | `stream<clf_event>` | `clf_summary_v0` | Produces the fixed sixteen-`u64` aggregate |
+| `checked_sum` | v3 | `stream<u64>` | `checked_sum_v0` | Produces a wrapping sum and a sticky carry flag |
 
 Streams are verifier and compiler concepts. Generated kernels do not materialize them.
 
@@ -63,7 +66,13 @@ The v2 shape is:
 clf_reduce(clf_parse(log))
 ```
 
-The parity mask observes the original range or buffer value. Squaring does not change which values pass the filter. The v0 and v1 examples use input ID `1`, nodes `10`, `20`, `30`, `40`, and `50`, and output node `50`. The v2 example uses input ID `1`, parser node `10`, reducer node `20`, and output node `20`.
+The v3 shape is:
+
+```text
+checked_sum(elements(input))
+```
+
+The parity mask observes the original range or buffer value. Squaring does not change which values pass the filter. The v0 and v1 examples use input ID `1`, nodes `10`, `20`, `30`, `40`, and `50`, and output node `50`. The v2 example uses input ID `1`, parser node `10`, reducer node `20`, and output node `20`. The v3 example uses input ID `1`, elements node `10`, checked-sum node `20`, and output node `20`.
 
 In v0, each range value is at most `2^32 - 1`, so its square also fits in `u64`. In v1, buffer elements can use the entire `u64` domain, so square and sum both use explicit wrapping arithmetic.
 
@@ -82,7 +91,7 @@ Every module has this exact contract:
 
 The verifier rejects any other contract, including values that Python would compare loosely but whose JSON types differ. For an input inside its declared bound, a compiled kernel performs no allocation, I/O, system call, or global mutation. Reading the declared input is part of evaluation and is not represented as an external effect.
 
-`effects: []` describes semantic effects outside the function result channel. V0 and v1 return their result in the native return register. V2 lowers its fixed aggregate result to a caller-owned output buffer because returning a 128-byte C structure would use target-specific conventions. That 128-byte result write is not general mutable-memory access. Static analysis reports it as `abi_result_write_bytes: 128`, and the kernel performs no other caller-memory write.
+`effects: []` describes semantic effects outside the function result channel. V0 and v1 return their result in the native return register. V2 and v3 lower their fixed aggregate results to caller-owned output buffers because returning aggregate C structures would use target-specific conventions. Those fixed result writes are not general mutable-memory access. Static analysis reports them as `abi_result_write_bytes`, and each kernel performs no other caller-memory write.
 
 `heap_bytes: 0` describes the compiled kernel. The reference interpreter may allocate Python objects while checking host values. A benchmark driver may allocate its input. The process also uses code pages, a stack, a loader, and shared libraries.
 
@@ -122,6 +131,33 @@ The caller must satisfy these preconditions:
 The kernel traps before reading input or writing output when the checked length or null-pointer preconditions fail. Capacity, alignment, readability, writability, and overlap are caller obligations that the three-argument ABI cannot inspect. Results accumulate in local state and all sixteen slots are written only after the scan completes.
 
 The v2 implementation ceiling is `2^29` bytes, or 512 MiB. The canonical CLF module declares `max_bytes=2^28`, or 256 MiB. Analysis reports one input pass, `O(len)` time, zero dynamic allocations, a 128-byte output, and the declared external-input limit.
+
+The v3 native interface is:
+
+```c
+void kernel(const uint64_t *data, uint64_t len, uint64_t *out);
+```
+
+The caller must satisfy these preconditions:
+
+- `len` is no greater than the module's `max_items`.
+- `data == NULL` is valid only when `len == 0`.
+- For nonzero length, `data` is aligned to 8 bytes and readable for `len * 8` stable bytes.
+- `out` is nonnull, aligned to 8 bytes, writable for 16 bytes, and disjoint from the input.
+- The input remains stable and the output remains writable for the duration of the call.
+
+The kernel traps before reading input or writing output when the checked length, null-pointer, or alignment preconditions fail. Readability, writability, capacity, and overlap are caller obligations that this ABI cannot inspect. It accumulates both result fields in local state and writes the two output slots only after the complete input scan.
+
+The `checked_sum_v0` result is two `u64` slots:
+
+| Slot | Field |
+|---:|---|
+| 0 | `wrapping_sum`: sum modulo `2^64` |
+| 1 | `overflow`: sticky unsigned-addition carry flag, `0` or `1` |
+
+The output layout is `[wrapping_sum, overflow]`. Elements are processed from index zero through `len - 1`. Each addition wraps modulo `2^64`; if any addition carries out of bit 63, `overflow` becomes `1` and remains `1`. Empty input produces `[0, 0]`. The contract's `"overflow": "wrap_u64"` entry still defines the arithmetic result; the separate output slot reports whether a wrap occurred.
+
+The v3 implementation ceiling is `2^24` elements, or 128 MiB. The canonical checked-sum module declares `max_items=4,194,304`, or 32 MiB. The backend fuses `elements` and `checked_sum` into one pass with scalar locals. Analysis reports `O(len)` time, zero dynamic allocations, a 16-byte caller-owned output, and the declared external-input limit.
 
 ## Common Log Format profile
 
@@ -168,15 +204,15 @@ The verifier checks:
 - exactly one input with the input kind required by its schema;
 - scalar or buffer bounds within the revision ceiling;
 - unique nonzero `u32` input and node IDs;
-- exactly five nodes for v0/v1 or two nodes for v2, with revision-specific opcodes and exact attributes;
+- exactly five nodes for v0/v1 or two nodes for v2/v3, with revision-specific opcodes and exact attributes;
 - valid references and an acyclic graph;
 - opcode signatures and derived stream types;
 - matching source lineage for `filter` values and masks;
-- one scalar `u64` output for v0/v1 or one `clf_summary_v0` output for v2;
+- one scalar `u64` output for v0/v1, one `clf_summary_v0` output for v2, or one `checked_sum_v0` output for v3;
 - no unreachable nodes;
 - the exact supported graph for that revision.
 
-Revision-specific shape failures use `E_V0_SHAPE`, `E_V1_SHAPE`, and `E_V2_SHAPE`. Decoding verifies the complete graph before a program can be interpreted, lowered, analyzed, inspected, or patched.
+Revision-specific shape failures use `E_V0_SHAPE`, `E_V1_SHAPE`, `E_V2_SHAPE`, and `E_V3_SHAPE`. Decoding verifies the complete graph before a program can be interpreted, lowered, analyzed, inspected, or patched.
 
 ## Canonical binary encoding
 
@@ -187,10 +223,10 @@ The common structure is:
 ```text
 module :=
     magic               4 bytes: 46 42 55 00
-    version             u8: 0, 1, or 2
+    version             u8: 0, 1, 2, or 3
     program_id          string
     input_record        revision-specific
-    node_count          ULEB128, exactly 5 for v0/v1 or 2 for v2
+    node_count          ULEB128, exactly 5 for v0/v1 or 2 for v2/v3
     node_record*        sorted by node ID
     output_id           ULEB128
 ```
@@ -222,6 +258,15 @@ input_name              string
 input_max_bytes         ULEB128
 ```
 
+Version 3 input records use the same field layout as version 1:
+
+```text
+input_kind              u8, 1 means buffer<u64>
+input_id                ULEB128
+input_name              string
+input_max_items         ULEB128
+```
+
 Node records are:
 
 ```text
@@ -244,8 +289,9 @@ Opcode bytes are:
 | 6 | `elements` |
 | 7 | `clf_parse` |
 | 8 | `clf_reduce` |
+| 9 | `checked_sum` |
 
-Types and the fixed contract are derived rather than serialized. The canonical v0 range module remains 63 bytes with SHA-256 `d8885d43d03adc7a3ac9130b0e5e12771625ccb5d0b36279719585c11f154669`. The canonical v1 buffer module remains 69 bytes with SHA-256 `1be409a6f07a31012bcfac6640467628faffd04420076b1eee7c3f6577580ae2`. The canonical v2 CLF module is 38 bytes with SHA-256 `fba425a9a4d6a9b883ca11211843a671521477272ad72c89a162eadce10b5313`.
+Types and the fixed contract are derived rather than serialized. The canonical v0 range module remains 63 bytes with SHA-256 `d8885d43d03adc7a3ac9130b0e5e12771625ccb5d0b36279719585c11f154669`. The canonical v1 buffer module remains 69 bytes with SHA-256 `1be409a6f07a31012bcfac6640467628faffd04420076b1eee7c3f6577580ae2`. The canonical v2 CLF module remains 38 bytes with SHA-256 `fba425a9a4d6a9b883ca11211843a671521477272ad72c89a162eadce10b5313`. The canonical v3 checked-sum module is 40 bytes with SHA-256 `36ca9613b96775e9127f8716b196cc928b74e5e2057051fc13f00ed1cae50029`.
 
 For every valid program `p`:
 
@@ -278,6 +324,8 @@ The v1 backend does not use a closed form. Arbitrary caller memory can change at
 
 The v2 backend fuses `clf_parse` and `clf_reduce` into one monotonic byte scan. It does not call `strlen`, `sscanf`, `strtoull`, locale-sensitive character functions, or an allocator. It validates fields in place, commits a line atomically only after complete validation, and writes the fixed output after scanning. The interpreter and generated C use independent implementations and are checked against a third regex-based benchmark oracle.
 
+The v3 interpreter and backend process elements in increasing index order with the same wrapping-addition and sticky-carry rules. The backend fuses `elements` and `checked_sum` into one direct loop, retains the aggregate in scalar locals, and delays both output writes until the scan completes. It performs one input pass, uses `O(len)` time, requests zero kernel heap bytes, and performs zero dynamic allocations.
+
 ## Agent manipulation protocol
 
 The CLI prints JSON on success and structured JSON for specified argument, language, I/O, and backend-launch errors. Diagnostics include a stable code, a message, and a node ID when one is available.
@@ -292,10 +340,12 @@ The CLI prints JSON on success and structured JSON for specified argument, langu
 | `diff` | Compare two graphs by stable ID |
 | `apply` | Apply a checked patch and atomically replace the output path |
 | `run` | Interpret a v0 scalar module |
-| `run-buffer` | Interpret a v1 buffer module using a JSON array |
+| `run-buffer` | Interpret a v1 or v3 buffer module using a JSON array |
 | `run-bytes` | Interpret a v2 byte-buffer module using a raw file |
 | `emit-c` | Write C11-mode backend source |
 | `compile` | Invoke Clang to produce a native object |
+
+For a v3 module, `run-buffer` reports a `result` object with `wrapping_sum` and `overflow` fields.
 
 An `.fbp.json` transaction contains:
 
@@ -307,7 +357,7 @@ An `.fbp.json` transaction contains:
 
 Application builds a proposed graph in memory, verifies it completely, checks the envelope, writes a temporary file, and atomically replaces the requested output path. A stale base hash, stale old value, invalid type, dead node, cycle, widened touch set, or forbidden interface change rejects the whole transaction.
 
-Supported operations are `set_attr`, `replace_arg`, `set_input_bound`, `set_output`, `add_node`, and `remove_node`. Input-bound fields are revision-specific. V0 permits `min` and `max`, v1 permits `max_items`, and v2 permits `max_bytes`. The final graph must still satisfy its revision's exact shape.
+Supported operations are `set_attr`, `replace_arg`, `set_input_bound`, `set_output`, `add_node`, and `remove_node`. Input-bound fields are revision-specific. V0 permits `min` and `max`, v1 and v3 permit `max_items`, and v2 permits `max_bytes`. The final graph must still satisfy its revision's exact shape.
 
 ## Native backend
 
@@ -317,7 +367,7 @@ Clang still performs instruction selection, register allocation, object emission
 
 ## Compatibility
 
-Adding revisions 1 and 2 does not reinterpret earlier modules. The earlier magic, version bytes, opcodes, input layouts, canonical bytes, hashes, verifier semantics, and interpreter results remain unchanged. New decoders accept all three revisions. Older decoders reject unknown versions rather than misreading them. Generator provenance comments now identify Femtobun 0.3.0, so regenerated C text from v0 or v1 can differ only in that comment while the module semantics remain unchanged.
+Adding revisions 1, 2, and 3 does not reinterpret earlier modules. Version 0 through version 2 retain their magic, version bytes, opcodes, input layouts, canonical bytes, hashes, verifier semantics, interpreter results, and generated C. New decoders accept all four revisions. Older decoders reject unknown versions rather than misreading them. Version 0 through version 2 generated source retains its Femtobun 0.3.0 provenance comment. Version 3 generated source identifies Femtobun 0.4.0.
 
 ## Planned language work
 
@@ -326,7 +376,7 @@ The next semantic layers may add:
 - fixed-width signed and unsigned integers, booleans, and unit;
 - fixed arrays, bounded spans, records, tagged variants, and `Result`;
 - structured SSA blocks, `if`, exhaustive `match`, and bounded loops;
-- explicit checked, wrapping, and saturating arithmetic;
+- additional explicit checked, wrapping, and saturating arithmetic beyond the fixed v3 checked sum;
 - affine owners, scoped shared and unique borrows, and fixed-capacity regions;
 - closed effect sets for allocation, region mutation, capabilities, traps, and FFI;
 - nonrecursive call graphs with computed frame, call-depth, and region bounds;

@@ -9,8 +9,9 @@ from typing import Any, Dict, Iterable, List, Mapping, Sequence, Tuple, Union
 SCHEMA_V0 = "femtobun.ir/0"
 SCHEMA_V1 = "femtobun.ir/1"
 SCHEMA_V2 = "femtobun.ir/2"
+SCHEMA_V3 = "femtobun.ir/3"
 SCHEMA = SCHEMA_V0
-SCHEMAS = {SCHEMA_V0, SCHEMA_V1, SCHEMA_V2}
+SCHEMAS = {SCHEMA_V0, SCHEMA_V1, SCHEMA_V2, SCHEMA_V3}
 PATCH_SCHEMA = "femtobun.patch/0"
 MAX_U32_ID = (1 << 32) - 1
 MAX_RANGE_END = 1 << 32
@@ -18,6 +19,7 @@ MAX_BUFFER_ITEMS = 1 << 24
 MAX_BYTE_BUFFER_BYTES = 1 << 29
 MAX_NODES = 5
 CLF_NODE_COUNT = 2
+CHECKED_SUM_NODE_COUNT = 2
 OPS = {
     "range",
     "elements",
@@ -27,9 +29,11 @@ OPS = {
     "sum",
     "clf_parse",
     "clf_reduce",
+    "checked_sum",
 }
 CLF_OPS = {"clf_parse", "clf_reduce"}
-LEGACY_OPS = OPS - CLF_OPS
+CHECKED_SUM_OPS = {"elements", "checked_sum"}
+LEGACY_OPS = OPS - CLF_OPS - {"checked_sum"}
 
 
 class FbuError(ValueError):
@@ -115,14 +119,14 @@ class BufferInput:
     @classmethod
     def from_dict(cls, raw: Mapping[str, Any]) -> "BufferInput":
         if raw.get("kind") != "buffer" or raw.get("type") != "u64":
-            raise FbuError("E_INPUT_TYPE", "v1 accepts one u64 buffer input")
+            raise FbuError("E_INPUT_TYPE", "v1 and v3 accept one u64 buffer input")
         input_id = _require_id(raw.get("id"), "input.id")
         name = _require_short_utf8(raw.get("name"), "input.name", "E_INPUT_NAME")
         maximum_items = _require_int(raw.get("max_items"), "input.max_items")
         if not 0 <= maximum_items <= MAX_BUFFER_ITEMS:
             raise FbuError(
                 "E_INPUT_BOUND",
-                f"v1 requires 0 <= max_items <= {MAX_BUFFER_ITEMS}",
+                f"u64 buffers require 0 <= max_items <= {MAX_BUFFER_ITEMS}",
             )
         return cls(input_id, name, maximum_items)
 
@@ -237,19 +241,27 @@ class Program:
         program_input: ProgramInput
         if schema == SCHEMA_V0:
             program_input = ScalarInput.from_dict(inputs[0])
-        elif schema == SCHEMA_V1:
+        elif schema in (SCHEMA_V1, SCHEMA_V3):
             program_input = BufferInput.from_dict(inputs[0])
-        else:
+        else:  # SCHEMA_V2
             program_input = ByteBufferInput.from_dict(inputs[0])
 
         nodes_raw = raw.get("nodes")
         if not isinstance(nodes_raw, list) or not nodes_raw:
             raise FbuError("E_NODE_COUNT", "nodes must be a nonempty list")
-        expected_node_count = CLF_NODE_COUNT if schema == SCHEMA_V2 else MAX_NODES
+        expected_node_count = (
+            CLF_NODE_COUNT
+            if schema == SCHEMA_V2
+            else CHECKED_SUM_NODE_COUNT
+            if schema == SCHEMA_V3
+            else MAX_NODES
+        )
         if len(nodes_raw) != expected_node_count:
             message = (
                 f"v2 requires exactly {CLF_NODE_COUNT} nodes"
                 if schema == SCHEMA_V2
+                else f"v3 requires exactly {CHECKED_SUM_NODE_COUNT} nodes"
+                if schema == SCHEMA_V3
                 else f"Femtobun requires exactly {MAX_NODES} nodes"
             )
             raise FbuError(
@@ -261,7 +273,13 @@ class Program:
                 (
                     Node.from_dict(
                         item,
-                        allowed_ops=CLF_OPS if schema == SCHEMA_V2 else LEGACY_OPS,
+                        allowed_ops=(
+                            CLF_OPS
+                            if schema == SCHEMA_V2
+                            else CHECKED_SUM_OPS
+                            if schema == SCHEMA_V3
+                            else LEGACY_OPS
+                        ),
                     )
                     for item in nodes_raw
                     if isinstance(item, dict)
@@ -338,9 +356,10 @@ class Program:
                     "E_INPUT_BOUND",
                     f"v0 requires min=0 and 0 <= max <= {MAX_RANGE_END}",
                 )
-        elif self.schema == SCHEMA_V1:
+        elif self.schema in (SCHEMA_V1, SCHEMA_V3):
             if not isinstance(self.input, BufferInput):
-                raise FbuError("E_INPUT_TYPE", "v1 accepts one u64 buffer input")
+                version = "v1" if self.schema == SCHEMA_V1 else "v3"
+                raise FbuError("E_INPUT_TYPE", f"{version} accepts one u64 buffer input")
             if (
                 isinstance(self.input.maximum_items, bool)
                 or not isinstance(self.input.maximum_items, int)
@@ -348,9 +367,9 @@ class Program:
             ):
                 raise FbuError(
                     "E_INPUT_BOUND",
-                    f"v1 requires 0 <= max_items <= {MAX_BUFFER_ITEMS}",
+                    f"u64 buffers require 0 <= max_items <= {MAX_BUFFER_ITEMS}",
                 )
-        else:
+        else:  # SCHEMA_V2
             if not isinstance(self.input, ByteBufferInput):
                 raise FbuError("E_INPUT_TYPE", "v2 accepts one u8 buffer input")
             if (
@@ -362,11 +381,19 @@ class Program:
                     "E_INPUT_BOUND",
                     f"v2 requires 0 <= max_bytes <= {MAX_BYTE_BUFFER_BYTES}",
                 )
-        expected_node_count = CLF_NODE_COUNT if self.schema == SCHEMA_V2 else MAX_NODES
+        expected_node_count = (
+            CLF_NODE_COUNT
+            if self.schema == SCHEMA_V2
+            else CHECKED_SUM_NODE_COUNT
+            if self.schema == SCHEMA_V3
+            else MAX_NODES
+        )
         if len(self.nodes) != expected_node_count:
             message = (
                 f"v2 requires exactly {CLF_NODE_COUNT} nodes"
                 if self.schema == SCHEMA_V2
+                else f"v3 requires exactly {CHECKED_SUM_NODE_COUNT} nodes"
+                if self.schema == SCHEMA_V3
                 else f"Femtobun requires exactly {MAX_NODES} nodes"
             )
             raise FbuError(
@@ -380,9 +407,14 @@ class Program:
             _require_id(node.id, "node.id")
             if not isinstance(node.op, str) or node.op not in OPS:
                 raise FbuError("E_OPCODE", f"unsupported opcode {node.op!r}", node_id=node.id)
-            if self.schema != SCHEMA_V2 and node.op in CLF_OPS:
-                raise FbuError("E_OPCODE", f"unsupported opcode {node.op!r}", node_id=node.id)
-            if self.schema == SCHEMA_V2 and node.op not in CLF_OPS:
+            allowed_ops = (
+                CLF_OPS
+                if self.schema == SCHEMA_V2
+                else CHECKED_SUM_OPS
+                if self.schema == SCHEMA_V3
+                else LEGACY_OPS
+            )
+            if node.op not in allowed_ops:
                 raise FbuError("E_OPCODE", f"unsupported opcode {node.op!r}", node_id=node.id)
             for arg in node.args:
                 _require_id(arg, "node.args[]")
@@ -462,6 +494,9 @@ class Program:
             elif node.op == "sum":
                 self._stream_signature(node, arg_types, ["stream_u64"])
                 result = ("scalar_u64", None)
+            elif node.op == "checked_sum":
+                self._stream_signature(node, arg_types, ["stream_u64"])
+                result = ("checked_sum_v0", None)
             elif node.op == "clf_parse":
                 self._signature(node, arg_types, [("buffer_u8", None)])
                 if node.args[0] != self.input.id:
@@ -482,13 +517,19 @@ class Program:
             return result
 
         output_type = infer(self.output)
-        expected_output_type = (
-            ("clf_summary_v0", None)
-            if self.schema == SCHEMA_V2
-            else ("scalar_u64", None)
-        )
+        expected_output_type = {
+            SCHEMA_V0: ("scalar_u64", None),
+            SCHEMA_V1: ("scalar_u64", None),
+            SCHEMA_V2: ("clf_summary_v0", None),
+            SCHEMA_V3: ("checked_sum_v0", None),
+        }[self.schema]
         if output_type != expected_output_type:
-            expected_name = "clf_summary_v0" if self.schema == SCHEMA_V2 else "scalar u64"
+            expected_name = {
+                SCHEMA_V0: "scalar u64",
+                SCHEMA_V1: "scalar u64",
+                SCHEMA_V2: "clf_summary_v0",
+                SCHEMA_V3: "checked_sum_v0",
+            }[self.schema]
             raise FbuError("E_OUTPUT_TYPE", f"output must be {expected_name}")
 
         reachable: set[int] = set()
@@ -509,8 +550,10 @@ class Program:
             self._verify_shape(nodes, "range", "v0")
         elif self.schema == SCHEMA_V1:
             self._verify_shape(nodes, "elements", "v1")
-        else:
+        elif self.schema == SCHEMA_V2:
             self._verify_clf_shape(nodes)
+        else:
+            self._verify_checked_sum_shape(nodes)
 
     def _verify_shape(self, nodes: Mapping[int, Node], source_op: str, version: str) -> None:
         error_code = "E_V0_SHAPE" if version == "v0" else "E_V1_SHAPE"
@@ -552,6 +595,18 @@ class Program:
             or parsed.args != (self.input.id,)
         ):
             raise FbuError("E_V2_SHAPE", "v2 clf_reduce must consume clf_parse(input)")
+
+    def _verify_checked_sum_shape(self, nodes: Mapping[int, Node]) -> None:
+        reduced = nodes.get(self.output)
+        if reduced is None or reduced.op != "checked_sum" or len(reduced.args) != 1:
+            raise FbuError("E_V3_SHAPE", "v3 output must be checked_sum(elements(input))")
+        elements = nodes.get(reduced.args[0])
+        if (
+            elements is None
+            or elements.op != "elements"
+            or elements.args != (self.input.id,)
+        ):
+            raise FbuError("E_V3_SHAPE", "v3 checked_sum must consume elements(input)")
 
     @staticmethod
     def _signature(

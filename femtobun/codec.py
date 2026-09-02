@@ -8,6 +8,8 @@ from typing import Tuple
 from .model import (
     BufferInput,
     ByteBufferInput,
+    CHECKED_SUM_NODE_COUNT,
+    CHECKED_SUM_OPS,
     CLF_OPS,
     CLF_NODE_COUNT,
     FbuError,
@@ -17,6 +19,7 @@ from .model import (
     SCHEMA_V0,
     SCHEMA_V1,
     SCHEMA_V2,
+    SCHEMA_V3,
     ScalarInput,
 )
 
@@ -25,6 +28,7 @@ MAGIC = b"FBU\x00"
 VERSION_V0 = 0
 VERSION_V1 = 1
 VERSION_V2 = 2
+VERSION_V3 = 3
 BUFFER_U64_INPUT = 1
 BUFFER_U8_INPUT = 2
 OP_TO_BYTE = {
@@ -36,6 +40,7 @@ OP_TO_BYTE = {
     "elements": 6,
     "clf_parse": 7,
     "clf_reduce": 8,
+    "checked_sum": 9,
 }
 BYTE_TO_OP = {value: key for key, value in OP_TO_BYTE.items()}
 
@@ -99,6 +104,8 @@ def encode(program: Program) -> bytes:
         version = VERSION_V1
     elif program.schema == SCHEMA_V2:
         version = VERSION_V2
+    elif program.schema == SCHEMA_V3:
+        version = VERSION_V3
     else:  # pragma: no cover, guarded by verification
         raise FbuError("E_VERSION", f"unsupported schema {program.schema!r}")
     out.append(version)
@@ -110,14 +117,14 @@ def encode(program: Program) -> bytes:
         out.extend(_string(program.input.name))
         out.extend(_uleb(program.input.minimum))
         out.extend(_uleb(program.input.maximum))
-    elif version == VERSION_V1:
+    elif version in (VERSION_V1, VERSION_V3):
         if not isinstance(program.input, BufferInput):  # pragma: no cover
-            raise FbuError("E_INPUT_TYPE", "v1 binary requires a buffer input")
+            raise FbuError("E_INPUT_TYPE", "u64-buffer binary requires a buffer input")
         out.append(BUFFER_U64_INPUT)
         out.extend(_uleb(program.input.id))
         out.extend(_string(program.input.name))
         out.extend(_uleb(program.input.maximum_items))
-    else:
+    else:  # VERSION_V2
         if not isinstance(program.input, ByteBufferInput):  # pragma: no cover
             raise FbuError("E_INPUT_TYPE", "v2 binary requires a byte buffer input")
         out.append(BUFFER_U8_INPUT)
@@ -144,7 +151,7 @@ def decode(data: bytes) -> Program:
     if len(data) < 5 or data[:4] != MAGIC:
         raise FbuError("E_MAGIC", "not a Femtobun module")
     version = data[4]
-    if version not in (VERSION_V0, VERSION_V1, VERSION_V2):
+    if version not in (VERSION_V0, VERSION_V1, VERSION_V2, VERSION_V3):
         raise FbuError("E_VERSION", f"unsupported Femtobun version {version}")
     offset = 5
     program_id, offset = _read_string(data, offset)
@@ -155,7 +162,7 @@ def decode(data: bytes) -> Program:
         maximum, offset = _read_uleb(data, offset)
         program_input = ScalarInput(input_id, input_name, minimum, maximum)
         schema = SCHEMA_V0
-    elif version == VERSION_V1:
+    elif version in (VERSION_V1, VERSION_V3):
         if offset >= len(data):
             raise FbuError("E_TRUNCATED", "missing input kind")
         input_kind = data[offset]
@@ -166,8 +173,8 @@ def decode(data: bytes) -> Program:
         input_name, offset = _read_string(data, offset)
         maximum_items, offset = _read_uleb(data, offset)
         program_input = BufferInput(input_id, input_name, maximum_items)
-        schema = SCHEMA_V1
-    else:
+        schema = SCHEMA_V1 if version == VERSION_V1 else SCHEMA_V3
+    else:  # VERSION_V2
         if offset >= len(data):
             raise FbuError("E_TRUNCATED", "missing input kind")
         input_kind = data[offset]
@@ -180,11 +187,19 @@ def decode(data: bytes) -> Program:
         program_input = ByteBufferInput(input_id, input_name, maximum_bytes)
         schema = SCHEMA_V2
     node_count, offset = _read_uleb(data, offset)
-    expected_node_count = CLF_NODE_COUNT if version == VERSION_V2 else MAX_NODES
+    expected_node_count = (
+        CLF_NODE_COUNT
+        if version == VERSION_V2
+        else CHECKED_SUM_NODE_COUNT
+        if version == VERSION_V3
+        else MAX_NODES
+    )
     if node_count != expected_node_count:
         message = (
             f"v2 requires exactly {CLF_NODE_COUNT} nodes"
             if version == VERSION_V2
+            else f"v3 requires exactly {CHECKED_SUM_NODE_COUNT} nodes"
+            if version == VERSION_V3
             else f"Femtobun requires exactly {MAX_NODES} nodes"
         )
         raise FbuError("E_NODE_COUNT", message)
@@ -200,11 +215,14 @@ def decode(data: bytes) -> Program:
         opcode = data[offset]
         offset += 1
         op = BYTE_TO_OP.get(opcode)
-        if (
-            op is None
-            or (version != VERSION_V2 and op in CLF_OPS)
-            or (version == VERSION_V2 and op not in CLF_OPS)
-        ):
+        allowed_ops = (
+            CLF_OPS
+            if version == VERSION_V2
+            else CHECKED_SUM_OPS
+            if version == VERSION_V3
+            else set(OP_TO_BYTE) - CLF_OPS - {"checked_sum"}
+        )
+        if op is None or op not in allowed_ops:
             raise FbuError("E_OPCODE", f"unknown binary opcode {opcode}", node_id=node_id)
         arg_count, offset = _read_uleb(data, offset)
         args = []

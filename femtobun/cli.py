@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Dict
 
 from .agent import apply_transaction, dependency_slice, semantic_diff
+from .checked_sum import CheckedSum
 from .clf import ClfSummary
 from .codec import content_hash, decode, encode
 from .lower import analyze, emit_c, interpret
@@ -73,7 +74,7 @@ def _atomic_write_text(path: Path, value: str) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = AgentArgumentParser(prog="fbu", description="Femtobun v0.3 compiler and agent protocol")
+    parser = AgentArgumentParser(prog="fbu", description="Femtobun v0.4 compiler and agent protocol")
     commands = parser.add_subparsers(dest="command", required=True)
 
     pack = commands.add_parser("pack", help="verify JSON and write canonical .fbu")
@@ -177,6 +178,8 @@ def execute(args: argparse.Namespace) -> None:
         if not isinstance(values, list):
             raise FbuError("E_JSON", f"{args.input} must contain a JSON array")
         result = interpret(_module(args.module), values)
+        if isinstance(result, CheckedSum):
+            result = result.to_dict()
         _print({"ok": True, "input_items": len(values), "result": result})
     elif args.command == "run-bytes":
         program = _module(args.module)

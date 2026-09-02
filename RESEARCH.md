@@ -95,3 +95,26 @@ Version 0.3 adds a real-data Common Log Format parser and reduction workload. Fe
 On the recorded Apple M2 Max run, median in-memory times were 179.465 ms for Femtobun, 200.915 ms for C, and 208.169 ms for Rust. Femtobun's observed median was 10.68% lower than C, but the empirical ranges overlap and no effect-size confidence interval was computed. The fixed Femtobun module was 38 bytes, and its 4,064-byte kernel object was smaller than the C and Rust controls. These are results for one parser, trace, toolchain, and beta operating-system host, not a general language ranking.
 
 The retained result does not isolate which machine-code differences caused the timing gap. Femtobun's implementation strategy is equally available to C and Rust. Bunlog exposes the same kernel as a loopback-only application so a user can analyze a real log and run a calibrated local comparison. Its displayed timings are diagnostic for that input and are not a replacement for the retained benchmark procedure. See [bench/clf/README.md](bench/clf/README.md), [bench/clf/results.json](bench/clf/results.json), and [app/README.md](app/README.md).
+
+## Checked-sum and Dustbun evidence in v0.4
+
+Version 0.4 adds one fixed checked-sum pipeline, `checked_sum(elements(values))`. It scans caller-owned `u64` values once and returns the sum modulo `2^64` plus a sticky overflow flag. The module declares a finite input bound and zero kernel heap bytes. The generated kernel performs one direct pass without calling an allocator. This is a narrow arithmetic capability, not a general collection or filesystem language.
+
+Dustbun uses that capability in a local folder-size viewer. The browser host enumerates the selected file metadata, classifies filenames by extension, keeps the largest-file list, and renders the result. It passes only numeric byte lengths to the WebAssembly kernel. The kernel sums each nonempty category and then sums the category totals, returning two `u64` slots each time. Dustbun rejects either level when the overflow slot is set. The loopback Python server serves allowlisted static assets; it does not receive the selected names, paths, sizes, or file contents. See [apps/dustbun/README.md](apps/dustbun/README.md).
+
+The retained build evidence has these representation sizes:
+
+| Representation | Bytes | SHA-256 |
+|---|---:|---|
+| Canonical v3 module | 40 | `36ca9613b96775e9127f8716b196cc928b74e5e2057051fc13f00ed1cae50029` |
+| Generated C for `fbu_kernel` | 952 | `fcc1eab1ef0182c3ffaa2bf9d583e337901eacfabe20a53815d1a39d5e2f9044` |
+| Intermediate arm64 object | 616 | Not retained; no hash is claimed |
+| Linked, stripped WebAssembly | 417 | `5d48413430e33169e5f298b951261c9ac92e0f072da389eec605f89a1471b72b` |
+
+The WebAssembly link fixes initial linear memory at 131,072 bytes and maximum linear memory at 67,108,864 bytes. The receipt records both limits, and the browser loader requires them. These deployment bounds are separate from the kernel's zero heap allocation and from the module's declared input bound.
+
+The module, generated C, native relocatable object, and linked WebAssembly are different representation scopes. Their byte counts do not measure authored application source, browser code, the Python server, compiler dependencies, or deployed footprint. The module, generated-source, WebAssembly, and linear-memory facts are recorded in [the Dustbun build receipt](apps/dustbun/web/kernel-meta.json); the native object observation is recorded in [VERIFICATION.md](VERIFICATION.md), but that temporary object was not kept.
+
+Dustbun separates the browser host from the Femtobun kernel deliberately. File selection, filename policy, grouping, display, and browser memory management remain host responsibilities. Femtobun owns only bounded byte aggregation with explicit wrapping and overflow semantics. That boundary shows that the v3 kernel can serve a consumer task without pretending that Femtobun implements the whole application.
+
+No performance conclusion follows from these artifact sizes or Dustbun's displayed kernel timer. There is no retained cross-language Dustbun benchmark, trial distribution, or effect-size interval. A useful consumer application demonstrates one practical use of the checked-sum semantics. It does not show that agents use Femtobun better than established languages or tools.

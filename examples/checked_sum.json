@@ -1,0 +1,24 @@
+{
+  "schema": "femtobun.ir/3",
+  "program_id": "checked_sum",
+  "contract": {
+    "deterministic": true,
+    "effects": [],
+    "heap_bytes": 0,
+    "overflow": "wrap_u64"
+  },
+  "inputs": [
+    {
+      "id": 1,
+      "name": "values",
+      "kind": "buffer",
+      "type": "u64",
+      "max_items": 4194304
+    }
+  ],
+  "nodes": [
+    {"id": 10, "op": "elements", "args": [1]},
+    {"id": 20, "op": "checked_sum", "args": [10]}
+  ],
+  "output": 20
+}

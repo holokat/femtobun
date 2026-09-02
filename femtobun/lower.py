@@ -7,9 +7,20 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Dict
 
+from .checked_sum import CheckedSum, RESULT_BYTES, emit_checked_sum_c
 from .clf import ClfSummary, SUMMARY_BYTES, emit_clf_c, summarize_clf
 from .codec import content_hash
-from .model import BufferInput, ByteBufferInput, FbuError, Program, ScalarInput
+from .model import (
+    BufferInput,
+    ByteBufferInput,
+    FbuError,
+    Program,
+    SCHEMA_V0,
+    SCHEMA_V1,
+    SCHEMA_V2,
+    SCHEMA_V3,
+    ScalarInput,
+)
 
 
 MASK64 = (1 << 64) - 1
@@ -30,8 +41,18 @@ class ClfSummaryShape:
     parse_id: int
 
 
+@dataclass(frozen=True)
+class CheckedSumShape:
+    input_id: int
+    elements_id: int
+
+
 def match_even_or_odd_square_sum(program: Program) -> ReductionShape | None:
     if not isinstance(program.input, (ScalarInput, BufferInput)):
+        return None
+    if isinstance(program.input, ScalarInput) and program.schema != SCHEMA_V0:
+        return None
+    if isinstance(program.input, BufferInput) and program.schema != SCHEMA_V1:
         return None
     nodes = program.node_map
     total = nodes.get(program.output)
@@ -62,7 +83,7 @@ def match_even_or_odd_square_sum(program: Program) -> ReductionShape | None:
 
 
 def match_clf_summary(program: Program) -> ClfSummaryShape | None:
-    if not isinstance(program.input, ByteBufferInput):
+    if program.schema != SCHEMA_V2 or not isinstance(program.input, ByteBufferInput):
         return None
     nodes = program.node_map
     reduced = nodes.get(program.output)
@@ -74,7 +95,20 @@ def match_clf_summary(program: Program) -> ClfSummaryShape | None:
     return ClfSummaryShape(program.input.id, parsed.id)
 
 
-def interpret(program: Program, input_value: Any) -> int | ClfSummary:
+def match_checked_sum(program: Program) -> CheckedSumShape | None:
+    if program.schema != SCHEMA_V3 or not isinstance(program.input, BufferInput):
+        return None
+    nodes = program.node_map
+    reduced = nodes.get(program.output)
+    if reduced is None or reduced.op != "checked_sum" or len(reduced.args) != 1:
+        return None
+    elements = nodes.get(reduced.args[0])
+    if elements is None or elements.op != "elements" or elements.args != (program.input.id,):
+        return None
+    return CheckedSumShape(program.input.id, elements.id)
+
+
+def interpret(program: Program, input_value: Any) -> int | ClfSummary | CheckedSum:
     """Execute verified semantics directly as a correctness oracle."""
 
     if isinstance(program.input, ByteBufferInput):
@@ -85,6 +119,28 @@ def interpret(program: Program, input_value: Any) -> int | ClfSummary:
         if len(input_value) > program.input.maximum_bytes:
             raise FbuError("E_PRECONDITION", "byte buffer length is outside the declared bound")
         return summarize_clf(input_value)
+
+    checked_sum_shape = match_checked_sum(program)
+    if checked_sum_shape is not None:
+        if (
+            isinstance(input_value, (str, bytes, bytearray))
+            or not isinstance(input_value, Sequence)
+        ):
+            raise FbuError("E_TYPE", "buffer input must be a sequence of u64 integers")
+        item_count = len(input_value)
+        if item_count > program.input.maximum_items:
+            raise FbuError("E_PRECONDITION", "buffer length is outside the declared bound")
+        total = 0
+        overflow = 0
+        for index in range(item_count):
+            value = input_value[index]
+            if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= MAX_U64:
+                raise FbuError("E_TYPE", f"buffer item {index} must be a u64 integer")
+            next_total = (total + value) & MASK64
+            if next_total < total:
+                overflow = 1
+            total = next_total
+        return CheckedSum(total, overflow)
 
     shape = match_even_or_odd_square_sum(program)
     if shape is None:
@@ -132,6 +188,7 @@ def closed_form(input_value: int, parity: int) -> int:
 
 def analyze(program: Program, *, specialize: bool = True) -> Dict[str, Any]:
     shape = match_even_or_odd_square_sum(program)
+    checked_sum_shape = match_checked_sum(program)
     rule = None
     passes = 1
     complexity = "O(n)"
@@ -139,6 +196,8 @@ def analyze(program: Program, *, specialize: bool = True) -> Dict[str, Any]:
         rule = "range.parity.square.sum.closed_form.v0"
         passes = 0
         complexity = "O(1)"
+    elif checked_sum_shape is not None:
+        rule = "elements.checked_sum.fused.v0"
     if isinstance(program.input, ScalarInput):
         input_contract = {
             "kind": "scalar_u64",
@@ -148,7 +207,11 @@ def analyze(program: Program, *, specialize: bool = True) -> Dict[str, Any]:
         abi = "u64(u64)"
     elif isinstance(program.input, BufferInput):
         input_contract = {"kind": "buffer_u64", "max_items": program.input.maximum_items}
-        abi = "u64(const u64 *, u64)"
+        abi = (
+            "void(const u64 *, u64, u64 *)"
+            if checked_sum_shape is not None
+            else "u64(const u64 *, u64)"
+        )
     else:
         input_contract = {"kind": "buffer_u8", "max_bytes": program.input.maximum_bytes}
         abi = "void(const u8 *, u64, u64 *)"
@@ -162,6 +225,14 @@ def analyze(program: Program, *, specialize: bool = True) -> Dict[str, Any]:
         contract["input_max"] = program.input.maximum
     elif isinstance(program.input, BufferInput):
         contract["input_max_items"] = program.input.maximum_items
+        if checked_sum_shape is not None:
+            contract["output"] = "checked_sum_v0"
+            contract["output_buffer"] = {
+                "alignment_bytes": 8,
+                "caller_owned": True,
+                "writable_bytes": RESULT_BYTES,
+            }
+            contract["sum_overflow"] = "sticky_carry"
     else:
         contract["input_max_bytes"] = program.input.maximum_bytes
         contract["output"] = "clf_summary_v0"
@@ -180,6 +251,9 @@ def analyze(program: Program, *, specialize: bool = True) -> Dict[str, Any]:
     if isinstance(program.input, BufferInput):
         static["input_elements_max"] = program.input.maximum_items
         static["external_input_bytes_max"] = program.input.maximum_items * 8
+        if checked_sum_shape is not None:
+            static["abi_result_write_bytes"] = RESULT_BYTES
+            static["output_bytes"] = RESULT_BYTES
     elif isinstance(program.input, ByteBufferInput):
         static["external_input_bytes_max"] = program.input.maximum_bytes
         static["abi_result_write_bytes"] = SUMMARY_BYTES
@@ -211,6 +285,13 @@ def emit_c(program: Program, *, specialize: bool = True, symbol: str = "fbu_kern
         return emit_clf_c(
             symbol=symbol,
             maximum_bytes=program.input.maximum_bytes,
+            module_hash=content_hash(program),
+        )
+    checked_sum_shape = match_checked_sum(program)
+    if checked_sum_shape is not None:
+        return emit_checked_sum_c(
+            symbol=symbol,
+            maximum_items=program.input.maximum_items,
             module_hash=content_hash(program),
         )
     shape = match_even_or_odd_square_sum(program)

@@ -1,0 +1,18 @@
+{
+  "engine": "Femtobun 0.4 WebAssembly",
+  "initial_memory_bytes": 131072,
+  "max_items": 4194304,
+  "max_memory_bytes": 67108864,
+  "module_bytes": 40,
+  "module_sha256": "36ca9613b96775e9127f8716b196cc928b74e5e2057051fc13f00ed1cae50029",
+  "program_id": "checked_sum",
+  "result_slots": [
+    "wrapping_sum",
+    "overflow"
+  ],
+  "schema": "dustbun.kernel/1",
+  "source_bytes": 952,
+  "source_sha256": "fcc1eab1ef0182c3ffaa2bf9d583e337901eacfabe20a53815d1a39d5e2f9044",
+  "wasm_bytes": 417,
+  "wasm_sha256": "5d48413430e33169e5f298b951261c9ac92e0f072da389eec605f89a1471b72b"
+}
