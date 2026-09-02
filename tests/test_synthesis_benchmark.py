@@ -53,6 +53,8 @@ class SynthesisBenchmarkTests(unittest.TestCase):
             self.assertIn("1,048,576", user)
             self.assertNotIn("candidate.c", user)
             self.assertNotIn("before", user)
+        _, c_prompt = prompt_for(TASKS["folder-total"], "c")
+        self.assertIn("Check the limit first", c_prompt)
 
     def test_known_good_programs_pass_hidden_native_checks(self):
         cases = {

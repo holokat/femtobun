@@ -41,7 +41,8 @@ LANGUAGE_CONTRACTS = {
     "c": (
         "Write complete C11 source defining uint64_t candidate_max_items(void) and "
         "int candidate_checked_sum(const uint64_t *data, uint64_t len, uint64_t *out). "
-        "Return 0 on success, -1 above the limit, and -2 for an invalid pointer. "
+        "Check the limit first and return -1 when len is above it. Otherwise return -2 "
+        "when out is null or when data is null with nonzero len. Return 0 on success. "
         "Write sum and overflow to out[0] and out[1]."
     ),
     "rust": (
