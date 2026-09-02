@@ -37,6 +37,29 @@ The suite verifies the loopback static-route allowlist, untrusted `Host` rejecti
 
 The 40-byte v3 module has SHA-256 `36ca9613b96775e9127f8716b196cc928b74e5e2057051fc13f00ed1cae50029`. It emits 952 bytes of C and a 616-byte arm64 object. Dustbun compiles it to a 417-byte WebAssembly module with SHA-256 `5d48413430e33169e5f298b951261c9ac92e0f072da389eec605f89a1471b72b`. The build fixes initial linear memory at 131,072 bytes and maximum linear memory at 67,108,864 bytes. The app verifies that WebAssembly receipt before instantiation and runs boundary self-tests before processing a selection.
 
+## Boulderbun native comparison
+
+The two release applications and their shared test target built with Swift Package Manager:
+
+```text
+cd apps/boulderbun
+swift test -c release
+Executed 3 tests, with 0 failures
+
+./build-apps.sh
+Boulderbun Femtobun.app
+Boulderbun Swift.app
+exit 0
+```
+
+The tests verify equal normal and empty results, equal overflow rejection, and a real temporary-folder scan with nested files and largest-file ranking. Both application bundles passed ad hoc code-signing verification.
+
+The release executable was 483,312 bytes for Boulderbun Femtobun and 476,160 bytes for Boulderbun Swift on this toolchain. These are complete SwiftUI executables, not standalone kernel sizes.
+
+A manual side-by-side run selected the same repository folder in both applications. Each found 1,674 regular files, returned exactly 466,586,035 bytes, and produced the same largest-file order. After removing an avoidable allocation from the native bridge, the final observed UI runs reported 2.21 billion size values per second for Femtobun and 3.08 billion for Swift. This is one small-vector observation with rounded rate values, not a stable benchmark. It shows that Femtobun does not yet beat Swift on this checked-sum kernel.
+
+The folder enumeration, metadata reads, ranking code, SwiftUI view, release build configuration, and timing harness are shared. The engine rate repeats the real selected size vector for at least 150 milliseconds. Total scan time remains sensitive to filesystem cache state and should not be used as the language comparison.
+
 ## Historical Femtobun 0.3 test suite
 
 The complete language suite ran through `sandbox/run` with native tests enabled:

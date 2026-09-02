@@ -16,6 +16,8 @@ void kernel(const uint64_t *data, uint64_t len, uint64_t *out);
 
 This program powers [Dustbun](apps/dustbun/README.md), a consumer folder-size viewer that runs a 417-byte WebAssembly module in the browser. Dustbun reads file metadata but never opens file contents, uploads a selection, or launches native code at runtime.
 
+The same program also powers [Boulderbun](apps/boulderbun/README.md), a read-only native macOS large-file scanner. Two matching SwiftUI applications place generated Femtobun C and a checked Swift loop behind the same folder scanner and benchmark harness.
+
 Version 0.3 added a practical access-log program. It accepts caller-owned bytes in Apache Common Log Format and produces a fixed summary of request volume, response bytes, malformed records, status classes, and HTTP methods:
 
 ```text
@@ -56,6 +58,19 @@ python3 apps/dustbun/server.py
 ```
 
 Open `http://127.0.0.1:8766`, then choose a folder. The checked-in WebAssembly kernel needs no compiler at runtime. See [apps/dustbun/README.md](apps/dustbun/README.md) for the exact Femtobun boundary, artifact hashes, build command, privacy model, and measurement limits.
+
+## Compare the native Boulderbun applications
+
+Boulderbun scans any chosen folder, reports its logical size, and ranks the twelve largest regular files. It does not open file contents or offer deletion. The two builds share one interface and one scanner; only their checked size-summing engine differs.
+
+```sh
+cd apps/boulderbun
+./build-apps.sh
+open ".build/apps/Boulderbun Femtobun.app"
+open ".build/apps/Boulderbun Swift.app"
+```
+
+Choose the same folder in both applications. Compare the separately reported engine rate. Scan time is dominated by macOS directory enumeration on many folders and is sensitive to filesystem caching. See [apps/boulderbun/README.md](apps/boulderbun/README.md) for the exact boundary and interpretation.
 
 ## Try the Bunlog application
 
@@ -143,6 +158,7 @@ The sandbox denies network access, confines writes to its disposable work direct
 - A full Xcode installation selected through `xcode-select` or `FBU_DEVELOPER_DIR` for Bunlog and the recorded benchmark procedure.
 - Rust for optional C versus Rust versus Femtobun comparisons. Femtobun-only Bunlog analysis does not require Rust.
 - A current browser for Dustbun. Its checked-in kernel needs no build tool at runtime. Rebuilding that kernel requires Clang's `wasm32` target and the `rust-lld` bundled with Rust.
+- Swift 6 and the macOS 14 SDK or newer to build the two native Boulderbun applications.
 
 The package has no runtime Python dependencies.
 
@@ -153,6 +169,7 @@ femtobun/
   femtobun/              model, verifier, codec, lowering, patches, CLI
   examples/              v0 through v3 JSON, canonical modules, and sample input
   tests/                 semantic, encoding, patch, native, and oracle tests
+  apps/boulderbun/       matched native Femtobun and Swift large-file scanners
   apps/dustbun/          consumer folder-size viewer and WebAssembly build
   app/                   Bunlog loopback server, exact protocol, and browser UI
   bench/clf/             practical access-log comparison and evidence
@@ -166,7 +183,7 @@ femtobun/
 
 ## Current boundary
 
-Femtobun 0.4 is a bounded domain language, not a general-purpose replacement for C or Rust. It demonstrates four narrow results: semantic intent can enable an algorithmic rewrite, a runtime-memory graph can lower to the same machine code as hand-written C, one fixed parser produced the lowest observed median on one recorded workload, and an explicitly checked reduction can ship as a 417-byte WebAssembly module in a consumer application.
+Femtobun 0.4 is a bounded domain language, not a general-purpose replacement for C or Rust. It demonstrates four narrow results: semantic intent can enable an algorithmic rewrite, a runtime-memory graph can lower to the same machine code as hand-written C, one fixed parser produced the lowest observed median on one recorded workload, and an explicitly checked reduction can ship in browser and native consumer applications.
 
 The next useful milestone is a controlled agent-edit evaluation, followed by a configurable record or transaction workload. That evaluation should measure edit success, context bytes, compiler repair cycles, incidental changes, stale-edit detection, and resource-contract violations against C and Rust tooling.
 

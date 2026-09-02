@@ -1,0 +1,48 @@
+import BoulderbunFBUCore
+import BoulderbunShared
+import Foundation
+import XCTest
+
+final class BoulderbunTests: XCTestCase {
+    func testEnginesReturnTheSameCheckedSums() throws {
+        let cases: [[UInt64]] = [
+            [],
+            [0],
+            [1, 2, 3, 4],
+            [1_024, 5_000_000, UInt64(UInt32.max)],
+        ]
+        let swift = SwiftSizeEngine()
+        let femtobun = FemtobunSizeEngine()
+        for values in cases {
+            XCTAssertEqual(try swift.sum(values), try femtobun.sum(values))
+        }
+    }
+
+    func testEnginesRejectOverflow() {
+        let values = [UInt64.max, 1]
+        XCTAssertThrowsError(try SwiftSizeEngine().sum(values))
+        XCTAssertThrowsError(try FemtobunSizeEngine().sum(values))
+    }
+
+    func testFolderScanFindsEveryRegularFileAndRanksLargest() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("boulderbun-tests-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        try Data(repeating: 1, count: 3).write(to: root.appendingPathComponent("small.txt"))
+        try Data(repeating: 2, count: 9).write(to: root.appendingPathComponent("large.bin"))
+        try FileManager.default.createDirectory(at: root.appendingPathComponent("nested"), withIntermediateDirectories: true)
+        try Data(repeating: 3, count: 5).write(to: root.appendingPathComponent("nested/middle.dat"))
+
+        let result = try FolderScanner.scan(
+            folder: root,
+            engine: FemtobunSizeEngine(),
+            largestLimit: 2
+        )
+        XCTAssertEqual(result.fileCount, 3)
+        XCTAssertEqual(result.totalBytes, 17)
+        XCTAssertEqual(result.largestFiles.map(\.byteCount), [9, 5])
+        XCTAssertEqual(result.largestFiles.first?.name, "large.bin")
+    }
+}
