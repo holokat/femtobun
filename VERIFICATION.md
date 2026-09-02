@@ -2,20 +2,21 @@
 
 Recorded on September 2, 2026 and updated on September 3, 2026. This is an operator-recorded command summary, not a signed attestation.
 
-## Femtobun 0.5 test suite
+## Femtobun 0.7 test suite
 
 The complete language suite ran through `sandbox/run` with native tests enabled:
 
 ```text
-FBU_RUN_NATIVE_TESTS=1 sandbox/run --python -m unittest discover -s tests -q
-Ran 97 tests in 3.599s
+FBU_RUN_NATIVE_TESTS=1 FBU_SANDBOX_WORK_DIR="$PWD/.sandbox-work/v07-native" \
+  sandbox/run --python -m unittest discover -s tests -q
+Ran 121 tests in 4.131s
 OK
 exit 0
 ```
 
-The suite now includes five agent-benchmark tests for bounded prompts, exact textual replacements, gateway JSON parsing, and known-good hidden checks in all three language representations. Ten v0.5 protocol tests cover machine-readable capability discovery, dependency and consumer queries, graph-boundary IDs, v1 patch assertions, structured repair hints, verified no-write previews, transaction-path isolation, append-only history summaries, and checked exact restoration. The same run covers all earlier wire, interpreter, native backend, and compatibility tests. All seven native tests ran inside the macOS sandbox rather than being skipped.
+Ten v0.7 tests cover canonical intent parsing, strict bounds, explicit semantics, deterministic graph elaboration, exact recovery, CLI round trips, and byte-for-byte reproduction of all four existing modules. Four synthesis-harness tests compile and execute known-good Femtobun, C, and Rust programs behind the same hidden checked-sum behavior. Nine v0.6 capsule tests and ten v0.5 transaction tests remain in the suite, along with the earlier wire, interpreter, native backend, benchmark, and compatibility coverage. All seven native tests ran inside the macOS sandbox rather than being skipped.
 
-The v0.5 release does not change the four canonical `.fbu` modules or the generated C backend. Their existing hashes and semantics remain unchanged.
+The v0.7 intent examples elaborate to the four preexisting canonical `.fbu` files byte-for-byte. Their hashes, verifier semantics, interpreter results, and generated C remain unchanged.
 
 ## Agent manipulation baseline
 

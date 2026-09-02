@@ -18,6 +18,7 @@ from .checked_sum import CheckedSum
 from .clf import ClfSummary
 from .codec import content_hash, decode, encode
 from .history import append_history, history_summaries, read_history, restore_program, transaction_record
+from .intent import compile_intent, intent_for_program
 from .lower import analyze, emit_c, interpret
 from .model import ByteBufferInput, FbuError, program_from_dict
 
@@ -84,10 +85,17 @@ def _same_path(left: Path, right: Path) -> bool:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = AgentArgumentParser(prog="fbu", description="Femtobun v0.6 compiler and agent protocol")
+    parser = AgentArgumentParser(prog="fbu", description="Femtobun v0.7 compiler and agent protocol")
     commands = parser.add_subparsers(dest="command", required=True)
 
     commands.add_parser("capabilities", help="describe the complete agent-facing interface")
+
+    build = commands.add_parser("build", help="compile canonical intent source to a module")
+    build.add_argument("source", type=Path)
+    build.add_argument("output", type=Path)
+
+    source = commands.add_parser("source", help="render a representable module as intent source")
+    source.add_argument("module", type=Path)
 
     pack = commands.add_parser("pack", help="verify JSON and write canonical .fbu")
     pack.add_argument("source", type=Path)
@@ -187,6 +195,24 @@ def build_parser() -> argparse.ArgumentParser:
 def execute(args: argparse.Namespace) -> None:
     if args.command == "capabilities":
         _print(capability_manifest())
+    elif args.command == "build":
+        try:
+            source = args.source.read_text(encoding="ascii")
+        except (OSError, UnicodeDecodeError) as error:
+            raise FbuError("E_IO", f"cannot read {args.source}: {error}") from error
+        data = encode(compile_intent(source))
+        _atomic_write_bytes(args.output, data)
+        _print(
+            {
+                "ok": True,
+                "source_bytes": len(source.encode("ascii")),
+                "module_bytes": len(data),
+                "output": str(args.output),
+                "sha256": content_hash(data),
+            }
+        )
+    elif args.command == "source":
+        print(intent_for_program(_module(args.module)).render())
     elif args.command == "pack":
         program = program_from_dict(_json_file(args.source))
         data = encode(program)

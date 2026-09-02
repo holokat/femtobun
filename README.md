@@ -2,6 +2,8 @@
 
 Femtobun is a small programming-language experiment built for software agents. Its programs are compact typed graphs with stable numeric IDs, deterministic binary encoding, checked patches, explicit resource contracts, and native lowering through Clang. JSON exists as an inspection format, but formatting and key order carry no meaning.
 
+Version 0.7 adds an agent-written intent source. A complete supported program is one canonical line such as `checked_sum 1048576`. The compiler generates the typed graph, stable IDs, interface, safety contract, and optimized native lowering. The agent writes application semantics rather than compiler bookkeeping.
+
 Version 0.6 adds compiler-owned edit capsules. An agent receives one editable field, its current value, its domain, and its consumers, then replies with one integer. The compiler expands that response into the base hash, compare-and-swap operation, touch envelope, unchanged-node list, interface assertion, resource ceilings, and lowering assertion required by the v0.5 transaction verifier.
 
 Version 0.5 adds a machine-discoverable agent interface without changing the four wire formats or generated kernels. Agents can query dependencies and consumers, preview a patch without writing, assert its semantic and resource footprint, receive structured repair hints, and opt into a reversible append-only transaction log.
@@ -88,8 +90,11 @@ Open `http://127.0.0.1:8765` in a browser. The server binds only to IPv4 loopbac
 
 ## Why agents get a different interface
 
-Agents do not need to edit source text. They can address semantic objects directly and ask the toolchain to reject stale or over-broad changes.
+Agents can create programs from compact intent source or address existing semantic objects directly. The compiler owns graph structure and safety bookkeeping in both paths.
 
+- Canonical `.fbi` intent source describes a complete supported program in one line.
+- `build SOURCE OUTPUT` expands intent into a verified `.fbu` module.
+- `source MODULE` recovers intent only from an exact compiler-generated expansion.
 - Stable numeric IDs identify inputs and graph nodes.
 - Canonical `.fbu` bytes give every valid module one exact SHA-256 identity.
 - `capabilities` describes the accepted IRs, operations, limits, assertions, and commands as JSON.
@@ -107,7 +112,7 @@ Agents do not need to edit source text. They can address semantic objects direct
 
 The included v1 patch changes parity from even to odd by modifying node `20` only, while asserting that the interface, resource ceiling, effects, lowering rule, and every other stable ID stay unchanged. The tool verifies the complete proposed module before it writes the result. This is a concrete agent-edit protocol, not evidence that Femtobun already wins a controlled agent evaluation.
 
-## Agent manipulation baseline
+## Historical agent manipulation baseline
 
 The first controlled evaluation now exists. Qwen 2.5 Coder 32B Instruct and Kimi K2.7 Code each attempted two bounded edits in Femtobun, C, and Rust, with one repair allowed and hidden correctness checks.
 
@@ -127,6 +132,9 @@ The `verify`, `run-buffer`, and `run-bytes` commands below do not compile or run
 
 ```sh
 python3 -m unittest discover -s tests -v
+mkdir -p .sandbox-work/run
+./fbu build examples/checked_sum.fbi .sandbox-work/run/checked_sum.fbu
+./fbu source .sandbox-work/run/checked_sum.fbu
 ./fbu verify examples/checked_sum.fbu
 ./fbu run-buffer examples/checked_sum.fbu examples/sample_values.json
 ./fbu verify examples/clf_summary.fbu
@@ -217,7 +225,7 @@ The package has no runtime Python dependencies.
 ```text
 femtobun/
   femtobun/              model, verifier, codec, lowering, patches, CLI
-  examples/              v0 through v3 JSON, canonical modules, and sample input
+  examples/              intent source, v0 through v3 JSON and modules, and sample input
   tests/                 semantic, encoding, patch, native, and oracle tests
   apps/boulderbun/       matched native Femtobun and Swift large-file scanners
   apps/dustbun/          consumer folder-size viewer and WebAssembly build
@@ -225,18 +233,19 @@ femtobun/
   bench/clf/             practical access-log comparison and evidence
   bench/buffer/          shared-driver C/Rust/Femtobun comparison and evidence
   bench/agent/           controlled model manipulation benchmark and evidence
+  bench/synthesis/       from-scratch agent code-generation benchmark
   bench/                 historical v0 comparison
   sandbox/               macOS isolation profile and resource monitor
-  SPEC.md                implemented v0 through v3 language and v0.6 agent protocol
+  SPEC.md                implemented intent source, v0 through v3 IR, and agent protocols
   REPORT.md              historical v0 specialization report
   VERIFICATION.md        recorded verification commands and artifact hashes
 ```
 
 ## Current boundary
 
-Femtobun 0.5 is a bounded domain language, not a general-purpose replacement for C or Rust. It demonstrates five narrow results: semantic intent can enable an algorithmic rewrite, a runtime-memory graph can lower to the same machine code as hand-written C, one fixed parser produced the lowest observed median on one recorded workload, an explicitly checked reduction can ship in browser and native consumer applications, and an agent can manipulate programs through discoverable queries and asserted transactions without editing source text.
+Femtobun 0.7 is a bounded domain language, not a general-purpose replacement for C or Rust. It demonstrates that compiler-owned intent can produce compact source while preserving the existing verified graphs and native kernels. The current vocabulary covers checked sums, Common Log Format summaries, and parity-filtered square sums.
 
-The first agent evaluation found that v0.5's validation is useful but its prompt representation is inefficient. Femtobun passed three of four trials after repairs, while C and Rust passed all four on their first attempts with far fewer tokens. The next milestone is a compact compiler-generated edit capsule, followed by a larger task set and a configurable record or transaction workload. Until that evidence improves, Femtobun should be described as agent-oriented, not as the best language for agents.
+The intent compiler does not yet support arbitrary functions, target discovery, multi-stage program composition, records beyond the fixed log summary, debugging, or general application code. The next milestone is typed composition and held-out synthesis tasks that were not named directly by a primitive. Until that evidence exists, Femtobun should be described as cheap for its supported agent-written programs, not as the best language for agents.
 
 The name was coined for this project. Exact-name web searches on September 2, 2026 found no established programming language called Femtobun. This is not trademark or registry clearance.
 

@@ -1,10 +1,11 @@
-"""Self-describing agent capabilities for Femtobun 0.6."""
+"""Self-describing agent capabilities for Femtobun 0.7."""
 
 from __future__ import annotations
 
 from typing import Any, Dict
 
 from . import __version__
+from .intent import INTENT_PRIMITIVES, INTENT_SCHEMA, PARITIES, SUM_SOURCES
 from .model import (
     CHECKED_SUM_NODE_COUNT,
     CLF_NODE_COUNT,
@@ -28,9 +29,33 @@ def capability_manifest() -> Dict[str, Any]:
         "schema": "femtobun.capabilities/0",
         "language_version": __version__,
         "representations": {
+            "agent_source": "canonical .fbi intent",
             "canonical": "binary .fbu",
             "inspection": "JSON",
             "source_of_truth": "canonical binary",
+        },
+        "intent_source": {
+            "schema": INTENT_SCHEMA,
+            "encoding": "one canonical ASCII line",
+            "primitives": {
+                INTENT_PRIMITIVES[0]: "checked_sum LIMIT",
+                INTENT_PRIMITIVES[1]: "clf_summary LIMIT",
+                INTENT_PRIMITIVES[2]: "sum_squares SOURCE PARITY LIMIT",
+            },
+            "sum_sources": list(SUM_SOURCES),
+            "parities": list(PARITIES),
+            "compiler_generated": [
+                "program_id",
+                "input_type",
+                "input_name",
+                "stable_ids",
+                "typed_graph",
+                "output_id",
+                "determinism_contract",
+                "effect_contract",
+                "heap_contract",
+                "overflow_contract",
+            ],
         },
         "ir_revisions": [
             {"schema": SCHEMA_V0, "input": "scalar_u64", "nodes": MAX_NODES},
@@ -176,6 +201,8 @@ def capability_manifest() -> Dict[str, Any]:
         },
         "cli_commands": [
             "capabilities",
+            "build",
+            "source",
             "inspect",
             "query",
             "analyze",

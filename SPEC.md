@@ -1,8 +1,10 @@
-# Femtobun 0.6 specification
+# Femtobun 0.7 specification
 
 ## Status and scope
 
-This document defines the implementation in this repository. Femtobun 0.6 is a bounded domain language with four compatible wire revisions and two versioned agent-manipulation protocols:
+This document defines the implementation in this repository. Femtobun 0.7 is a bounded domain language with one canonical intent source schema, four compatible wire revisions, and two versioned agent-manipulation protocols:
+
+- `femtobun.intent/0` lets an agent describe a complete supported program in one canonical ASCII line.
 
 - `femtobun.ir/0` accepts one bounded scalar `u64` and reduces a generated range.
 - `femtobun.ir/1` accepts one caller-owned buffer of `u64` values and reduces its elements.
@@ -11,8 +13,9 @@ This document defines the implementation in this repository. Femtobun 0.6 is a b
 
 Revisions 0 and 1 support one exact five-node map, filter, and reduce graph. Revisions 2 and 3 each support one exact two-node graph. The narrow scope keeps verification, interpretation, compilation, resource analysis, binary encoding, and checked agent edits small enough to audit without third-party packages.
 
-Femtobun uses two program representations:
+Femtobun uses three program representations:
 
+- `.fbi` is canonical agent-written intent source for the supported program families.
 - `.fbu` is the canonical binary consumed by the compiler.
 - JSON is an import, inspection, and debugging projection.
 
@@ -28,6 +31,25 @@ JSON whitespace, key order, and node-record order have no semantic value. Progra
 6. Produce a native kernel with no resident Femtobun runtime.
 7. Preserve all valid earlier bytes and behavior when adding a wire revision.
 8. Let agents discover, inspect, constrain, preview, record, and reverse changes through structured data.
+9. Make agents state application semantics while the compiler generates graph structure and contracts.
+
+## Intent source and elaboration
+
+`femtobun.intent/0` is the preferred from-scratch source form for agents. It is one ASCII line with lowercase words, canonical unsigned decimal integers, and exactly one space between tokens. One optional final line feed is accepted. Signs, digit separators, leading zeroes, tabs, comments, extra lines, implicit defaults, and unknown tokens are rejected.
+
+The complete grammar is:
+
+```text
+checked_sum LIMIT
+clf_summary LIMIT
+sum_squares range|values even|odd LIMIT
+```
+
+Limits retain the corresponding verified IR bounds. `checked_sum` and `sum_squares values` accept at most `2^24` elements, `clf_summary` accepts at most `2^29` bytes, and `sum_squares range` accepts an exclusive upper bound at most `2^32`.
+
+`build SOURCE OUTPUT` parses `.fbi`, generates a complete typed graph, verifies it, and writes canonical `.fbu`. `source MODULE` recovers intent only when the module exactly equals the compiler's canonical expansion. Custom metadata or graph changes are not silently discarded.
+
+Elaboration supplies the program ID, input kind, input name, stable IDs, node graph, output ID, determinism, empty effect set, zero-heap contract, and wrapping arithmetic contract. There are no agent-selectable shortcuts for those fields. The four checked-in `.fbi` examples expand byte-for-byte to the preexisting canonical modules.
 
 ## Values, types, and operations
 
@@ -416,7 +438,7 @@ Clang still performs instruction selection, register allocation, object emission
 
 ## Compatibility
 
-Adding revisions 1, 2, and 3 does not reinterpret earlier modules. Version 0 through version 2 retain their magic, version bytes, opcodes, input layouts, canonical bytes, hashes, verifier semantics, interpreter results, and generated C. New decoders accept all four revisions. Older decoders reject unknown versions rather than misreading them. Version 0 through version 2 generated source retains its Femtobun 0.3.0 provenance comment. Version 3 generated source identifies Femtobun 0.4.0. Femtobun 0.5 and 0.6 change only the tool and agent protocols, so all four canonical program hashes and generated kernels remain unchanged.
+Adding revisions 1, 2, and 3 does not reinterpret earlier modules. Version 0 through version 2 retain their magic, version bytes, opcodes, input layouts, canonical bytes, hashes, verifier semantics, interpreter results, and generated C. New decoders accept all four revisions. Older decoders reject unknown versions rather than misreading them. Version 0 through version 2 generated source retains its Femtobun 0.3.0 provenance comment. Version 3 generated source identifies Femtobun 0.4.0. Femtobun 0.5 and 0.6 change only the tool and agent protocols. Femtobun 0.7 adds a source front end that elaborates to the same existing modules. All four canonical program hashes and generated kernels remain unchanged.
 
 ## Planned language work
 
@@ -430,6 +452,8 @@ The next semantic layers may add:
 - closed effect sets for allocation, region mutation, capabilities, traps, and FFI;
 - nonrecursive call graphs with computed frame, call-depth, and region bounds;
 - explicit specialization ceilings to limit code growth;
+- typed intent composition instead of only fixed program families;
+- compiler-resolved typed holes with deterministic candidate ordering;
 - patch-local IDs for concurrent agent work;
 - direct LLVM IR and AArch64 backends after the semantics stabilize.
 
@@ -437,4 +461,4 @@ Recursion, tracing garbage collection, exceptions, closures, arbitrary pointer a
 
 ## Excluded claims
 
-This specification does not promise universal superiority over C, Rust, Zig, C++, assembly, or specialized libraries. It does not bound whole-process RSS, operating-system work, compiler spills, shared-library pages, or foreign code. It does not prove that agents manipulate Femtobun better than established language tooling. Those questions require workloads, toolchains, models, hosts, and controlled measurements beyond this specification.
+This specification does not promise universal superiority over C, Rust, Zig, C++, assembly, or specialized libraries. It does not bound whole-process RSS, operating-system work, compiler spills, shared-library pages, or foreign code. The intent vocabulary covers only three program families. Results inside that vocabulary do not establish general programming ability or prove that Femtobun is universally cheaper for agents. Broader claims require held-out workloads, composition, debugging, toolchains, models, and controlled measurements beyond this specification.

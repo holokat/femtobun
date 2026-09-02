@@ -38,7 +38,7 @@ class AgentV05Tests(unittest.TestCase):
     def test_capabilities_are_self_describing(self):
         manifest = capability_manifest()
         self.assertEqual("femtobun.capabilities/0", manifest["schema"])
-        self.assertEqual("0.6.0", manifest["language_version"])
+        self.assertEqual("0.7.0", manifest["language_version"])
         self.assertEqual("recommended", manifest["patch_protocols"]["femtobun.patch/1"]["status"])
         self.assertIn("changed_nodes", manifest["patch_protocols"]["femtobun.patch/1"]["assertions"])
         self.assertEqual(
@@ -52,6 +52,8 @@ class AgentV05Tests(unittest.TestCase):
         self.assertIn("query", manifest["cli_commands"])
         self.assertEqual("femtobun.edit/0", manifest["edit_capsule"]["schema"])
         self.assertIn("capsule-view", manifest["cli_commands"])
+        self.assertEqual("femtobun.intent/0", manifest["intent_source"]["schema"])
+        self.assertIn("build", manifest["cli_commands"])
 
     def test_usage_slice_reports_dependencies_and_consumers(self):
         result = usage_slice(example_program(), 20)
@@ -65,7 +67,7 @@ class AgentV05Tests(unittest.TestCase):
         with contextlib.redirect_stdout(stdout):
             status = cli_main(["capabilities"])
         self.assertEqual(0, status)
-        self.assertEqual("0.6.0", json.loads(stdout.getvalue())["language_version"])
+        self.assertEqual("0.7.0", json.loads(stdout.getvalue())["language_version"])
 
     def test_preview_verifies_assertions_without_mutating_the_base(self):
         program = example_program()
