@@ -90,3 +90,7 @@ The runner verifies both dataset hashes, runs an independent regex-based Python 
 ## Limits
 
 This trace contains 1995 HTTP/1.x traffic. It does not represent modern TLS termination, HTTP/2 or HTTP/3, current bot traffic, or Combined-format User-Agent and Referer fields. The run uses one arm64 Mac, warm filesystem cache, no LTO, no PGO, and no handwritten SIMD. The host ran macOS 27.0 build `26A5416b`, a beta build. The run did not set a common target CPU or minimum deployment target across Clang and Rust. RSS samples are dominated by the mapped input. Parser throughput is not a memory-bandwidth measurement.
+
+## NEON comparison
+
+Run `python3 bench/clf/simd_bench.py` to compare the selected backend against `FBU_CLF_FORCE_SCALAR` on generated test inputs. The runner alternates order, skips two warmups and records nine paired rounds of 24 passes per variant. Every result must match the Python interpreter. On an Apple M2 Max the [recorded medians of paired speedups](simd-m2-max.json) were 1.44× for short requests, 7.52× for long valid requests and 9.43× for malformed long lines. These synthetic records isolate request scanning and recovery. The historical NASA results above measure a different build and workload.

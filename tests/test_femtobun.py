@@ -15,7 +15,7 @@ from pathlib import Path
 from femtobun.agent import apply_transaction, dependency_slice, semantic_diff
 from femtobun.codec import content_hash, decode, encode
 from femtobun.cli import main as cli_main
-from femtobun.lower import closed_form, emit_c, interpret
+from femtobun.lower import analyze, closed_form, emit_c, interpret
 from femtobun.model import FbuError, program_from_dict
 
 
@@ -303,6 +303,18 @@ class FemtobunTests(unittest.TestCase):
         self.assertIn("__uint128_t", specialized)
         self.assertNotIn("for (", specialized)
         self.assertIn("for (", generic)
+
+    def test_closed_form_selects_the_smallest_safe_temporary_width(self):
+        raw = example_program().to_dict()
+        raw["inputs"][0]["max"] = 1_000
+        small = program_from_dict(raw)
+        analysis = analyze(small)
+        self.assertEqual(64, analysis["lowering"]["arithmetic_width_bits"])
+        self.assertEqual("u64", analysis["lowering"]["arithmetic_width_type"])
+        lowered = emit_c(small, symbol="small_kernel")
+        self.assertIn("uint64_t q", lowered)
+        self.assertNotIn("__uint128_t", lowered)
+        self.assertEqual(128, analyze(example_program())["lowering"]["arithmetic_width_bits"])
 
     @unittest.skipUnless(os.environ.get("FBU_RUN_NATIVE_TESTS") == "1", "native smoke test is opt-in")
     def test_generated_native_kernels_match_reference(self):

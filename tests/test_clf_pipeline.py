@@ -5,6 +5,7 @@ import ctypes
 import io
 import json
 import os
+import random
 import shutil
 import subprocess
 import tempfile
@@ -315,6 +316,13 @@ class ClfPipelineTests(unittest.TestCase):
         self.assertNotIn("malloc", text)
         self.assertEqual(text, emit_c(program, specialize=False, symbol="clf_kernel"))
 
+    def test_emitted_clf_c_selects_neon_without_losing_scalar_portability(self):
+        text = emit_c(clf_program(), symbol="clf_kernel")
+        self.assertIn("defined(__aarch64__) && defined(__ARM_NEON)", text)
+        self.assertIn("FBU_CLF_FORCE_SCALAR", text)
+        self.assertIn("fbu_clf_next_lf", text)
+        self.assertIn("vld1q_u8", text)
+
     def test_stable_id_bound_patch_and_slice(self):
         program = clf_program()
         patch = {
@@ -421,32 +429,43 @@ class ClfPipelineTests(unittest.TestCase):
             + line(request=b"\\x47ET / HTTP/1.0"),
             line() + b"\n\n" + line(size=b"-") + b"\r\n" + line(status=b"-"),
         ]
+        for width in range(0, 65):
+            cases.extend(
+                [
+                    line(request=b"GET /" + b"x" * width + b" HTTP/1.0") + b"\n",
+                    b"bad" + b"x" * width + b"\n" + line(size=b"7"),
+                    line()[:width],
+                ]
+            )
+        generator = random.Random(0xC1F2026)
+        cases.extend(generator.randbytes(generator.randrange(0, 257)) for _ in range(128))
         with tempfile.TemporaryDirectory(prefix="fbu-clf-native-") as temporary:
             directory = Path(temporary)
             source = directory / "clf.c"
-            library = directory / "clf.dylib"
             source.write_text(emit_c(program, symbol="clf_kernel"), encoding="utf-8")
-            command = [str(clang), "-std=c11", "-O3", "-dynamiclib"]
-            if sdk is not None:
-                command.extend(["-isysroot", str(sdk)])
-            command.extend([str(source), "-o", str(library)])
-            subprocess.run(command, check=True, capture_output=True, text=True)
-            kernel = ctypes.CDLL(str(library)).clf_kernel
-            kernel.argtypes = [
-                ctypes.POINTER(ctypes.c_uint8),
-                ctypes.c_uint64,
-                ctypes.POINTER(ctypes.c_uint64),
-            ]
-            kernel.restype = None
-            for payload in cases:
-                input_type = ctypes.c_uint8 * len(payload)
-                native_input = input_type(*payload) if payload else None
-                native_output = (ctypes.c_uint64 * 16)()
-                kernel(native_input, len(payload), native_output)
-                with self.subTest(payload=payload):
-                    self.assertEqual(
-                        interpret(program, payload).to_values(), tuple(native_output)
-                    )
+            for name, flags in (("selected", []), ("scalar", ["-DFBU_CLF_FORCE_SCALAR"])):
+                library = directory / f"clf-{name}.dylib"
+                command = [str(clang), "-std=c11", "-O3", "-dynamiclib", *flags]
+                if sdk is not None:
+                    command.extend(["-isysroot", str(sdk)])
+                command.extend([str(source), "-o", str(library)])
+                subprocess.run(command, check=True, capture_output=True, text=True)
+                kernel = ctypes.CDLL(str(library)).clf_kernel
+                kernel.argtypes = [
+                    ctypes.POINTER(ctypes.c_uint8),
+                    ctypes.c_uint64,
+                    ctypes.POINTER(ctypes.c_uint64),
+                ]
+                kernel.restype = None
+                for payload in cases:
+                    input_type = ctypes.c_uint8 * len(payload)
+                    native_input = input_type(*payload) if payload else None
+                    native_output = (ctypes.c_uint64 * 16)()
+                    kernel(native_input, len(payload), native_output)
+                    with self.subTest(implementation=name, payload=payload):
+                        self.assertEqual(
+                            interpret(program, payload).to_values(), tuple(native_output)
+                        )
 
     @unittest.skipUnless(
         os.environ.get("FBU_RUN_NATIVE_TESTS") == "1", "native smoke test is opt-in"
