@@ -206,8 +206,16 @@ def capability_manifest() -> Dict[str, Any]:
             "outputs": ["surface", "channels", "spheres"],
             "operations": ["wave", "input", "const", "add", "sub", "mul", "min", "max", "abs", "neg"],
         },
+        "scene": {
+            "schema": "femtobun.scene/0",
+            "source": ".fbs",
+            "targets": ["analyze", "c", "metal"],
+            "primitives": ["sphere", "capsule", "ring", "radial"],
+            "animation": ["orbit ID PERIOD PHASE UX UY UZ VX VY VZ", "follow ID RING PERIOD PHASE"],
+        },
         "cli_commands": [
             "field",
+            "scene",
             "capabilities",
             "build",
             "source",

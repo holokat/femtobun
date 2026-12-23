@@ -96,6 +96,11 @@ def build_parser() -> argparse.ArgumentParser:
     field.add_argument("--dense", action="store_true", help="disable repeat elimination")
     field.add_argument("-o", "--output", type=Path)
 
+    scene = commands.add_parser("scene", help="analyze or compile a retained primitive scene")
+    scene.add_argument("source", type=Path)
+    scene.add_argument("--target", choices=("analyze", "c", "metal"), default="analyze")
+    scene.add_argument("-o", "--output", type=Path)
+
     build = commands.add_parser("build", help="compile canonical intent source to a module")
     build.add_argument("source", type=Path)
     build.add_argument("output", type=Path)
@@ -217,6 +222,24 @@ def execute(args: argparse.Namespace) -> None:
                 raise FbuError("E_ARGUMENT", "choose a separate output file with -o")
             emit = emit_field_c if args.target == "c" else emit_field_metal
             _atomic_write_text(args.output, emit(graph))
+            result.update(target=args.target, output_path=str(args.output))
+        _print(result)
+    elif args.command == "scene":
+        from .scene import MAX_TEXT, parse_scene
+        from .scene_emit import emit_scene_c, emit_scene_metal
+
+        with args.source.open("rb") as handle:
+            raw = handle.read(MAX_TEXT + 1)
+        scene = parse_scene(raw.decode("latin1"))
+        result = scene.report()
+        if args.target == "analyze":
+            if args.output is not None:
+                raise FbuError("E_ARGUMENT", "analysis writes to stdout")
+        else:
+            if not args.output or _same_path(args.source, args.output):
+                raise FbuError("E_ARGUMENT", "choose a separate output file with -o")
+            emit = emit_scene_c if args.target == "c" else emit_scene_metal
+            _atomic_write_text(args.output, emit(scene))
             result.update(target=args.target, output_path=str(args.output))
         _print(result)
     elif args.command == "build":

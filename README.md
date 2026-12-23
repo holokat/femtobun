@@ -4,6 +4,8 @@ Femtobun is a small programming-language experiment built for software agents. I
 
 ## Experimental rendering
 
+[Retained scenes](examples/scenes/README.md) track moving objects, occlusion and soft shadows. The compiler generates a C tile scheduler, a CPU renderer and an optional Metal compute shader. Run `./fbu scene examples/scenes/orrery.fbs` to inspect a scene. See [scene measurements](bench/scenes/README.md) for full versus retained redraws and reproduction commands.
+
 [Field graphs](examples/fields/README.md) compile to C11 and Metal. They can combine scalar operations, bake repeating displacement maps, derive surface normals and shade independent spheres. Try `./fbu field examples/fields/resonance.fbf` to inspect the dimensions and memory cost. The compiler proves the 2,048 × 2,048 field fits in a 32 × 32 tile.
 
 The [rendering benchmarks](bench/fields/README.md) compare full rebuilds, local edits and a moving Metal mesh. The large CPU gains apply to localized edits or periodic data. On the mesh, limiting computation to the coordinates actually used gave roughly the same frame time as the compressed tile.

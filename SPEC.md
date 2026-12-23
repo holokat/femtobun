@@ -1,6 +1,6 @@
 # Femtobun 0.7 specification
 
-The [field graph extension](examples/fields/README.md) has its own grammar and floating-point host contract. The integer module contracts below apply to the four binary revisions.
+The [retained scene extension](examples/scenes/README.md) defines the scene grammar, update contract and Metal bindings. The [field graph extension](examples/fields/README.md) has its own grammar and floating-point host contract. The integer module contracts below apply to the four binary revisions.
 
 ## Status and scope
 
