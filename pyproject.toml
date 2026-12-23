@@ -20,3 +20,6 @@ fbu = "femtobun.cli:main"
 
 [tool.setuptools]
 packages = ["femtobun"]
+
+[tool.setuptools.package-data]
+femtobun = ["mesh.rs", "mesh_cli.rs"]

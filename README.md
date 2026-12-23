@@ -4,6 +4,8 @@ Femtobun is a small programming-language experiment built for software agents. I
 
 ## Experimental rendering
 
+[Mesh assets](bench/mesh/README.md) compile indexed geometry to a lossless program. The compiler shares identical attribute lanes, folds constants and packs index differences. A Rust host can reconstruct the original vertex attributes and triangle order without running the geometry generator again.
+
 [Lakehouse](bench/lake/README.md) is an explorable macOS scene. Fly around a cabin, switch between five wind and water implementations, and compare their GPU times at the same viewpoint. Run `python3 bench/lake/run.py work/lake --app` and open `work/lake/Lakehouse.app`.
 
 [Retained scenes](examples/scenes/README.md) track moving objects, occlusion and soft shadows. The compiler generates a C tile scheduler, a CPU renderer and an optional Metal compute shader. Run `./fbu scene examples/scenes/orrery.fbs` to inspect a scene. See [scene measurements](bench/scenes/README.md) for full versus retained redraws and reproduction commands.

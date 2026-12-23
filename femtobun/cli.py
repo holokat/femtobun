@@ -90,6 +90,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     commands.add_parser("capabilities", help="describe the complete agent-facing interface")
 
+    mesh = commands.add_parser("mesh", help="compile or restore lossless indexed mesh groups")
+    mesh.add_argument("source", type=Path)
+    mesh.add_argument("--target", choices=("analyze", "zlib", "lz4", "unpack"), default="analyze")
+    mesh.add_argument("-o", "--output", type=Path)
+
     field = commands.add_parser("field", help="analyze or compile a 2D field graph")
     field.add_argument("source", type=Path)
     field.add_argument("--target", choices=("analyze", "c", "metal"), default="analyze")
@@ -206,6 +211,18 @@ def build_parser() -> argparse.ArgumentParser:
 def execute(args: argparse.Namespace) -> None:
     if args.command == "capabilities":
         _print(capability_manifest())
+    elif args.command == "mesh":
+        from .mesh_tool import process_mesh
+
+        if args.target == "analyze":
+            if args.output:
+                raise FbuError("E_ARGUMENT", "analysis writes to stdout")
+        elif not args.output or _same_path(args.source, args.output):
+            raise FbuError("E_ARGUMENT", "choose a separate output file with -o")
+        result = process_mesh(args.source, args.target, lambda data: _atomic_write_bytes(args.output, data))
+        if args.output:
+            result["output_path"] = str(args.output)
+        _print(result)
     elif args.command == "field":
         from .field import MAX_TEXT, parse_field
         from .field_emit import emit_field_c, emit_field_metal
