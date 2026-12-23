@@ -199,7 +199,15 @@ def capability_manifest() -> Dict[str, Any]:
             "required": ["code", "message"],
             "optional": ["node_id", "hint", "details"],
         },
+        "field": {
+            "schema": "femtobun.field/0",
+            "source": ".fbf",
+            "targets": ["analyze", "c", "metal"],
+            "outputs": ["surface", "channels", "spheres"],
+            "operations": ["wave", "input", "const", "add", "sub", "mul", "min", "max", "abs", "neg"],
+        },
         "cli_commands": [
+            "field",
             "capabilities",
             "build",
             "source",

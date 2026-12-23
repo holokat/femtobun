@@ -2,6 +2,14 @@
 
 Femtobun is a small programming-language experiment built for software agents. Its programs are compact typed graphs with stable numeric IDs, deterministic binary encoding, checked patches, explicit resource contracts, and native lowering through Clang. JSON exists as an inspection format, but formatting and key order carry no meaning.
 
+## Experimental rendering
+
+[Field graphs](examples/fields/README.md) compile to C11 and Metal. They can combine scalar operations, bake repeating displacement maps, derive surface normals and shade independent spheres. Try `./fbu field examples/fields/resonance.fbf` to inspect the dimensions and memory cost. The compiler proves the 2,048 × 2,048 field fits in a 32 × 32 tile.
+
+The [rendering benchmarks](bench/fields/README.md) compare full rebuilds, local edits and a moving Metal mesh. The large CPU gains apply to localized edits or periodic data. On the mesh, limiting computation to the coordinates actually used gave roughly the same frame time as the compressed tile.
+
+## Integer programs
+
 Version 0.7 adds an agent-written intent source. A complete supported program is one canonical line such as `checked_sum 1048576`. The compiler generates the typed graph, stable IDs, interface, safety contract, and optimized native lowering. The agent writes application semantics rather than compiler bookkeeping.
 
 Version 0.6 adds compiler-owned edit capsules. An agent receives one editable field, its current value, its domain, and its consumers, then replies with one integer. The compiler expands that response into the base hash, compare-and-swap operation, touch envelope, unchanged-node list, interface assertion, resource ceilings, and lowering assertion required by the v0.5 transaction verifier.
@@ -257,7 +265,7 @@ femtobun/
 
 ## Current boundary
 
-Femtobun 0.7 is a bounded domain language, not a general-purpose replacement for C or Rust. It demonstrates that compiler-owned intent can produce compact source while preserving the existing verified graphs and native kernels. The current vocabulary covers checked sums, Common Log Format summaries, and parity-filtered square sums.
+Femtobun 0.7 is a bounded domain language. The experimental field compiler uses separate source files and leaves the existing binary protocols intact. It demonstrates that compiler-owned intent can produce compact source while preserving the existing verified graphs and native kernels. The current vocabulary covers checked sums, Common Log Format summaries, and parity-filtered square sums.
 
 The first from-scratch benchmark cleared the 90% output-token target against C and Rust for one supported folder-total kernel. The intent compiler does not yet support arbitrary functions, target discovery, multi-stage program composition, records beyond the fixed log summary, debugging, or general application code. The next milestone is typed composition and held-out synthesis tasks that were not named directly by a primitive. Until that evidence exists, Femtobun should be described as cheap for its supported agent-written programs, not as the best language for agents.
 

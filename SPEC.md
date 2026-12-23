@@ -1,5 +1,7 @@
 # Femtobun 0.7 specification
 
+The [field graph extension](examples/fields/README.md) has its own grammar and floating-point host contract. The integer module contracts below apply to the four binary revisions.
+
 ## Status and scope
 
 This document defines the implementation in this repository. Femtobun 0.7 is a bounded domain language with one canonical intent source schema, four compatible wire revisions, and two versioned agent-manipulation protocols:
@@ -180,7 +182,7 @@ The `checked_sum_v0` result is two `u64` slots:
 
 The output layout is `[wrapping_sum, overflow]`. Elements are processed from index zero through `len - 1`. Each addition wraps modulo `2^64`; if any addition carries out of bit 63, `overflow` becomes `1` and remains `1`. Empty input produces `[0, 0]`. The contract's `"overflow": "wrap_u64"` entry still defines the arithmetic result; the separate output slot reports whether a wrap occurred.
 
-The v3 implementation ceiling is `2^24` elements, or 128 MiB. The canonical checked-sum module declares `max_items=4,194,304`, or 32 MiB. The backend fuses `elements` and `checked_sum` into one pass with scalar locals. Analysis reports `O(len)` time, zero dynamic allocations, a 16-byte caller-owned output, and the declared external-input limit.
+The v3 implementation ceiling is `2^24` elements, or 128 MiB. The canonical checked-sum module declares `max_items=4,194,304`, or 32 MiB. The backend fuses `elements` and `checked_sum` into one pass with local accumulators. Analysis reports `O(len)` time, zero dynamic allocations, a 16-byte caller-owned output, and the declared external-input limit.
 
 ## Common Log Format profile
 
@@ -341,11 +343,15 @@ c = floor(n / 2)
 sum = c * (4c^2 - 1) / 3
 ```
 
-The generated C uses `__uint128_t` intermediates and returns the low 64 bits. The input bound keeps the intermediate expressions representable. With specialization disabled, the backend emits a direct range loop.
+For each parity the compiler bounds the numerator before division at the maximum input. It uses `uint64_t` when that bound fits and `__uint128_t` otherwise, then returns the low 64 bits. The lowering report includes the selected width and arithmetic bound. With specialization disabled, the backend emits a direct range loop.
 
 The v1 backend does not use a closed form. Arbitrary caller memory can change at any index, so a correct result must inspect every element in the worst case. It fuses `elements`, `parity`, `square`, `filter`, and `sum` into one loop with scalar locals. Analysis reports one input pass, `O(n)` time, zero dynamic allocations, and no specialization rule.
 
+On AArch64 targets with NEON the v2 parser skips ordinary request bytes and searches for newlines during malformed-line recovery in guarded 16-byte blocks. Other targets use scalar scanning. Define `FBU_CLF_FORCE_SCALAR` to force the control path.
+
 The v2 backend fuses `clf_parse` and `clf_reduce` into one monotonic byte scan. It does not call `strlen`, `sscanf`, `strtoull`, locale-sensitive character functions, or an allocator. It validates fields in place, commits a line atomically only after complete validation, and writes the fixed output after scanning. The interpreter and generated C use independent implementations and are checked against a third regex-based benchmark oracle.
+
+When the v3 input limit is zero or one, the compiler emits a direct 64-bit result with zero overflow. For larger limits, the reported width describes the exact sum. The scalar fallback implements the same contract with a wrapping word and a carry flag.
 
 The v3 backend reads each element once and delays both output writes until the scan completes. On little-endian AArch64 with NEON and 128-bit integers, the kernel sums the low and high 32-bit halves separately in 64-bit lanes. Each half sums to less than 2^56 across at most 2^24 inputs. Recombining the two totals in 128 bits and adding the final zero to three elements gives an exact sum below 2^88. Its low word is the wrapping result. Because inputs are unsigned, its upper word is nonzero exactly when at least one addition carried. Other targets and builds defining `FBU_CHECKED_SUM_SCALAR` use the scalar loop with a cold carry helper. It performs one input pass, uses `O(len)` time, requests zero kernel heap bytes, and performs zero dynamic allocations.
 
@@ -438,7 +444,7 @@ Clang still performs instruction selection, register allocation, object emission
 
 ## Compatibility
 
-Adding revisions 1, 2, and 3 does not reinterpret earlier modules. Version 0 through version 2 retain their magic, version bytes, opcodes, input layouts, canonical bytes, hashes, verifier semantics, interpreter results, and generated C. New decoders accept all four revisions. Older decoders reject unknown versions rather than misreading them. Version 0 through version 2 generated source retains its Femtobun 0.3.0 provenance comment. Version 3 generated source identifies Femtobun 0.4.0. Femtobun 0.5 and 0.6 change only the tool and agent protocols. Femtobun 0.7 adds a source front end that elaborates to the same existing modules. All four canonical program hashes and generated kernels remain unchanged.
+Adding revisions 1, 2, and 3 does not reinterpret earlier modules. Version 0 through version 2 retain their magic, version bytes, opcodes, input layouts, canonical bytes, hashes, verifier semantics and interpreter results. New decoders accept all four revisions. Older decoders reject unknown versions rather than misreading them. Version 0 through version 2 generated source retains its Femtobun 0.3.0 provenance comment. Version 3 generated source identifies Femtobun 0.4.0. Femtobun 0.5 and 0.6 change only the tool and agent protocols. Femtobun 0.7 adds a source front end that elaborates to the same existing modules. The four canonical program hashes remain unchanged. Width selection and vectorization can change the generated C and its hash.
 
 ## Planned language work
 

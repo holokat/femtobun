@@ -90,6 +90,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     commands.add_parser("capabilities", help="describe the complete agent-facing interface")
 
+    field = commands.add_parser("field", help="analyze or compile a 2D field graph")
+    field.add_argument("source", type=Path)
+    field.add_argument("--target", choices=("analyze", "c", "metal"), default="analyze")
+    field.add_argument("--dense", action="store_true", help="disable repeat elimination")
+    field.add_argument("-o", "--output", type=Path)
+
     build = commands.add_parser("build", help="compile canonical intent source to a module")
     build.add_argument("source", type=Path)
     build.add_argument("output", type=Path)
@@ -195,6 +201,24 @@ def build_parser() -> argparse.ArgumentParser:
 def execute(args: argparse.Namespace) -> None:
     if args.command == "capabilities":
         _print(capability_manifest())
+    elif args.command == "field":
+        from .field import MAX_TEXT, parse_field
+        from .field_emit import emit_field_c, emit_field_metal
+
+        with args.source.open("rb") as handle:
+            raw = handle.read(MAX_TEXT + 1)
+        graph = parse_field(raw.decode("latin1"), dense=args.dense)
+        result = graph.report()
+        if args.target == "analyze":
+            if args.output is not None:
+                raise FbuError("E_ARGUMENT", "analysis writes to stdout")
+        else:
+            if not args.output or _same_path(args.source, args.output):
+                raise FbuError("E_ARGUMENT", "choose a separate output file with -o")
+            emit = emit_field_c if args.target == "c" else emit_field_metal
+            _atomic_write_text(args.output, emit(graph))
+            result.update(target=args.target, output_path=str(args.output))
+        _print(result)
     elif args.command == "build":
         try:
             source = args.source.read_text(encoding="ascii")
