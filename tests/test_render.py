@@ -28,6 +28,33 @@ class RenderTests(unittest.TestCase):
             with self.subTest(code=code), self.assertRaises(FbuError):
                 parse_field(code)
 
+    def test_lake_fields(self):
+        for name, logical in (("lake", 2048), ("ridge", 1024)):
+            graph = parse_field((ROOT / f"examples/fields/{name}.fbf").read_text())
+            self.assertEqual(graph.tile, (256, 256))
+            self.assertFalse(graph.external)
+            self.assertEqual(graph.report()["dense_bytes"], logical * logical * 16)
+            self.assertEqual(graph.report()["stored_bytes"], 1024 * 1024)
+
+    @unittest.skipUnless(os.environ.get("FBU_RUN_NATIVE_TESTS") == "1", "native tests are opt-in")
+    def test_lake_time_wrap_and_static_ridge(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, period in (("lake", 128), ("ridge", 1)):
+                graph = parse_field((ROOT / f"examples/fields/{name}.fbf").read_text())
+                lib = build_kernel(graph, Path(tmp), name)
+                cells = (Cell * (256 * 256))()
+
+                def bake(tick):
+                    self.assertTrue(lib.fbu_bake(None, 0, tick, cells, len(cells)))
+                    return bytes(cells)
+
+                initial = bake(0)
+                self.assertEqual(initial, bake(period))
+                if name == "lake":
+                    self.assertNotEqual(initial, bake(1))
+                    self.assertNotEqual(initial, bake(64))
+                    self.assertEqual(bake(127), bake(2**32 - 1))
+
     def test_period_must_tile_entire_axis(self):
         graph = parse_field("grid 9 12\n1 wave -2 1 4 1\n2 input\nsurface 1")
         self.assertEqual(graph.tile, (9, 4))

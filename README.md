@@ -4,6 +4,8 @@ Femtobun is a small programming-language experiment built for software agents. I
 
 ## Experimental rendering
 
+[Lakehouse](bench/lake/README.md) is an explorable macOS scene. Fly around a cabin, switch between five wind and water implementations, and compare their GPU times at the same viewpoint. Run `python3 bench/lake/run.py work/lake --app` and open `work/lake/Lakehouse.app`.
+
 [Retained scenes](examples/scenes/README.md) track moving objects, occlusion and soft shadows. The compiler generates a C tile scheduler, a CPU renderer and an optional Metal compute shader. Run `./fbu scene examples/scenes/orrery.fbs` to inspect a scene. See [scene measurements](bench/scenes/README.md) for full versus retained redraws and reproduction commands.
 
 [Field graphs](examples/fields/README.md) compile to C11 and Metal. They can combine scalar operations, bake repeating displacement maps, derive surface normals and shade independent spheres. Try `./fbu field examples/fields/resonance.fbf` to inspect the dimensions and memory cost. The compiler proves the 2,048 × 2,048 field fits in a 32 × 32 tile.
