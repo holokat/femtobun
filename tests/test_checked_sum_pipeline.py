@@ -234,6 +234,12 @@ class CheckedSumPipelineTests(unittest.TestCase):
         self.assertIn("data == (const uint64_t *)0", text)
         self.assertIn("__builtin_expect(next_total < total, 0)", text)
         self.assertIn("checked_sum_kernel_mark_overflow(&overflow)", text)
+        self.assertIn(
+            "defined(__aarch64__) && defined(__ARM_NEON) && defined(__AARCH64EL__)", text
+        )
+        self.assertIn("!defined(FBU_CHECKED_SUM_SCALAR)", text)
+        self.assertIn("vpadalq_u32", text)
+        self.assertIn("uint64_t overflow = (exact >> 64) != 0", text)
         self.assertEqual(1, text.count("while ("))
         self.assertNotIn("malloc", text)
         loop = text.index("while (")
@@ -290,41 +296,79 @@ class CheckedSumPipelineTests(unittest.TestCase):
             )
 
     @unittest.skipUnless(os.environ.get("FBU_RUN_NATIVE_TESTS") == "1", "native smoke test is opt-in")
-    def test_generated_native_kernel_matches_interpreter_and_writes_exact_slots(self):
+    def test_generated_native_kernel_matches_interpreter_on_neon_and_forced_scalar_paths(self):
         clang, sdk = compiler()
         program = checked_sum_program()
         rng = random.Random(404)
-        cases = [[], [MASK64], [MASK64, 1], [MASK64, 1, MASK64, 1]]
-        cases.extend([[rng.randrange(0, 1 << 64) for _ in range(size)] for size in (1, 7, 64)])
+        cases = [
+            ("empty", []),
+            ("single", [MASK64]),
+            ("exact-limit", [MASK64 - 3, 1, 1, 1]),
+            ("low-half-carry", [0xFFFFFFFF] * 16),
+            ("many-wraps", [MASK64] * 17),
+            # Carries through independent vector lanes must contribute to the
+            # final exact reduction, rather than only their wrapping lane sum.
+            ("lane-carries", [MASK64, 1, MASK64, 1]),
+            # The scalar tail adds after the four-lane reduction.
+            ("tail-carry", [0, 0, 0, 0, MASK64, 1]),
+        ]
+        cases.extend(
+            (f"random-{size}", [rng.randrange(0, 1 << 64) for _ in range(size)])
+            for size in (*range(2, 18), 63, 64, 65)
+        )
         with tempfile.TemporaryDirectory(prefix="fbu-checked-sum-native-") as temporary:
             directory = Path(temporary)
             source = directory / "checked_sum.c"
-            library = directory / "checked_sum.dylib"
             source.write_text(emit_c(program, symbol="checked_sum_kernel"), encoding="utf-8")
-            command = [str(clang), "-std=c11", "-O3", "-dynamiclib"]
-            if sdk is not None:
-                command.extend(["-isysroot", str(sdk)])
-            command.extend([str(source), "-o", str(library)])
-            subprocess.run(command, check=True, capture_output=True, text=True)
-            kernel = ctypes.CDLL(str(library)).checked_sum_kernel
-            kernel.argtypes = [
-                ctypes.POINTER(ctypes.c_uint64),
-                ctypes.c_uint64,
-                ctypes.POINTER(ctypes.c_uint64),
-            ]
-            kernel.restype = None
-            for values in cases:
-                array_type = ctypes.c_uint64 * len(values)
-                native_values = array_type(*values) if values else None
+            kernels = {}
+            for name, flags in (("guarded", []), ("forced-scalar", ["-DFBU_CHECKED_SUM_SCALAR"])):
+                library = directory / f"checked_sum-{name}.dylib"
+                command = [str(clang), "-std=c11", "-O3", "-dynamiclib", *flags]
+                if sdk is not None:
+                    command.extend(["-isysroot", str(sdk)])
+                command.extend([str(source), "-o", str(library)])
+                subprocess.run(command, check=True, capture_output=True, text=True)
+                kernel = ctypes.CDLL(str(library)).checked_sum_kernel
+                kernel.argtypes = [
+                    ctypes.POINTER(ctypes.c_uint64),
+                    ctypes.c_uint64,
+                    ctypes.POINTER(ctypes.c_uint64),
+                ]
+                kernel.restype = None
+                kernels[name] = kernel
+
+            def invoke(kernel, native_values, length):
                 canaries = (ctypes.c_uint64 * 4)(0xA5, 0, 0, 0x5A)
                 output = ctypes.cast(
                     ctypes.byref(canaries, ctypes.sizeof(ctypes.c_uint64)),
                     ctypes.POINTER(ctypes.c_uint64),
                 )
-                kernel(native_values, len(values), output)
-                expected = interpret(program, values)
-                self.assertEqual((expected.wrapping_sum, expected.overflow), (canaries[1], canaries[2]))
+                kernel(native_values, length, output)
                 self.assertEqual((0xA5, 0x5A), (canaries[0], canaries[3]))
+                return canaries[1], canaries[2]
+
+            for case, values in cases:
+                with self.subTest(case=case):
+                    array_type = ctypes.c_uint64 * len(values)
+                    native_values = array_type(*values) if values else None
+                    expected = interpret(program, values)
+                    expected_values = (expected.wrapping_sum, expected.overflow)
+                    results = {
+                        name: invoke(kernel, native_values, len(values))
+                        for name, kernel in kernels.items()
+                    }
+                    self.assertEqual({"guarded": expected_values, "forced-scalar": expected_values}, results)
+
+            # Exercise the permitted maximum exactly. The last value forces a
+            # carry after a full set of four-lane iterations.
+            maximum_values = (ctypes.c_uint64 * program.input.maximum_items)()
+            maximum_values[0] = MASK64
+            maximum_values[-1] = 1
+            maximum_results = {
+                name: invoke(kernel, maximum_values, program.input.maximum_items)
+                for name, kernel in kernels.items()
+            }
+            self.assertEqual({"guarded": (0, 1), "forced-scalar": (0, 1)}, maximum_results)
 
     @unittest.skipUnless(os.environ.get("FBU_RUN_NATIVE_TESTS") == "1", "native smoke test is opt-in")
     def test_generated_native_kernel_traps_on_invalid_abi_inputs(self):

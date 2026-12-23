@@ -11,8 +11,8 @@
     "overflow"
   ],
   "schema": "dustbun.kernel/1",
-  "source_bytes": 1360,
-  "source_sha256": "0ba3e59d09d095e96a85236ab9ab908e8c9299559a35d9bddba1c42189eb8ee9",
+  "source_bytes": 2720,
+  "source_sha256": "070daf34004620eaf9f92ccabb9108bb469f69d37f01c67225dcfbce3f1c063f",
   "wasm_bytes": 296,
   "wasm_sha256": "61dae16b6408f2f2ea8fcd2b344577d5eabf09cd299eb71adbbfccbf3a36e0d8"
 }
